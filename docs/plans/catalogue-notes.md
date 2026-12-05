@@ -1,7 +1,7 @@
 # Plan: notes on catalogue places, activities and events that flow into trips
 
 Status: N1 done (2026-10-26, branch `n1-catalogue-notes`; reports reuse the `content_reported` notification rather than a report model); N2 done (2026-10-26, branch `n2-notes-on-trips`; the trip page shows "From <place>" as text, not a link, so the query count only grows by one; a trip with no catalogue links makes no extra query); N3 done (2026-10-26, branch `n3-note-warnings`; "Add as a to-do" opens the to-do page pre-filled rather than creating it, and the booklet prints the warnings too); N4 done (2026-10-26, branch `n4-events-on-trips`; suggestions are offered for sections, not trip activities; `On trips` counts for events added afterwards on branch `event-trip-counts`, events 0008: an event counts its trips, which also count for its activity and venue); N5 done (2026-10-26, branch `n5-tidy-to-catalogue`; the callout's title is kept in front of the note's text only when it adds words; review page only). Complete. Decisions answered by James 2026-10-26 (below). Phases N1–N5, one branch
-each, in order. Read with `CLAUDE.md` → Dependency layers, "Approval / moderation", "Trip items linked to the
+each, in order. Read with `docs/architecture/README.md` → Dependency layers, "Approval / moderation", "Trip items linked to the
 catalogue" (R18), "The booklet is snapshot-guarded", "The detail page holds a fixed query count" and "Tidy
 suggestions" (U7).
 
@@ -76,7 +76,7 @@ plus the reader's own pending ones on catalogue pages.
   section — styled like the trip's callouts, marked "From <place>" and "checked Oct 2026". The same place used
   twice on a trip shows its notes on each item.
 - Loaded with the trip page's prefetch in a fixed number of queries (notes for every target in one query):
-  `QueryCountTests` re-pinned at the new number (expected +1 or +2) and the reason written in CLAUDE.md.
+  `QueryCountTests` re-pinned at the new number (expected +1 or +2) and the reason written in docs/architecture/README.md.
 - **Not for this trip** (editors): `trips.TripHiddenNote` (trip, note; unique) — hides it on this trip's page and
   booklet; a "Show N hidden notes" link brings them back. Never in the public view.
 - The booklet prints them under the same items (`pdf/booklet.html`): a deliberate snapshot update, reviewed.
@@ -132,5 +132,5 @@ plus the reader's own pending ones on catalogue pages.
 
 ## After N5
 
-Update CLAUDE.md (a "Catalogue notes" bullet under Approval / moderation and one under Trips) and this file's
+Update docs/architecture/README.md (a "Catalogue notes" bullet under Approval / moderation and one under Trips) and this file's
 status line.

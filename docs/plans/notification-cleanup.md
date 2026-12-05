@@ -71,7 +71,7 @@ migrations 0002–0005 set some of the removed fields; they run on their own his
 them alone. No other app's migrations touch these models (checked).
 
 Then drop the parallel test copies (`test_travel_site_1` … `_N`) or run once without `--keepdb`, as
-CLAUDE.md says after any migration.
+docs/architecture/README.md says after any migration.
 
 ## Step 4: tests and checks
 
@@ -86,10 +86,10 @@ CLAUDE.md says after any migration.
 
 ## Step 5: docs
 
-In CLAUDE.md's **Notifications** bullet add one sentence: "The app does in-app and email only; push, SMS, quiet
+In docs/architecture/README.md's **Notifications** bullet add one sentence: "The app does in-app and email only; push, SMS, quiet
 hours, frequency, digests and editable templates were never built and were removed (notifications 0006,
 NC1). If batching emails is ever wanted, add `digest_sent_at` to `Notification` rather than a digest table."
-Mark this plan's status in its CLAUDE.md section.
+Mark this plan's status in its docs/architecture/README.md section.
 
 ## Deploying
 

@@ -1,7 +1,7 @@
 # Plan: an optional budget in the PDF booklet
 
 Status: BB1 done (2026-10-31) on branch `bb1-booklet-budget`. Asked for by James 2026-10-31 ("the middle path").
-Read with `CLAUDE.md` → Trips → "PDF booklet", "The booklet is snapshot-guarded", "Budget", "Budget in one
+Read with `docs/architecture/README.md` → Trips → "PDF booklet", "The booklet is snapshot-guarded", "Budget", "Budget in one
 currency", and `docs/plans/budget-estimates.md` (B1–B3: `costs`, `budget_plan.plan`, an expense's **For**).
 
 ## Why
@@ -58,7 +58,7 @@ the items where money still changes hands.
   trip (404 as today).
 - **Help** — `reading-your-trip` (the booklet section: the budget version, that it's a snapshot as of the date, the
   offline note) and `budget` (a pointer); bump `updated`.
-- **Docs** — CLAUDE.md: the PDF booklet bullet gains the budget version and its snapshot; this plan's status.
+- **Docs** — docs/architecture/README.md: the PDF booklet bullet gains the budget version and its snapshot; this plan's status.
 
 ## Not changing
 

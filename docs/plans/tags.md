@@ -70,9 +70,9 @@ that mentions event tags.
 - Update `apps/pages/help/places-and-events.md`, the guide on browsing activities and events: filter by tag, and
   "events show their activity's tags". Bump its `updated` date. If the import guide (`running-the-site.md`) lists the
   activity columns, add `tags` there.
-- CLAUDE.md, in the **Lifecycle** bullet: "Tags are on activities only (`ActivityTag`; `EventTag` removed in TG1): an
+- docs/architecture/README.md, in the **Lifecycle** bullet: "Tags are on activities only (`ActivityTag`; `EventTag` removed in TG1): an
   event shows and filters by its activity's tags; `?tag=` on the activity list, the event list and search; CSV `tags`
-  column (`; `-separated names, existing tags only)." Mark this plan done in its CLAUDE.md section.
+  column (`; `-separated names, existing tags only)." Mark this plan done in its docs/architecture/README.md section.
 
 ## Not in this phase
 

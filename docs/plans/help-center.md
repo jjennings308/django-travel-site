@@ -2,7 +2,7 @@
 
 Status: H1–H4 done (2026-10-17, branches `h1-help-machinery`, `h2-help-machinery`, `h3-help-guides`,
 `h4-help-links`). The plan is complete. Hand to Claude Code **one phase per branch/PR, in order**
-(H1 → H4). Read with `CLAUDE.md` (Templates and styling, Dependency layers, Testing).
+(H1 → H4). Read with `docs/architecture/README.md` (Templates and styling, Dependency layers, Testing).
 
 ## Why
 
@@ -20,13 +20,13 @@ writing guides as plain markdown in the repo, and have the site show them.
    the guides below it, grouped by audience. Each guide has its own page at `/help/<slug>/`.
 3. **Guides are trusted content** (written by James or Claude Code, reviewed, committed). They are
    not user-submitted, so no sanitising, but they never contain secrets, server names or anything
-   from CLAUDE.md's deploy section.
+   from docs/architecture/README.md's deploy section.
 4. **Audience controls visibility:** `everyone` and `editors` guides are public (anyone, signed in
    or not, can read how the site works); `staff` guides are shown only to `User.can_access_staff`
    and are a 404 for everyone else.
 5. **Guides describe what the site does now.** Every UI word in a guide (button, link, heading,
    message) is checked against the template that renders it. A guide carries an `updated` date; a
-   change to a feature updates its guide in the same PR (add this to CLAUDE.md).
+   change to a feature updates its guide in the same PR (add this to docs/architecture/README.md).
 6. **Layering holds:** guides live in and are served by `pages` (layer 5). Lower apps link to a
    guide only with `{% url 'pages:help_guide' 'slug' as help_url %}{% if help_url %}…{% endif %}`,
    the same "url … as" pattern as `_bucket_add_button.html`, so they still render without `pages`.
@@ -170,7 +170,7 @@ with `test_help.link_ok`. Booklet snapshot and the query count (27) unchanged.
 - **Tests:** each help link on those pages resolves to an existing guide and anchor (reuse H1's
   link checker on the rendered HTML).
 
-## CLAUDE.md additions (in H1)
+## docs/architecture/README.md additions (in H1)
 
 - Under Templates and styling: the Help center — guides are `apps/pages/help/*.md` with a metadata
   header, served by `pages:help` / `pages:help_guide`, `staff` audience gated by

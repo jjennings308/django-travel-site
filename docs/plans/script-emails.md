@@ -47,7 +47,7 @@ failures will be mailed, without failing the check when they can't be.
 6. **Docs:** `scripts/README.md` — drop the `MAILTO` lines; every crontab line goes through `run_job.sh` (list them:
    `recount_visitors`, `send_trip_digests`, `purge_deleted_accounts`, `fetch_rates`, `check_countries --email`,
    `sync_staging_from_prod.sh`), and the systemd timers' services (`deploy/backup/`, `deploy/dev/`) rely on `fail()`.
-   `.env.example`: one line by `DJANGO_ADMINS` saying it also receives job reports. CLAUDE.md: the rule (already
+   `.env.example`: one line by `DJANGO_ADMINS` saying it also receives job reports. docs/architecture/README.md: the rule (already
    added under "Error emails and health") plus where the pieces are.
 7. **Tests** (`apps/core/tests/`): `report()` sends to `ADMINS` with the prefix, sends nothing when `ADMINS` is
    empty, never raises; `notify_admins` reads stdin and exits 0 when mail fails; `run_job.sh` (run from a test like

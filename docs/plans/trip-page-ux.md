@@ -3,7 +3,7 @@
 Status: U1–U7 done (2026-10-16, branches `u1-booklet-guard`, `u2-page-shell`, `u3-day-timeline`,
 `u4-contacts-info`, `u5-edit-this-day`, `u6-decisions`, `u7-tidy`). The plan is complete; the
 "Data to fix by hand" list below still stands. Decisions below were answered by James on 2026-10-16. Hand to
-Claude Code **one phase per branch/PR, in order** (U1 → U7). Read with `CLAUDE.md` → "Trips" and
+Claude Code **one phase per branch/PR, in order** (U1 → U7). Read with `docs/architecture/README.md` → "Trips" and
 `docs/plans/trip-items-and-confirmations.md` (whose phases A–E and `TripActivity` are done and are
 the foundation here).
 
@@ -336,4 +336,4 @@ saved until an editor ticks and confirms; one transaction; dismissals are rememb
 - Contacts and info notes are linked to items and surface on the right days on the web and in the booklet.
 - The booklet's layout is unchanged except the agreed additions, each a deliberate snapshot update.
 - `check_layers.py` clean, full suite green, `audit_public_leak` 0, query pin changed only as stated.
-- `CLAUDE.md` → Trips updated at the end of each phase; this file's status line updated.
+- `docs/architecture/README.md` → Trips updated at the end of each phase; this file's status line updated.

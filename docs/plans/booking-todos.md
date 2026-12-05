@@ -1,7 +1,7 @@
 # Plan: to-dos that cover several items, and a "To book" list you can work in
 
 Status: K1 done (2026-10-28, branch `k1-task-links`); K2 done (2026-10-28, branch `k2-to-book`). Decided by James and Claude 2026-10-28. Two phases, one branch each, in order: K1 (a to-do
-covers several items), K2 (Reference's to-do and Not booked lists work like the days). Read with `CLAUDE.md` →
+covers several items), K2 (Reference's to-do and Not booked lists work like the days). Read with `docs/architecture/README.md` →
 Trips → "Booking tasks point at their item", "Confirmations attach like comments", "Round trips", "The item panel",
 "One page to read and edit", and `docs/plans/retire-decision-todos.md` (D2 is merged, so every to-do is a booking
 to-do and `BookingTask.kind` is gone).
@@ -26,7 +26,7 @@ to-do and `BookingTask.kind` is gone).
    to legs, stays and trip activities (the kinds Not booked looks at). The three FKs and `bookingtask_one_item` go.
 2. **A return trip shares the outbound's booking by default.** "Also add the return trip" gains **Same booking as
    the way out** (ticked when the outbound has an open to-do or a confirmation): the return is linked to the
-   outbound's open to-dos and its confirmations. Unticked, it's independent as today. (CLAUDE.md's "not …
+   outbound's open to-dos and its confirmations. Unticked, it's independent as today. (docs/architecture/README.md's "not …
    confirmations" for the return changes to this rule.)
 3. **Offered, never automatic** — as today: partner items are pre-ticked on forms, a confirmation reaching one
    covered item is offered to the others, never linked silently.
@@ -47,7 +47,7 @@ to-do and `BookingTask.kind` is gone).
   bucketlists 0003–0005): 0056 creates `TaskLink`; 0057 copies every `leg` / `stay` / `activity` FK into a link
   (reverse: the first link of each task back into its FK, the rest dropped, said in the docstring); 0058 removes
   `bookingtask_one_item` and the three FKs. Read every `RemoveField` and check with `sqlmigrate`. A migration test
-  (`RestoringTransactionTestCase`, pinning `rewards`, `reviews` and any other app the CLAUDE.md testing rules list
+  (`RestoringTransactionTestCase`, pinning `rewards`, `reviews` and any other app the docs/architecture/README.md testing rules list
   for stepping `trips` back) puts a to-do on each kind at 0056, migrates, and checks the links.
 - **`booking_tasks.py`.** `attach` works from a `booking_tasks__links` prefetch (one more query on the trip page and
   the day fragment: pins 37 → 38 and 35 → 36, say so in `test_detail`; the To do and Bookings pages' counts likewise):

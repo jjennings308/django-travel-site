@@ -1,7 +1,7 @@
 # Plan: retire decision to-dos (the old way of choosing)
 
 Status: D1 done (2026-10-28, branch `d1-decisions-to-choices`); D2 done (2026-10-28, branch `d2-remove-decision-todos`; `convert_day_first` deleted: nothing on the import path used it). Decided by James and Claude 2026-10-28. Two phases, one branch each, in order:
-D1 (stop making them, convert or merge the ones left), D2 (remove them from the code). Read with `CLAUDE.md` →
+D1 (stop making them, convert or merge the ones left), D2 (remove them from the code). Read with `docs/architecture/README.md` →
 Trips → "Decisions are tasks with options", "'Choose one' groups and votes", "Typed choices", and
 `docs/plans/retire-old-section-types.md` (the same two-step pattern).
 
@@ -78,6 +78,6 @@ gets a duplicate.
 - **Tests:** delete `test_decisions.py`'s option tests; switch fixtures that make decision to-dos (`test_day_first`,
   `test_todo_page`, `test_tidy`, `test_option_groups`, the booklet fixture) to choices or plain to-dos; add the
   migration's refuse / notes tests (`RestoringTransactionTestCase`).
-- **Docs:** CLAUDE.md (remove the "Decisions are tasks with options" bullet and the decision parts of "Choose one",
+- **Docs:** docs/architecture/README.md (remove the "Decisions are tasks with options" bullet and the decision parts of "Choose one",
   update the pin), help guides; bump `updated`.
 - Full suite in parallel; `makemigrations --check`; `check_layers.py`; `audit_public_leak` exits 0.

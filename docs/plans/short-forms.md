@@ -41,7 +41,7 @@ field is removed, no data changes, no migration.
      - The summary: "More details", plus ": {{ form.more_summary }}" when something is filled.
      - Inside, the same field markup.
   - Forms without the mixin render exactly as today (empty `more_fields`).
-  - Every Django tag stays on one line (CLAUDE.md rule).
+  - Every Django tag stays on one line (docs/architecture/README.md rule).
 - **Without JavaScript:** a `<details>` still opens. Fields inside always submit, so saving never loses anything.
 
 ### Cost block split (`apps/trips/templates/trips/partials/_cost_fields.html`)
@@ -100,7 +100,7 @@ mixin. The `x-show` kind rules on the choice's own fields are unchanged.
   - `trips/activity_form.html`, `trips/meal_form.html`: `data-cost-scope` on the form.
 - `apps/pages/help/adding-a-day.md`, `travel-legs.md`, `options-and-votes.md` (and `budget.md` where it says where
   **Cost is** is): say that the rest is under **More details**, and bump `updated`.
-- `CLAUDE.md`: a short **Trip-item forms** paragraph (the mixin, `MORE`, the rules: people tab and cost amount never
+- `docs/architecture/README.md`: a short **Trip-item forms** paragraph (the mixin, `MORE`, the rules: people tab and cost amount never
   fold, opens on error, summary of what's filled).
 - `tailwind build`, and commit `styles.css` if it changes.
 - Branch `f1-short-item-forms`; plan file `docs/plans/short-forms.md` (this plan, with a "later" list: event,

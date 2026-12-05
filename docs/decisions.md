@@ -1,0 +1,17 @@
+# Decisions
+
+Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
+their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
+
+## 2026-12-05 — Shared standard v2 (James)
+
+- This project follows the shared web standard (`AGENTS.md`, master copy in `jjennings308/web-standards`).
+  Project facts, project-only rules, deviations and known gaps are in `AGENTS.project.md`. `CLAUDE.md` only
+  imports the two files, so any coding agent gets the same rules.
+- Feature notes moved from `CLAUDE.md` to `docs/architecture/README.md`; plan status to `docs/plans/STATUS.md`.
+- Deviations kept: `TIME_ZONE = "UTC"` with per-user zones; CDN files pinned with SRI (not vendored); dev email
+  sends real SMTP to the dev mailbox.
+- Trips component layer: option C — first redefine the `.trips-ui` classes on top of the shared `sbl-*`
+  classes (CSS only), later rename the trips templates and remove the layer. New trips templates use `sbl-*`.
+- To change to the standard: `manage.py` defaults to production settings (`.envrc` on dev machines); ruff config
+  moves to `pyproject.toml`. The full list is in `docs/plans/standards-alignment.md`.

@@ -1,7 +1,7 @@
 # App dependencies
 
 **An arrow `A --> B` means "A imports B".** Imports may only point down the layers (or along
-the allowed same-layer arrows). The rules are the "Dependency layers" table in `CLAUDE.md`.
+the allowed same-layer arrows). The rules are the "Dependency layers" table in `AGENTS.project.md`.
 `scripts/check_layers.py` enforces them, and `apps.core.tests.test_layers` runs it as part of
 `manage.py test`.
 

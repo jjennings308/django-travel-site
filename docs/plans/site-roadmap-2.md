@@ -2,7 +2,7 @@
 
 Status: R12–R23 done (2026-10-19). The roadmap is complete. Follows `site-roadmap.md` (R1–R11, complete), so the
 phases continue at **R12**. Hand to Claude Code **one phase per branch/PR, in order**. Read with
-`CLAUDE.md`. Each phase lists its **Ask James** decisions; stop and ask before the phase that needs
+`docs/architecture/README.md`. Each phase lists its **Ask James** decisions; stop and ask before the phase that needs
 them. Every phase that changes something a user sees updates its Help guide in the same PR
 (`apps/pages/help/`, bump `updated`).
 
@@ -202,7 +202,7 @@ future vendor feature? (Recommended: remove; it can be rebuilt from git history.
   `reviews` response/helpful models and the unused review types, the `recommendations` models
   (the recommendation *service* stays), `admin_tools` moderation models if unused, and `vendors` per the
   decision. Each removal is its own migration, reviewed with `sqlmigrate` before applying.
-- CLAUDE.md, the layer table and `docs/architecture/` updated.
+- docs/architecture/README.md, the layer table and `docs/architecture/` updated.
 - **Tests:** price filters convert with stored rates; the suite passes with the apps/models gone.
 
 ## R20 — One search for the catalogue
@@ -270,4 +270,4 @@ so copies of CDN files cached without CORS are dropped.
 
 Each phase: its tests, `check_layers.py` clean, full suite (`--keepdb --parallel --noinput`, and CI
 from R12 on) green, booklet snapshot and query pins changed only by a stated amount, Help guide updated,
-CLAUDE.md updated, and this file's status line updated.
+docs/architecture/README.md updated, and this file's status line updated.

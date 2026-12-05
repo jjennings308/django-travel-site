@@ -1,7 +1,7 @@
 # Plan: one look across the site — tokens, shared partials, trip tabs, place pages, navigation
 
 Status: V1 done on branch `v1-tokens`, V2 on branch `v2-shared-partials`, V3 on branch `v3-trip-tabs`, V4 on branch `v4-place-headers`, V5 on branch `v5-nav-dashboard` (2026-11-19). Complete. Hand to Claude Code **one phase per branch/PR, in order** (V1 → V5; "V" because the trip-page UX plan already uses U1–U7).
-Read with `CLAUDE.md`. Each phase lists its **Ask James** decisions; stop and ask before the phase that needs them.
+Read with `docs/architecture/README.md`. Each phase lists its **Ask James** decisions; stop and ask before the phase that needs them.
 Every phase that changes something a user sees updates its Help guide in the same PR (`apps/pages/help/`, bump
 `updated`). Mockups (current vs proposed, numbered notes):
 <https://claude.ai/artifact/BkuQgRH7d3Qcr1pAo5sQe7>.

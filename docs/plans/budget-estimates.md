@@ -3,7 +3,7 @@
 Status: B1 done (2026-10-28, branch `b1-cost-basis`); B2 done (2026-10-28, branch `b2-planned-budget`); B3 done (2026-10-28, branch `b3-costs-in-place`). Asked for by James 2026-10-28. Three phases, one branch each, in order: B1 (what a cost means:
 a basis on every item's cost), B2 (the Budget page shows estimated → booked → paid, by category and per person), B3
 (costs where you plan: on the day's rows, in choices, and payments recorded against what they paid for). Read with
-`CLAUDE.md` → Trips → "Budget", "Budget in one currency", "Currency choices", "Typed choices", "Booking tasks cover
+`docs/architecture/README.md` → Trips → "Budget", "Budget in one currency", "Currency choices", "Typed choices", "Booking tasks cover
 their items" and "No booking needed".
 
 ## Why

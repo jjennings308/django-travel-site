@@ -1,7 +1,7 @@
 # Plan: what the site still needs — sharing, safety nets, travelling with it
 
 Status: complete — R1–R11 done (2026-10-18). Hand to Claude Code **one phase per branch/PR, in order**
-(R1 → R11). Read with `CLAUDE.md`. Each phase lists its **Ask James** decisions; stop and ask
+(R1 → R11). Read with `docs/architecture/README.md`. Each phase lists its **Ask James** decisions; stop and ask
 before the phase that needs them. Every phase that changes something a user sees updates its Help
 guide in the same PR (`apps/pages/help/`, bump `updated`), per the Help center rule.
 
@@ -96,7 +96,7 @@ Code in the repo; the timer runs on a homelab machine (James installs it, like t
   container/database, runs `migrate --check` and counts rows of key tables; James runs it monthly.
 - **Ask James:** which homelab machine holds the backups, and should a copy also go off-site
   (e.g. an encrypted copy to cloud storage)? Not built until answered.
-- CLAUDE.md: replace "this is a dev convenience, not a production backup" with where backups live.
+- docs/architecture/README.md: replace "this is a dev convenience, not a production backup" with where backups live.
 
 ## R3 — Error alerts and a health check
 
@@ -283,7 +283,7 @@ override per trip.)
   sticky bar. Causes fixed: `.scroll-x` not `relative` (absolutely positioned content escaped it),
   its and the jump bar's 20 px bleed into a 16 px gutter, fieldsets' content min-width, a trip card
   without `min-w-0`, long words. Screenshots before/after were kept outside the repo.
-- **Rewards** (decision: keep trips' model, link the catalogue): done; see CLAUDE.md.
+- **Rewards** (decision: keep trips' model, link the catalogue): done; see docs/architecture/README.md.
 - **Itinerary site:** it never ran on a server, so no redirect or service; final dump archived.
   James: drop the local `itinerary` database and archive the GitHub repo when ready.
 
@@ -291,7 +291,7 @@ override per trip.)
   trip on today; open a confirmation; add a leg from Edit this day; add a confirmation number; the
   Help pages. Tap targets ≥ 44 px, no sideways scroll except inside tables, sticky jump bar not
   covering anchors. List what changed in the PR with before/after screenshots.
-- **Rewards** (CLAUDE.md Decision 4): one membership model owned by `rewards`, keyed to `Traveler`;
+- **Rewards** (docs/architecture/README.md Decision 4): one membership model owned by `rewards`, keyed to `Traveler`;
   migrate `trips.RewardsMembership` data; private like travel-profile data. **Ask James** first.
 - **Retire the itinerary site:** confirm nothing still writes to it; final `pg_dump` archived; nginx
   on the old host redirects `/public/<uuid>/` to this site's `/public/<uuid>/` (James runs the
@@ -301,4 +301,4 @@ override per trip.)
 
 Each phase: its tests, `check_layers.py` clean, full suite (`--keepdb --parallel --noinput`) green,
 booklet snapshot changed only where the phase says, `QueryCountTests` changed only by a stated
-amount, Help guide updated, CLAUDE.md updated, and this file's status line updated.
+amount, Help guide updated, docs/architecture/README.md updated, and this file's status line updated.
