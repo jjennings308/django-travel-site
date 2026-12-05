@@ -40,6 +40,8 @@ ERRORS=$(PGPASSWORD="$PASS" pg_restore -h 127.0.0.1 -p "$PORT" -U check -d check
 echo "restored"
 
 cd "$APP" || exit 1
+# Dev settings unless told otherwise (manage.py now defaults to production); POSTGRES_* above point them at the container.
+export DJANGO_SETTINGS_MODULE="${DJANGO_SETTINGS_MODULE:-config.settings.dev}"
 step "Migrations (this code vs the backup)"
 if "$PY" manage.py migrate --check >/dev/null 2>&1; then
   echo "all of this code's migrations are in the backup"

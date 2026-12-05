@@ -28,6 +28,8 @@ DEV_DUMP="$BACKUPS/travel_site_dev_pre_sync_$TS.dump"
 
 mkdir -p "$BACKUPS"
 cd "$APP" || exit 1
+# Dev settings unless told otherwise: manage.py now defaults to production (S2), and systemd has no .envrc.
+export DJANGO_SETTINGS_MODULE="${DJANGO_SETTINGS_MODULE:-config.settings.dev}"
 
 exec 9>"$BACKUPS/.sync.lock"
 flock -n 9 || { log "skipped: another sync is running"; exit 0; }

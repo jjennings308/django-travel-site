@@ -1,5 +1,6 @@
-# Shared lint/format settings for the whole repository (ruff 0.17).
+# Ruff: shared lint/format settings for the whole repository (ruff 0.17). Moved from ruff.toml (S2).
 # Run `ruff check` and `ruff format --check` before finishing a task; CI does the same.
+[tool.ruff]
 line-length = 120
 target-version = "py313"
 
@@ -12,16 +13,16 @@ extend-exclude = [
     "private_uploads",
 ]
 
-[lint]
+[tool.ruff.lint]
 # E/W: pycodestyle, F: pyflakes, I: import sorting.
 select = ["E", "F", "I", "W"]
 # Long prose, URLs and template strings that cannot be split; the formatter owns code width.
 ignore = ["E501"]
 
-[lint.isort]
+[tool.ruff.lint.isort]
 known-first-party = ["apps", "config"]
 
-[lint.per-file-ignores]
+[tool.ruff.lint.per-file-ignores]
 # Imported for their side effects (signal/receiver registration), not for their names.
 "**/apps.py" = ["F401"]
 "**/__init__.py" = ["F401"]
