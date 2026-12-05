@@ -38,6 +38,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Shared AGENTS.md matches web-standards
+        # AGENTS.md is the shared standard and must not be edited here (S2): compare it with the
+        # version its header names in jjennings308/web-standards.
+        run: |
+          tag=$(grep -oE 'Shared web standard v[0-9]+' AGENTS.md | head -1 | grep -oE 'v[0-9]+$')
+          test -n "$tag" || { echo "AGENTS.md names no 'Shared web standard vN'"; exit 1; }
+          curl -fsSL "https://raw.githubusercontent.com/jjennings308/web-standards/$tag/AGENTS.md" | diff -u - AGENTS.md
+
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
