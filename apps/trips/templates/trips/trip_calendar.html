@@ -46,7 +46,7 @@ Add to calendar (trips:trip_calendar, site roadmap R4): the viewer's own private
     <h2 class="card-title mb-1 text-lg">Reset the link</h2>
     <p class="mb-3 text-sm text-zinc-500">If the link got out, reset it. The old link stops working at once; subscribe again with the new one.</p>
     <form method="post" action="{% url 'trips:trip_calendar_reset' trip.pk %}">{% csrf_token %}
-      <button type="submit" class="btn-quiet" onclick="return confirm('Reset your calendar link? Calendars using the old one stop updating.')">Reset link</button>
+      {% include "partials/_confirm_button.html" with label="Reset link" class="btn-quiet" question="Reset your calendar link? Calendars using the old one stop updating." yes="Yes, reset" %}
     </form>
   </section>
 

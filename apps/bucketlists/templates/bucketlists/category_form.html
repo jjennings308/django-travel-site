@@ -8,7 +8,7 @@
   <div class="flex gap-3">{% include "events/partials/_field.html" with field=form.color %}<div class="flex-1">{% include "events/partials/_field.html" with field=form.icon %}</div></div>
   {% include "events/partials/_field.html" with field=form.description %}
   <div class="flex flex-wrap justify-between gap-2 border-t border-warm-200 pt-5">
-    <button type="submit" name="delete" value="1" class="sbl-btn sbl-btn-outline-danger" onclick="return confirm('Delete this category? Its items stay on your list.')"><i class="bi bi-trash"></i>Delete</button>
+    {% include "partials/_confirm_button.html" with label="Delete" icon="bi-trash" name="delete" value="1" class="sbl-btn sbl-btn-outline-danger" question="Delete this category? Its items stay on your list." yes="Yes, delete" %}
     <div class="flex gap-2"><a href="{% url 'bucketlists:categories' %}" class="sbl-btn sbl-btn-outline">Cancel</a><button type="submit" class="sbl-btn sbl-btn-primary">Save</button></div>
   </div>
 </form>

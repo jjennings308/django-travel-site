@@ -44,7 +44,7 @@ People on a trip (trips:trip_people, site roadmap R1): everyone who can see the 
             {% if grant.can_remove %}
               <form method="post">{% csrf_token %}
                 <input type="hidden" name="action" value="remove"><input type="hidden" name="grant" value="{{ grant.pk }}">
-                <button type="submit" class="link-quiet hover:text-red-700" onclick="return confirm('{% if grant.is_me %}Leave this trip? You will no longer be able to open it.{% else %}Remove this person from the trip?{% endif %}')">{% if grant.is_me %}Leave this trip{% else %}Remove{% endif %}</button>
+                {% if grant.is_me %}{% include "partials/_confirm_button.html" with label="Leave this trip" class="link-quiet hover:text-red-700" question="Leave this trip? You will no longer be able to open it." yes="Yes, leave" %}{% else %}{% include "partials/_confirm_button.html" with label="Remove" class="link-quiet hover:text-red-700" question="Remove this person from the trip?" yes="Yes, remove" %}{% endif %}
               </form>
             {% endif %}
           </div>

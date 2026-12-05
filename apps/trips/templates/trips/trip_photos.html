@@ -41,7 +41,7 @@ Trip photos: one shared album per trip (Trip.album, a media_app.MediaAlbum). Any
             <span class="flex gap-2">
               {% if can_edit and media.pk != trip.cover_photo_id %}<form method="post" action="{% url 'trips:trip_photo_booklet' trip.pk media.pk %}">{% csrf_token %}<button type="submit" class="link-quiet">Use on the booklet</button></form>{% endif %}
               {% if can_edit and media.pk != cover_id %}<form method="post" action="{% url 'trips:trip_photo_cover' trip.pk media.pk %}">{% csrf_token %}<button type="submit" class="link-quiet">Make cover</button></form>{% endif %}
-              {% if can_edit or media.uploaded_by_id == user.pk %}<form method="post" action="{% url 'trips:trip_photo_delete' trip.pk media.pk %}" onsubmit="return confirm('Remove this photo?')">{% csrf_token %}<button type="submit" class="link-quiet hover:text-red-700">Remove</button></form>{% endif %}
+              {% if can_edit or media.uploaded_by_id == user.pk %}<form method="post" action="{% url 'trips:trip_photo_delete' trip.pk media.pk %}">{% csrf_token %}{% include "partials/_confirm_button.html" with label="Remove" class="link-quiet hover:text-red-700" question="Remove this photo?" yes="Yes, remove" %}</form>{% endif %}
             </span>
           </figcaption>
         </figure>

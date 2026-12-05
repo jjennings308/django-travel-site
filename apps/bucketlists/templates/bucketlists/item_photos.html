@@ -22,7 +22,7 @@
           <a href="{{ photo.file.url }}" target="_blank" rel="noopener"><img src="{{ photo.file.url }}" alt="{{ photo.alt_text }}" loading="lazy" class="aspect-square w-full object-cover"></a>
           <figcaption class="flex items-center justify-between px-3 py-2 text-xs text-warm-500">
             <span>{{ photo.created_at|date:"M j, Y" }}</span>
-            <form method="post" action="{% url 'bucketlists:item_photo_delete' item.pk photo.pk %}" onsubmit="return confirm('Delete this photo? It also leaves any album it is in.')">{% csrf_token %}<button type="submit" class="hover:text-red-700">Delete</button></form>
+            <form method="post" action="{% url 'bucketlists:item_photo_delete' item.pk photo.pk %}">{% csrf_token %}{% include "partials/_confirm_button.html" with label="Delete" class="hover:text-red-700" question="Delete this photo? It also leaves any album it is in." no_class="hover:underline" %}</form>
           </figcaption>
         </figure>
       {% endfor %}
