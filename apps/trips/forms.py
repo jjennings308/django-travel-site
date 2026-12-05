@@ -2193,7 +2193,7 @@ class TravelerProfileForm(forms.ModelForm):
 
     ``name`` and ``user`` are not fields. The name is the roster's identity —
     renaming it renames the person on every trip they are on, which is a staff
-    decision (see "Travelers and accounts" in CLAUDE.md) — and the account link
+    decision (see "Travelers and accounts" in docs/architecture/README.md) — and the account link
     is never something a form may set. A posted ``name`` is simply ignored.
     """
 

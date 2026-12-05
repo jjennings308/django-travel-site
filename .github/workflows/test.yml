@@ -1,6 +1,6 @@
 # Checks and the full test suite on every push to main (site roadmap R12) and on pull requests into it
 # (R23: Dependabot's monthly update PRs are tested before they're merged). Branch pushes don't run it.
-# A failing run emails whoever pushed. Same steps as "Before finishing a task" in CLAUDE.md.
+# A failing run emails whoever pushed. Same steps as "Testing and code quality" in AGENTS.md.
 name: tests
 
 on:

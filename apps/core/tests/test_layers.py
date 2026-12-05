@@ -13,7 +13,7 @@ def load_check_layers():
 
 
 class DependencyLayerTests(SimpleTestCase):
-    """Fails when an app imports up the layer table in CLAUDE.md."""
+    """Fails when an app imports up the layer table in AGENTS.project.md."""
 
     @classmethod
     def setUpClass(cls):

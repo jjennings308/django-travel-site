@@ -51,7 +51,7 @@ class BucketListItem(TimeStampedModel):
 
     # The trip planned for this item (set by "Plan a trip"). One trip can serve
     # several items. The FK lives here, not on Trip, so trips never depends on
-    # bucketlists (CLAUDE.md, "Dependency layers": bucketlists -> trips).
+    # bucketlists (AGENTS.project.md, "Dependency layers": bucketlists -> trips).
     trip = models.ForeignKey(
         "trips.Trip",
         on_delete=models.SET_NULL,

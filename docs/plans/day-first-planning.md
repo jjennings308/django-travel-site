@@ -1,7 +1,7 @@
 # Plan: day-first planning (one page to read and edit, options inside the day)
 
 Status: P1 done (2026-10-26, branch `p1-cities`); P2 done (2026-10-26, branch `p2-item-panel`); P3 done (2026-10-26, branch `p3-quick-add`); P4 done (2026-10-26, branch `p4-option-groups`); P5 done (2026-10-27, branch `p5-split`). P6 done (2026-10-27, branch `p6-ideas`). P7 done (2026-10-27, branch `p7-settings`); the plan is complete. Decisions answered by James 2026-10-26 (listed below). Phases P1–P7, one
-branch each, in order. Read with `CLAUDE.md` → Trips (especially "The web trip page is laid out for the web",
+branch each, in order. Read with `docs/architecture/README.md` → Trips (especially "The web trip page is laid out for the web",
 "Edit this day", "Decisions are tasks with options", "Confirmations attach like comments", "Places", "Currency
 choices") and → Bucket lists. Builds on the finished Edit by day plan (`docs/plans/edit-by-day.md`): its item pages
 (stay, leg, activity, to-do), currency choices and catalogue fill-ins are reused here, not replaced.
@@ -118,7 +118,7 @@ days).
   no new data.
 - Readers (viewers, commentors) get the same panel read-only with Comments.
 - Mechanism: pick **htmx** (pinned version with SRI, per the CDN rule, and added to the offline worker's CDN list)
-  or Alpine + `fetch`; record the choice in CLAUDE.md. Panel URLs are outside the offline worker's cached paths.
+  or Alpine + `fetch`; record the choice in docs/architecture/README.md. Panel URLs are outside the offline worker's cached paths.
 - Every item page still works on its own (direct links, no JS, `next` back as now).
 - The day fragment has its own pinned query count (`test_detail.DayFragmentQueryTests`); the trip page's count
   doesn't change.
@@ -283,7 +283,7 @@ empty) rather than asking inline. The day page's Add to this day starts with the
   opens the panel on the trip page). The day page (`day_edit`) stays as the no-JS fallback and the panel's day
   details; its Add to this day mirrors + Add.
 - Header: **Edit trip** becomes **Settings** (editors); the jump bar gains **Ideas** when the shelf has any.
-- CLAUDE.md: rewrite "The view page is for reading; adding is on the day page…" and "Edit this day" to describe the
+- docs/architecture/README.md: rewrite "The view page is for reading; adding is on the day page…" and "Edit this day" to describe the
   panel, + Add, option groups, the shelf and Settings; update "Decisions are tasks with options" (converted to
   option groups in P4).
 - Tests: every view's links open the right anchor; Settings saves; date change offers days; old URLs redirect;
@@ -299,4 +299,4 @@ empty) rather than asking inline. The day page's Add to this day starts with the
 
 ## After P7
 
-Set this plan's status in CLAUDE.md ("### Day-first planning") and remove anything the phases made untrue.
+Set this plan's status in docs/architecture/README.md ("### Day-first planning") and remove anything the phases made untrue.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-Check that local apps only import down the dependency layers in CLAUDE.md.
+Check that local apps only import down the dependency layers in AGENTS.project.md.
 
 Usage:
     python scripts/check_layers.py
@@ -12,7 +12,7 @@ imports the concrete apps.accounts.models.User outside accounts, imports a
 local app without the apps. prefix, or if a Django app directory (one with
 apps.py) sits at the repo root other than config and theme, or under apps/
 without a LAYERS entry. Keep LAYERS and SAME_LAYER_ALLOWED in step with the
-"Dependency layers" table in CLAUDE.md.
+"Dependency layers" table in AGENTS.project.md.
 """
 
 import ast
@@ -136,7 +136,7 @@ def main():
     for line in violations:
         print(line)
     if violations:
-        print(f"\n{len(violations)} layer violation(s). See 'Dependency layers' in CLAUDE.md.")
+        print(f"\n{len(violations)} layer violation(s). See 'Dependency layers' in AGENTS.project.md.")
         return 1
     print("No layer violations.")
     return 0

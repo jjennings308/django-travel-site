@@ -1,7 +1,7 @@
 # Plan: edit by day (Edit trip keeps only trip-level things)
 
 Status: E1 done (2026-10-26, branch `e1-stays-from-day`; the new stay starts in its day's city, editable); E2 done (2026-10-26, branch `e2-todo-page`; the To do page skips the "Looks like" suggestions, which stay on the trip page); E3 done (2026-10-26, branch `e3-slim-edit-trip`; All stays & legs is a table with an Edit link per row rather than the trip page's cards; `perf_report --trip 36`: Edit trip 63 → 26 queries, 898 → 130 ms); E4 done (2026-10-26, branch `e4-currency-choices`; the home-currency select offers the current one, the creator's and a few common ones rather than the trip's countries, so Edit trip's query count holds; a cost on the Budget page starts on the local / home rule instead of the trip's most-used currency); E5 done (2026-10-26, branch `e5-catalogue-fill`; the activity's place already showed its city in the list, "Fuggerei · Augsburg", so nothing changed there); E6 done (2026-10-26, branch `e6-travel-notes`; the model's type labels are unchanged, so the booklet snapshot is untouched). The plan is complete. Decisions answered by James 2026-10-25 ("recommended for all"; listed
-below). Phases E1–E6, one branch each, in order. Read with `CLAUDE.md` → Trips, especially "Edit this day",
+below). Phases E1–E6, one branch each, in order. Read with `docs/architecture/README.md` → Trips, especially "Edit this day",
 "The view page is for reading; adding is on Edit trip", "Confirmations attach like comments", "Booking tasks
 point at their item", "Budget in one currency" and "Maps" (stays).
 
@@ -100,7 +100,7 @@ spans nights; a leg can cross midnight or change date) and are *placed* on days 
   classes nothing uses. The admin is unchanged.
 - `EditTripQueryTests` (`test_upkeep`): the count should drop; re-pin it at the new number. `perf_report`
   before/after on dev's copy of production.
-- CLAUDE.md: rewrite "The view page is for reading; adding is on Edit trip." to "adding is on the day page
+- docs/architecture/README.md: rewrite "The view page is for reading; adding is on Edit trip." to "adding is on the day page
   (Add to this day) or the item's own page; Edit trip holds trip-level things", and fix the mentions of Edit
   trip's Transport / Lodging / Contacts formsets (Phase A note, "Round trips", "Booking tasks point at their
   item", "Decisions", "Contacts and info notes", "Budget in one currency").
@@ -182,5 +182,5 @@ spans nights; a leg can cross midnight or change date) and are *placed* on days 
 
 ## After E6
 
-Update the CLAUDE.md section "### Edit by day" status line, and the "Edit this day" bullet to say the day page
+Update the docs/architecture/README.md section "### Edit by day" status line, and the "Edit this day" bullet to say the day page
 is where stays, legs, activities, meals, sections and to-dos are added.

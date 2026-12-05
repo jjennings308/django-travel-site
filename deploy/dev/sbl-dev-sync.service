@@ -1,5 +1,5 @@
 # Copy production's database (and new uploads) into the dev database.
-# User unit for the dev machine; see scripts/sync_dev_from_prod.sh and CLAUDE.md.
+# User unit for the dev machine; see scripts/sync_dev_from_prod.sh and docs/architecture/README.md.
 #   cp deploy/dev/sbl-dev-sync.* ~/.config/systemd/user/ && systemctl --user daemon-reload
 [Unit]
 Description=Sync dev database from ShareBucketList production

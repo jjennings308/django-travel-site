@@ -153,7 +153,7 @@ def _public_meal(meal):
 # and by the tests, which run it over fixtures. That split exists because the
 # checks worth running are the ones about *real* data — every leak found so far
 # was prose a synthetic fixture would never have contained — and a test cannot
-# reach the development database without being the thing CLAUDE.md warns about.
+# reach the development database without being the thing docs/architecture/README.md warns about.
 
 #: Patterns that catch the shapes a leak tends to take when it is not a name.
 #: ``certain`` because these have no false positives in practice: a booking

@@ -1,7 +1,7 @@
 # Plan: retire phases, callouts, free text and choose-your-adventure sections
 
 Status: S1 done (2026-10-27, branch `s1-convert-all`); S2 done (2026-10-27, branch `retire-section-types`, not to be merged until S1 has run on production). Decided by James 2026-10-27. Two steps: S1 (convert the data, small), then S2
-(remove the types from the code, one branch). Read with `CLAUDE.md` → Trips → "+ Add and five kinds" and
+(remove the types from the code, one branch). Read with `docs/architecture/README.md` → Trips → "+ Add and five kinds" and
 "'Choose one' groups and votes", and `docs/plans/day-first-planning.md` (P3, P4).
 
 ## Why
@@ -74,6 +74,6 @@ Do not merge S2 until S1 has run on production (see the migration below).
   URL 404s for each retired type, that the migration converts each old note type and refuses a leftover choose-your-
   adventure, and that restoring an old snapshot gives a note. The **booklet snapshot must not change** (its fixture
   already converts); if it does, find out why before updating it.
-- **Docs:** CLAUDE.md (the "+ Add and five kinds", "'Choose one' groups", Tidy and importer bullets; add this plan's
+- **Docs:** docs/architecture/README.md (the "+ Add and five kinds", "'Choose one' groups", Tidy and importer bullets; add this plan's
   status), help guides that name phases, callouts or choose your adventure; bump their `updated`.
 - Full suite in parallel; `makemigrations --check`; `check_layers.py`; `audit_public_leak` exits 0.

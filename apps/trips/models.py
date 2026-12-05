@@ -337,7 +337,7 @@ class Traveler(models.Model):
 
     #: Values only the person themselves and staff may see. Rewards membership
     #: numbers are private too, as a whole model (see ``RewardsMembership``).
-    #: Stored in plaintext, like confirmation numbers — see CLAUDE.md.
+    #: Stored in plaintext, like confirmation numbers — see docs/architecture/README.md.
     SENSITIVE_FIELDS = (
         "known_traveler_number",
         "redress_number",

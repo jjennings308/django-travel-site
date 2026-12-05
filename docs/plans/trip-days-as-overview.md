@@ -1,6 +1,6 @@
 # Plan: the folded days are the overview (drop the Overview table on the web)
 
-Status: done (2026-10-23, branch `v1-days-as-overview`). The help-link "?" by Days points to the guide's new `#days-at-a-glance`; `#days` ("reading a day") stays in the guide. One branch, `v1-days-as-overview`. Read with `CLAUDE.md` →
+Status: done (2026-10-23, branch `v1-days-as-overview`). The help-link "?" by Days points to the guide's new `#days-at-a-glance`; `#days` ("reading a day") stays in the guide. One branch, `v1-days-as-overview`. Read with `docs/architecture/README.md` →
 "The web trip page is laid out for the web" and `docs/plans/trip-page-ux.md` (U2/U3).
 
 ## Why
@@ -40,7 +40,7 @@ overview if each summary line carries what the table showed.
    glance" (the summary lines and About this trip), bump `updated`; the trip page's "?" moves from
    Overview to Days; update `apps/pages/tests/test_help_links.py`'s expected anchors. Check every other
    guide and the FAQ for "Overview" and fix the wording.
-9. **CLAUDE.md:** rewrite the "Overview (`#overview`)" bullet under "The web trip page is laid out for
+9. **docs/architecture/README.md:** rewrite the "Overview (`#overview`)" bullet under "The web trip page is laid out for
    the web" to describe the summary lines, the banner and About this trip.
 
 ## Not changing

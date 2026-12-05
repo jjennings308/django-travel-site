@@ -1,7 +1,7 @@
 # Plan: a flag picture for every country, and a monthly country check
 
 Status: C1 done (2026-10-27, branch `c1-country-flags`); C2 done (2026-10-27, branch `c2-check-countries`). Decided by James 2026-10-27. Two phases, one branch each, in order: C1 (flags),
-C2 (the monthly check). Read with `CLAUDE.md` → "Pictures", "Pictures first", "SEO basics" and "Currency choices".
+C2 (the monthly check). Read with `docs/architecture/README.md` → "Pictures", "Pictures first", "SEO basics" and "Currency choices".
 
 ## Why
 
@@ -49,7 +49,7 @@ so it gained **Use the flag** only; every country `import_countries` seeds has a
   1200 px).
 - **New countries get one too.** `import_countries`, the CSV import (countries) and the country add page call one
   helper, `locations.flags.attach(country)`, after saving a new country (only when it has no picture). Add
-  `country_flags` to the seed order in CLAUDE.md, after `populate_flag_emojis`.
+  `country_flags` to the seed order in docs/architecture/README.md, after `populate_flag_emojis`.
 - **Showing a flag.** A flag is 4:3 and must never be cropped:
   - the country page's header banner, list cards and "pictures first" (`pictures_first` already counts it as a
     picture, so every country now sorts as having one — fine) show it with `object-contain` on the warm background
@@ -102,7 +102,7 @@ mostly) is listed but doesn't make the exit 1, or every month would; ours they d
   don't commit a copy of their data): differences found and printed, multi-currency case, calling-code
   normalisation, missing / extra countries, exit codes, 429 back-off, 403 and missing key, and that nothing is saved
   (`assertNumQueries` for writes / no files created).
-- **Docs:** CLAUDE.md — a line under the seed commands for `country_flags` (C1) and one for `check_countries` (C2),
+- **Docs:** docs/architecture/README.md — a line under the seed commands for `country_flags` (C1) and one for `check_countries` (C2),
   plus this plan's status.
 
 ## Not changing

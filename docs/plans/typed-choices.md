@@ -1,7 +1,7 @@
 # Plan: typed choices (a "choose one" knows what it's choosing)
 
 Status: T1 done (2026-10-27, branch `t1-choice-kinds`); T2 done (2026-10-27, branch `t2-pick-makes-item`); T3 done (2026-10-27, branch `t3-choices-ideas-map`); the plan is complete. Decisions by James 2026-10-27 ("your call" — listed below). Phases T1–T3, one
-branch each, in order. Read with `CLAUDE.md` → Trips → "'Choose one' groups and votes", "Split", "Ideas shelf" and
+branch each, in order. Read with `docs/architecture/README.md` → Trips → "'Choose one' groups and votes", "Split", "Ideas shelf" and
 "+ Add and five kinds", and `docs/plans/day-first-planning.md` (P4–P6).
 
 ## Why

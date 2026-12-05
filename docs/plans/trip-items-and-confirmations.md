@@ -6,7 +6,7 @@ James's request (2026-10-16), confirmations were reworked to attach like comment
 became read-only (branch `confirmations-generic`, see "Reworked after Phase E"); Phase F is replaced
 by a `TripActivity` item (done, branch `trip-activities`, migration `trips 0029`). Hand to Claude
 Code one phase per branch/PR, in order.
-Read with `CLAUDE.md` → "Trips". Every decision marked **Ask James** must be answered before
+Read with `docs/architecture/README.md` → "Trips". Every decision marked **Ask James** must be answered before
 the phase that depends on it.
 
 ## The problem
@@ -162,7 +162,7 @@ prefetching from the items' side. Dev check on Taos: GCH7JS is one confirmation 
 Delta legs (all Booked), Hotel Chimayo linked, Angel Fire's second number its own stay confirmation.
 
 **Model (`trips 0022`–`0024`, hand-written: schema / data / drop, because of the Postgres
-"index after data change in one transaction" problem noted in CLAUDE.md):**
+"index after data change in one transaction" problem noted in docs/architecture/README.md):**
 - `Confirmation` gains: `legs` M2M `TransportLeg` (`related_name="confirmations"`), `stays` M2M
   `Lodging` (`related_name="confirmations"`), `meals` M2M `Meal` (`related_name="confirmations"`),
   `travelers` M2M `Traveler` (blank = everyone on the items), `url` (manage-booking link,
@@ -343,5 +343,5 @@ sections plus a booking task, with nowhere to put the confirmation.
 - The Quick reference confirmation list is generated from item-attached confirmations.
 - `check_layers.py` clean, full suite green, `audit_public_leak` 0, `QueryCountTests` pin changed
   only where a phase says so.
-- `CLAUDE.md` "Trips" updated at the end of each phase (models, rendering partials, the rules
+- `docs/architecture/README.md` "Trips" updated at the end of each phase (models, rendering partials, the rules
   above).
