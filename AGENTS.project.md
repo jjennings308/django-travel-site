@@ -19,7 +19,7 @@ works, the rules behind it and their history) is in `docs/architecture/README.md
   `theme/static/css/dist/styles.css` (committed). Commands: `manage.py tailwind start` / `tailwind build`.
   Templates link `{% static 'css/dist/styles.css' %}`, not `{% tailwind_css %}`.
 - **Settings:** `manage.py` defaults to `config.settings.prod` (`test` for `manage.py test`); `.envrc` sets
-  `config.settings.dev` on the dev machine. Dev-side scripts (`sync_dev_from_prod.sh`, `restore_check.sh`,
+  `config.settings.dev` on the dev machine (per machine, git-ignored; servers have none). Dev-side scripts (`sync_dev_from_prod.sh`, `restore_check.sh`,
   `runreset.sh`, `sbl_notify`) set the dev settings themselves.
 - **Requirements:** `requirements.txt` (production), `requirements-dev.txt` (`-r requirements.txt` + tailwind,
   browser-reload, tblib, ruff).
