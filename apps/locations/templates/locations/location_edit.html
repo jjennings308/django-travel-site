@@ -10,7 +10,7 @@
     <h1 class="sbl-page-title">Edit {{ obj.name }}</h1>
     <p class="sbl-page-subtitle">Changes are saved straight to the {{ kind }}; its approval status does not change.</p>
   </header>
-  <form method="post" enctype="multipart/form-data" class="sbl-card p-6">{% csrf_token %}
+  <form method="post" data-unsaved-warning enctype="multipart/form-data" class="sbl-card p-6">{% csrf_token %}
     {% for error in form.non_field_errors %}<p class="sbl-alert-danger mb-4">{{ error }}</p>{% endfor %}
     <div class="grid gap-x-4 sm:grid-cols-2">
       {% for field in form %}{% if field.name != "picture" and field.name != "remove_picture" %}

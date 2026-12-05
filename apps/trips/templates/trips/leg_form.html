@@ -15,7 +15,7 @@ short-forms F1), and the return trip is its own closed fold.
     <a href="{% url 'trips:trip_detail' trip.pk %}">{{ trip.name }}</a>
     <span>Leg</span>
   {% endbreadcrumbs %}
-  <form method="post" class="card p-6" novalidate data-panel-tab="details people">
+  <form method="post" data-unsaved-warning class="card p-6" novalidate data-panel-tab="details people">
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ next }}">
     <h1 class="page-title mb-1">{{ leg.origin }} &rarr; {{ leg.destination }}</h1>
