@@ -111,6 +111,9 @@ only through shell partials using `{% url … as %}`.
   `components/feedback/empty_state.html`, `partials/_pagination.html`. Date widgets in `apps/core/widgets.py`.
   Palette `earth-*`, `warm-*`, `accent-*`; `warm-500` for secondary text, `warm-400` decoration only; white-text
   buttons use clay, olive or `earth-ochre-dark` (`test_tokens.py`).
+- **Confirming and unsaved changes:** destructive buttons use `partials/_confirm_button.html` (asks inline, Yes /
+  No; no `confirm()`); long forms carry `data-unsaved-warning` (`core/unsaved.js`, loaded by `base.html`). A test
+  keeps colours, `confirm()` and `alert()` out of page templates.
 - **Business logic:** don't add more to `apps/trips/views.py`; move what you touch into a service when practical.
 - **Private files:** `apps.core.storage.private_storage` (`private_uploads/`), served through access-checked views.
   HEIC/HEIF uploads are converted to JPEG on save (`pillow-heif`).
@@ -133,6 +136,7 @@ only through shell partials using `{% url … as %}`.
 | Time zone is the business's zone | `TIME_ZONE = "UTC"`; each user's zone (`AccountSettings.timezone`) activated by `UserTimezoneMiddleware` | Users and trips span many zones | James, 2026-12-05 |
 | Front-end files vendored | Alpine, Bootstrap Icons, flag-icons and Leaflet from a CDN, pinned to an exact version with SRI; a test enforces it. Updating one means bumping the offline worker's cache name | Already built and tested this way with the offline worker | James, 2026-12-05 |
 | Dev email backend is console | Dev sends real SMTP to the dev mailbox | Checks real delivery and formatting | James, 2026-12-05 |
+| Page templates never contain colours; colour fields store token slugs | Members' bucket-list category colours and staff-set approval-queue colours are stored as hex and applied inline (`categories.html`, `_item_card.html`, the approval dashboard), allow-listed in `test_template_colours.py` | They are data the member or staff choose, not design | James, 2026-12-05 |
 | `?v=` only in DEBUG | `site_branding` context processor adds `?v=` in DEBUG only | Matches the rule; listed for clarity | — |
 
 ## Known gaps
@@ -147,10 +151,7 @@ patterns into new code.
   trips block keeps only its extras (card padding, badge marks, select arrow). Step 2: rename the trips
   templates to `sbl-*` classes and `warm-*` colours when touched or in one cleanup phase, then remove the layer.
   New trips templates use `sbl-*` classes.
-- Inline colours in some page templates: location add/edit pages, the approval dashboard, bucket-list item cards.
-- Browser `confirm()` on some trips and album pages.
 - Some models in `accounts`, `trips` and `rewards` keep their own file fields instead of `media_app.Media`.
-- No `beforeunload` unsaved-changes warning; no `loading="lazy"` rule applied.
 - Multi-part form saves not wrapped in `transaction.atomic()` everywhere — check.
 - `on_delete=PROTECT` for shared assets, `.filter().first()`, and "only one may be X" in `save()` — not audited.
 - Upload type and size limits — not stated or audited.
