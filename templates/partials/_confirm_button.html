@@ -1,0 +1,6 @@
+{# partials/_confirm_button.html — a submit button that asks first, inline, instead of a browser confirm dialog (standards-alignment S4). The first click shows the question with Yes / No; Yes submits the form. Without JavaScript the button submits straight away. Pass: label, question, class; optional icon (a bi- class), yes ("Yes"), no_class (the No button's classes), name / value (sent with the submit). Use inside the form it submits. #}
+<span class="inline-flex flex-wrap items-center gap-2" x-data="{ asking: false }" @keydown.escape="asking = false">
+  <span x-show="asking" x-cloak role="alert" class="text-sm font-medium text-warm-700">{{ question }}</span>
+  <button type="submit"{% if name %} name="{{ name }}" value="{{ value }}"{% endif %} class="{{ class }}" data-confirm-button @click="if (!asking) { $event.preventDefault(); asking = true }"><span x-show="!asking">{% if icon %}<i class="bi {{ icon }}"></i> {% endif %}{{ label }}</span><span x-show="asking" x-cloak>{{ yes|default:"Yes" }}</span></button>
+  <button type="button" x-show="asking" x-cloak class="{{ no_class|default:'text-sm font-medium text-warm-700 hover:underline' }}" @click="asking = false">No</button>
+</span>

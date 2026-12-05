@@ -114,7 +114,7 @@
             <div class="mb-6">
                 <h3 class="text-xl font-semibold font-bold mb-4">Featured media</h3>
                 <p class="text-warm-500 text-sm mb-4">Select an image to replace the current one{% if not country.featured_media %} (none set yet){% endif %}.</p>
-                {% if country.featured_media %}<div class="mb-4"><p class="sbl-label">Current</p><img src="{{ country.featured_media.file.url }}" alt="{{ country.name }}" class="h-32 rounded-lg {% if country.featured_media.is_flag %}bg-warm-100 object-contain p-2{% else %}object-cover{% endif %}"></div>{% endif %}
+                {% if country.featured_media %}<div class="mb-4"><p class="sbl-label">Current</p><img loading="lazy" src="{{ country.featured_media.file.url }}" alt="{{ country.name }}" class="h-32 rounded-lg {% if country.featured_media.is_flag %}bg-warm-100 object-contain p-2{% else %}object-cover{% endif %}"></div>{% endif %}
                 {# The flag (country-flags plan C1): choosing another image replaces it as the picture; this puts it back. #}
                 {% if country.flag_media_id and country.featured_media_id != country.flag_media_id %}<p class="mb-4"><button type="submit" name="use_flag" value="1" class="sbl-btn sbl-btn-outline sbl-btn-sm" data-use-flag>Use the flag</button> <span class="text-sm text-warm-500">Saves the page with the country's flag as its picture.</span></p>{% endif %}
                 
@@ -122,7 +122,7 @@
                 
                 <div id="selected-media" class="hidden mb-4">
                     <div class="relative inline-block">
-                        <img id="selected-media-preview" src="" alt="Selected media" class="rounded-lg" style="height: 200px;">
+                        <img loading="lazy" id="selected-media-preview" src="" alt="Selected media" class="rounded-lg" style="height: 200px;">
                         <button type="button" onclick="clearSelectedMedia()" class="sbl-btn sbl-btn-danger sbl-btn-sm absolute top-0 right-0 m-2">
                             <i class="bi bi-x-lg"></i>
                         </button>
@@ -132,10 +132,10 @@
                 <div id="media-grid" class="grid grid-cols-12 gap-4">
                     {% for media in user_media %}
                         <div class="col-span-6 md:col-span-4 lg:col-span-2">
-                            <div class="media-item border border-warm-200 rounded-lg overflow-hidden" style="cursor: pointer; height: 120px;" 
+                            <div class="media-item cursor-pointer overflow-hidden rounded-lg border-2 border-warm-200 transition hover:border-earth-clay hover:opacity-80" style="height: 120px;" 
                                  onclick="selectMedia({{ media.id }}, '{{ media.file.url }}')" 
                                  id="media-{{ media.id }}">
-                                <img src="{{ media.file.url }}" alt="{{ media.title }}" class="w-full h-full" style="object-fit: cover;">
+                                <img loading="lazy" src="{{ media.file.url }}" alt="{{ media.title }}" class="w-full h-full" style="object-fit: cover;">
                             </div>
                         </div>
                     {% empty %}
@@ -157,19 +157,6 @@
     </form>
 </div>
 
-<style>
-.media-item {
-    transition: all 0.2s;
-    border: 2px solid transparent !important;
-}
-.media-item:hover {
-    border-color: #7A4E2D !important;
-    opacity: 0.8;
-}
-.media-item.selected {
-    border-color: #7A4E2D !important;
-}
-</style>
 
 <script>
 function selectMedia(mediaId, mediaUrl) {

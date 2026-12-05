@@ -1,6 +1,6 @@
 # Standards alignment
 
-Status: S1 and S2 merged (2026-12-05); S3 built (branch `standards-v2-s3`, awaiting review).
+Status: S1–S3 merged (2026-12-05); S4 built (branch `standards-v2-s4`, awaiting review).
 
 ## S1 — Agent files and docs (merged)
 
@@ -17,7 +17,7 @@ Status: S1 and S2 merged (2026-12-05); S3 built (branch `standards-v2-s3`, await
 - Move the ruff config from `ruff.toml` to `pyproject.toml` (no rule changes).
 - CI: check that `AGENTS.md` matches the `web-standards` tag its header names (done: first CI step).
 
-## S3 — Trips component layer, step 1 (built on the branch)
+## S3 — Trips component layer, step 1 (merged)
 
 Redefine `.trips-ui .btn`, `.btn-quiet`, `.btn-danger`, `.card`, `.chip`, `.badge-*` and the form styles on top
 of the shared `sbl-*` classes (CSS only; tests that assert class names keep passing). Check the trip page, a day
@@ -31,12 +31,21 @@ medium → info; done, mode, low → neutral), form labels and controls on `sbl-
 their outline; inputs get the site's focus ring; labels are semibold; buttons lose their small shadow. Full suite
 passes, booklet snapshot unchanged; not looked at in a browser here.
 
-## S4 — Templates and front end
+## S4 — Templates and front end (built on the branch)
 
 - Remove inline colours from the location add/edit pages, the approval dashboard and bucket-list item cards; add
   a test that page templates carry no colours.
 - Replace browser `confirm()` on trips and album pages with inline confirmation.
 - `beforeunload` unsaved-changes warning on long forms; `loading="lazy"` on image grids.
+
+Built: the location add/edit pages' Bootstrap-era `<style>` blocks (hex colours with `!important`) gone, their
+picture tiles use utilities; the detail header's dark gradient is an overlay element and flags use classes; the
+home heading's shadow is a utility. `partials/_confirm_button.html` replaces all nine `confirm()` calls.
+`core/unsaved.js` + `data-unsaved-warning` on trip settings, leg, stay, location edit, event, activity and account
+settings forms. `loading="lazy"` on the location lists, detail grids, dashboard and picture pickers.
+`apps/pages/tests/test_template_colours.py` keeps colours, `confirm()` and `alert()` out of page templates, with an
+allow-list (members' category colours and staff-set queue colours: kept as data, a recorded deviation — James,
+2026-12-05). The unused Bootstrap-era `rewards.js` deleted (James). Browser-side behaviour not checked in a browser here.
 
 ## S5 — Django patterns audit
 

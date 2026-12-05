@@ -20,7 +20,7 @@ would mean two places to fix the next time a field is added.
   {% include "partials/_help_link.html" with slug="starting-a-trip" label="starting and editing a trip" text="How this works" %}
 </div>
 
-<form method="post" enctype="multipart/form-data">
+<form method="post" data-unsaved-warning enctype="multipart/form-data">
   {% csrf_token %}
 
   <section class="form-section">

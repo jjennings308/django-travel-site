@@ -3,6 +3,12 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
+## 2026-12-05 — S4 (James)
+
+- Members' category colours and staff-set approval-queue colours stay hex values applied inline: they are data,
+  not design (recorded as a deviation).
+- Browser `confirm()` replaced by `partials/_confirm_button.html`; the unused `rewards.js` deleted.
+
 ## 2026-12-05 — Shared standard v2 (James)
 
 - This project follows the shared web standard (`AGENTS.md`, master copy in `jjennings308/web-standards`).

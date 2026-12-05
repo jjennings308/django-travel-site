@@ -45,7 +45,7 @@ Make or edit a checklist (trips:checklist_new / checklist_edit, editors; site ro
   </form>
   {% if checklist %}
     <form method="post" action="{% url 'trips:checklist_delete' trip.pk checklist.pk %}" class="mt-4">{% csrf_token %}
-      <button type="submit" class="link-quiet font-medium hover:text-red-700" onclick="return confirm('Delete this checklist and its ticks?')">Delete this checklist</button>
+      {% include "partials/_confirm_button.html" with label="Delete this checklist" class="link-quiet font-medium hover:text-red-700" question="Delete this checklist and its ticks?" yes="Yes, delete" %}
     </form>
   {% endif %}
 {% endblock %}

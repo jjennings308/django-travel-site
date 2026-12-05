@@ -40,7 +40,7 @@
                     <a href="{% url 'locations:city_detail' city.slug %}" class="no-underline">
                         {% if city.featured_media %}
                             <div class="relative" style="height: 200px; overflow: hidden;">
-                                <img src="{{ city.featured_media.file.url }}" alt="{{ city.name }}" class="w-full rounded-t-xl h-full" style="object-fit: cover;">
+                                <img loading="lazy" src="{{ city.featured_media.file.url }}" alt="{{ city.name }}" class="w-full rounded-t-xl h-full" style="object-fit: cover;">
                             </div>
                         {% else %}
                             <div class="bg-sky-500 flex items-center justify-center" style="height: 200px;">

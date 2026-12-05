@@ -17,8 +17,8 @@
     </div>
   </form>
   {% if album %}
-    <form method="post" action="{% url 'bucketlists:album_delete' album.pk %}" class="mt-4 text-right" onsubmit="return confirm('Delete this album? Photos uploaded into it are deleted; photos from your goals and trips stay there.')">{% csrf_token %}
-      <button type="submit" class="sbl-btn sbl-btn-danger"><i class="bi bi-trash"></i> Delete album</button>
+    <form method="post" action="{% url 'bucketlists:album_delete' album.pk %}" class="mt-4 text-right">{% csrf_token %}
+      {% include "partials/_confirm_button.html" with label="Delete album" icon="bi-trash" class="sbl-btn sbl-btn-danger" question="Delete this album? Photos uploaded into it are deleted; photos from your goals and trips stay there." yes="Yes, delete" %}
     </form>
   {% endif %}
 </div>

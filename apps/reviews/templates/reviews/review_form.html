@@ -11,8 +11,8 @@
       <div class="flex justify-end gap-2"><a href="{{ back }}" class="sbl-btn sbl-btn-outline">Cancel</a><button type="submit" class="sbl-btn sbl-btn-primary">{% if mine %}Save{% else %}Post review{% endif %}</button></div>
     </form>
     {% if mine %}
-      <form method="post" action="{% url 'reviews:delete' mine.pk %}" class="mt-4 border-t border-warm-200 pt-4 text-right" onsubmit="return confirm('Delete your review?')">{% csrf_token %}
-        <button type="submit" class="sbl-btn sbl-btn-danger"><i class="bi bi-trash"></i> Delete review</button>
+      <form method="post" action="{% url 'reviews:delete' mine.pk %}" class="mt-4 border-t border-warm-200 pt-4 text-right">{% csrf_token %}
+        {% include "partials/_confirm_button.html" with label="Delete review" icon="bi-trash" class="sbl-btn sbl-btn-danger" question="Delete your review?" yes="Yes, delete" %}
       </form>
     {% endif %}
   </div>

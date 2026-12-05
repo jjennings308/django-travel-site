@@ -28,7 +28,7 @@
             <li class="flex items-center justify-between gap-3 py-3">
               <div class="flex min-w-0 items-center gap-3">
                 {% if country.featured_media %}
-                  <img src="{{ country.featured_media.file.url }}" alt="{{ country.name }}" class="size-12 shrink-0 rounded-lg object-cover">
+                  <img loading="lazy" src="{{ country.featured_media.file.url }}" alt="{{ country.name }}" class="size-12 shrink-0 rounded-lg object-cover">
                 {% else %}
                   <div class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-earth-sand text-2xl">{{ country.flag_emoji|default:"🌍" }}</div>
                 {% endif %}
@@ -54,7 +54,7 @@
             <li class="flex items-center justify-between gap-3 py-3">
               <div class="flex min-w-0 items-center gap-3">
                 {% if city.featured_media %}
-                  <img src="{{ city.featured_media.file.url }}" alt="{{ city.name }}" class="size-12 shrink-0 rounded-lg object-cover">
+                  <img loading="lazy" src="{{ city.featured_media.file.url }}" alt="{{ city.name }}" class="size-12 shrink-0 rounded-lg object-cover">
                 {% else %}
                   <div class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-earth-sand text-xl text-earth-ochre"><i class="bi bi-buildings"></i></div>
                 {% endif %}

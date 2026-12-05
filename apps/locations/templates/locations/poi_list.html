@@ -33,7 +33,7 @@
                                         <i class="bi bi-play-circle-fill text-white" style="font-size: 3rem; opacity: 0.75;"></i>
                                     </div>
                                 {% else %}
-                                    <img src="{{ poi.featured_media.file.url }}" alt="{{ poi.name }}" class="w-full rounded-t-xl h-full" style="object-fit: cover;">
+                                    <img loading="lazy" src="{{ poi.featured_media.file.url }}" alt="{{ poi.name }}" class="w-full rounded-t-xl h-full" style="object-fit: cover;">
                                 {% endif %}
                             </div>
                         {% else %}

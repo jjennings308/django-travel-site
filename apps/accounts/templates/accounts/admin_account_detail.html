@@ -129,11 +129,7 @@
                     <form method="post" action="{% url 'staff:admin_toggle_user_status' account_user.id %}">
                         {% csrf_token %}
                         {% if stats.is_active %}
-                            <button type="submit" name="action" value="deactivate" 
-                                    class="sbl-btn sbl-btn-accent sbl-btn-sm"
-                                    onclick="return confirm('Deactivate this user?')">
-                                Deactivate account
-                            </button>
+                            {% include "partials/_confirm_button.html" with label="Deactivate account" name="action" value="deactivate" class="sbl-btn sbl-btn-accent sbl-btn-sm" question="Deactivate this user?" %}
                         {% else %}
                             <button type="submit" name="action" value="activate" 
                                     class="sbl-btn sbl-btn-secondary sbl-btn-sm">

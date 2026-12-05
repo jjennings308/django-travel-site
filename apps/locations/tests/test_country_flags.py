@@ -188,7 +188,7 @@ class PageTests(Fixture):
         flags.attach(self.france)  # keeps the photo as the picture; the flag is only flag_media
         page = self.client.get(reverse("locations:country_detail", args=["germany"])).content.decode()
         banner = page.split('data-picture="flag"')[0].rsplit("<div", 1)[1]
-        self.assertIn("background-size: cover, contain", banner)  # the whole flag, never cropped
+        self.assertIn("bg-warm-100 bg-contain bg-no-repeat", banner)  # the whole flag, never cropped
         page = self.client.get(reverse("locations:country_detail", args=["france"])).content.decode()
         self.assertIn('data-picture="photo"', page)
         listing = self.client.get(reverse("locations:country_list")).content.decode()

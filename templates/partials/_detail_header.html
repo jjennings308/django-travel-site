@@ -2,7 +2,8 @@
 <header class="sbl-card mb-6 overflow-hidden" data-detail-header>
   {% if image.media_type == "video" %}<video src="{{ image.file.url }}" class="block max-h-96 w-full bg-warm-900 object-cover" controls></video>{% endif %}
   {% if image and image.media_type != "video" %}
-  <div class="relative flex min-h-72 flex-col justify-end bg-earth-clay bg-cover bg-center px-6 py-10 text-white" style="background-image: linear-gradient(to top, rgba(0,0,0,.7), rgba(0,0,0,.1)), url('{{ image.file.url }}');{% if image.is_flag %} background-size: cover, contain; background-repeat: no-repeat; background-color: var(--color-warm-100);{% endif %}" role="img" aria-label="{{ image.alt_text|default:title }}" data-picture="{% if image.is_flag %}flag{% else %}photo{% endif %}">
+  <div class="relative isolate flex min-h-72 flex-col justify-end bg-center px-6 py-10 text-white {% if image.is_flag %}bg-warm-100 bg-contain bg-no-repeat{% else %}bg-earth-clay bg-cover{% endif %}" style="background-image: url('{{ image.file.url }}');" role="img" aria-label="{{ image.alt_text|default:title }}" data-picture="{% if image.is_flag %}flag{% else %}photo{% endif %}">
+    <div class="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-black/70 to-black/10" aria-hidden="true"></div>
   {% else %}
   <div class="relative flex flex-col justify-end bg-earth-clay px-6 py-10 text-white">
   {% endif %}
