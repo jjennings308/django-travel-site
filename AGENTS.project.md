@@ -1,0 +1,162 @@
+# AGENTS.project.md — ShareBucketList
+
+Project facts, project-only rules, deviations from the shared standard (`AGENTS.md`, v2) and known gaps for
+`jjennings308/django-travel-site`. Read `AGENTS.md` first; this file adds to it. Feature-level detail (how each app
+works, the rules behind it and their history) is in `docs/architecture/README.md`, and plan status is in `docs/plans/STATUS.md`.
+
+## Project facts
+
+- **Site:** ShareBucketList (`SITE_NAME`) — bucket lists, trips, activities, locations and events.
+  Production https://sharebucketlist.com; staging https://staging.sharebucketlist.com (basic auth).
+- **Server:** shared Debian 13 VPS (`james@tazcomputer.com`, also hosts SoHo and others). Repo at
+  `/var/www/travel_site`, owner `www-data`, group-writable; `james` deploys as a member of group `www-data` with
+  `umask 002`. Service `travel_site.service` (gunicorn, 2 workers, Unix socket
+  `/run/travel_site/travel_site.sock`). Staging: `/var/www/travel_site_staging`, service `travel_site_staging`.
+  Sudo there needs a password, so service and nginx changes are run by James.
+- **Database:** PostgreSQL 17 everywhere. Dev uses the machine's own Postgres on `127.0.0.1:5433`; the role needs
+  `CREATEDB` for the test databases. Dev data is replaced from production nightly (`scripts/sync_dev_from_prod.sh`).
+- **Tailwind:** `django-tailwind` (dev only), app `theme/`. Source `theme/static_src/src/styles.css`; built
+  `theme/static/css/dist/styles.css` (committed). Commands: `manage.py tailwind start` / `tailwind build`.
+  Templates link `{% static 'css/dist/styles.css' %}`, not `{% tailwind_css %}`.
+- **Requirements:** `requirements.txt` (production), `requirements-dev.txt` (`-r requirements.txt` + tailwind,
+  browser-reload, tblib, ruff).
+- **Mail:** smtp2go in production. Errors through `apps.core.alerts.AlertEmailHandler`; job emails through
+  `apps.core.job_mail.report`, `manage.py notify_admins`, `sbl_notify` and `scripts/run_job.sh`.
+- **Analytics:** self-hosted Umami; token URLs listed in `core.context_processors.ANALYTICS_SKIP`.
+- **Backups:** on the homelab box (daily, 14 / 8 / 12 retention), monthly restore drill
+  (`scripts/restore_check.sh`). Set-up in `scripts/README.md`.
+- **Help guides:** markdown in `apps/pages/help/<slug>.md` with a fixed header.
+
+## Dependency layers
+
+The goal is that any app can be lifted into another project by taking it plus the layers below it.
+What makes that possible is the direction of imports. Apps live in `apps/` and import each other
+as `apps.<name>`; James's other Django projects (e.g. SoHo) use the same `apps/` convention, so a
+lifted app dropped into another project's `apps/` keeps working without import rewrites.
+
+**Imports only point down this list.** An app may import from its own layer only when the order
+inside the layer allows it (listed left to right; a later app may import an earlier one). Names
+in the table are app labels; the code is at `apps/<label>/`.
+
+| Layer | Apps | May import |
+|---|---|---|
+| 0. Base | `core` | nothing local — Django and third-party only |
+| 1. Identity | `accounts` | `core` |
+| 2. Platform services | `notifications`, `media_app`, `approval_system`, `rewards` | layers 0–1 (`approval_system` → `notifications` is allowed) |
+| 3. Catalog | `locations`, `activities`, `vendors`, `events`, `catalogue_notes` | layers 0–2; within the layer: `activities` → `locations`; `vendors` → `locations`; `events` → `locations`, `activities`; `catalogue_notes` → `locations`, `activities`, `events` |
+| 4. User content | `bucketlists`, `trips`, `reviews`, `recommendations` | layers 0–3; within the layer: `bucketlists`, `reviews` and `recommendations` → `trips`; `bucketlists` → `reviews` |
+| 5. Site | `pages`, `admin_tools` | anything |
+
+`theme` (django-tailwind) and `config` sit outside the ladder and outside `apps/`.
+
+Rules that follow from this:
+
+- **Never `from apps.accounts.models import User` outside `accounts`.** Models use
+  `settings.AUTH_USER_MODEL` in the FK; code uses `django.contrib.auth.get_user_model()`. An app that
+  imports the concrete `User` can only ever run inside this project.
+- **A cross-layer FK pointing up is a design error, not an import problem.** A string reference like
+  `"trips.Trip"` hides the import but still makes the lower app's migrations depend on the higher one.
+  If a lower model needs to know about a higher one, put the FK on the higher model, or use a
+  `GenericForeignKey`, or a signal.
+- **Pin `label` in every `apps.py`** (`name = "apps.trips"`, `label = "trips"`). The label decides table
+  names, content types and migration history; pinning it is what made the move into `apps/`
+  data-neutral, and keeps any later move data-neutral too. Most models here already set `db_table`
+  explicitly — keep doing that for new models.
+- **Always import other apps absolutely as `apps.<name>`.** Relative imports are fine inside one
+  app; no `sys.path` tricks, no bare `from trips…`.
+- **Each app ships its own templates** under `apps/<app>/templates/<app>/`; only the shell
+  (`base.html`, `partials/`, `components/`) lives in the top-level `templates/`.
+- Keep `docs/architecture/app_dependencies.md` (arrows mean "imports") and the `LAYERS` /
+  `SAME_LAYER_ALLOWED` tables in `scripts/check_layers.py` in step with this table.
+
+### Checking it
+
+```bash
+python scripts/check_layers.py      # exits 1 and lists each violation
+```
+
+It parses every app's imports under `apps/` with `ast` (migrations skipped) and flags upward imports,
+same-layer imports not listed above, concrete `apps.accounts.models.User` imports outside `accounts`,
+bare (un-prefixed) imports of a local app, and any Django app directory at the repo root other than
+`config` and `theme`. `apps.core.tests.test_layers` runs it, so `manage.py test` fails on a violation.
+
+The violations found at commit `ddd00d7` (`core` → `accounts`/`trips`/`bucketlists`, `accounts` →
+`locations`, ten concrete `User` imports) were fixed in Phase 0.5.
+
+A migration with an FK to the user depends on `accounts` 0002 or later. Lower-layer templates reach higher apps
+only through shell partials using `{% url … as %}`.
+
+## Project rules
+
+- **Abstract bases** (`apps/core/models.py`): `TimeStampedModel`, `UUIDModel`, `SlugMixin`, `SoftDeleteModel`,
+  `PublishableModel`, `FeaturedContentMixin`. Slugs via `generate_unique_slug`.
+- **Moderation:** user-submitted content inherits `Approvable` (`approval_status`, `ApprovalLog`); public filters
+  use `approval_status=ApprovalStatus.APPROVED`. Locations also carry the legacy `ReviewableMixin` — keep its
+  `super()` call. Staff submissions publish directly; members' wait in the queue.
+- **Trip access** always goes through `Trip.objects.visible_to(user)` / `Trip.can()`. Never use `Trip.status` or
+  `Trip.travelers` as an access check.
+- **Trip leg times** are wall-clock times with their own zone, rendered through the `at_zone` filters — never chain
+  `|date` / `|time` after a zone filter. Test with a non-UTC user.
+- **Units and currency** follow each user's settings (metric and USD stored; converted with `conversion_tags`).
+- **Staff:** `/staff/` dashboard (`pages:staff_dashboard`), gated by `User.can_access_staff`
+  (`accounts.can_access_staff_dashboard`). New staff to-dos go in `_attention()`. Member roles are groups
+  (`Vendors`, `Content Providers`) granted by approving a `RoleRequest`. Sign-up is invite-only by default
+  (`SIGNUP_MODE`).
+- **Components:** `sbl-card`, `sbl-btn` + `sbl-btn-primary` / `-secondary` / `-accent` / `-danger` / `-outline`,
+  `sbl-input`, `sbl-label`, `sbl-badge-*`, `sbl-alert-*`, `sbl-list`, `sbl-table`, `sbl-page-title`. Page shell
+  partials: `partials/_page_header.html`, `breadcrumb_list` / `{% breadcrumbs %}`, `{% filter_bar %}`,
+  `components/feedback/empty_state.html`, `partials/_pagination.html`. Date widgets in `apps/core/widgets.py`.
+  Palette `earth-*`, `warm-*`, `accent-*`; `warm-500` for secondary text, `warm-400` decoration only; white-text
+  buttons use clay, olive or `earth-ochre-dark` (`test_tokens.py`).
+- **Business logic:** don't add more to `apps/trips/views.py`; move what you touch into a service when practical.
+- **Private files:** `apps.core.storage.private_storage` (`private_uploads/`), served through access-checked views.
+  HEIC/HEIF uploads are converted to JPEG on save (`pillow-heif`).
+- **Offline:** a service worker caches trip pages; CDN files are fetched with CORS (never opaque copies).
+- **CSV import/export** (`/staff/import/`, `admin_tools`, `manage.py export_catalogue`): kinds in order countries,
+  regions, cities, places, activities, events. Natural keys: country by ISO code; region by name in country; city by
+  name + region in country; place by name in city (ignoring capitals); activity by name; event by name + start
+  date. The upload waits in the session between preview and confirm.
+- **Reference data** order: `import_countries` → `import_regions` → `import_cities` → `import_national_parks` /
+  `import_sports_venues` → `populate_flag_emojis` → `country_flags`.
+- **Tests:** tests needing real transactions subclass `apps.core.testing.RestoringTransactionTestCase`. After adding
+  a migration, drop the parallel test copies (`test_travel_site_1…N`) or run once without `--keepdb`.
+  `manage.py perf_report` times key pages.
+- **Deploy:** `bash /var/www/travel_site/scripts/deploy.sh`; staging `scripts/deploy_staging.sh [branch]`.
+
+## Deviations
+
+| Shared rule | What SBL does | Why | Decided |
+|---|---|---|---|
+| Time zone is the business's zone | `TIME_ZONE = "UTC"`; each user's zone (`AccountSettings.timezone`) activated by `UserTimezoneMiddleware` | Users and trips span many zones | James, 2026-12-05 |
+| Front-end files vendored | Alpine, Bootstrap Icons, flag-icons and Leaflet from a CDN, pinned to an exact version with SRI; a test enforces it. Updating one means bumping the offline worker's cache name | Already built and tested this way with the offline worker | James, 2026-12-05 |
+| Dev email backend is console | Dev sends real SMTP to the dev mailbox | Checks real delivery and formatting | James, 2026-12-05 |
+| `?v=` only in DEBUG | `site_branding` context processor adds `?v=` in DEBUG only | Matches the rule; listed for clarity | — |
+
+## Known gaps
+
+Where the code doesn't follow `AGENTS.md` yet. Fix through `docs/plans/standards-alignment.md`; don't copy these
+patterns into new code.
+
+- Ruff config in `ruff.toml`; move it to `pyproject.toml` (decided by James 2026-12-05).
+- `manage.py` defaults to `dev` (shared rule: `prod`, with `.envrc` on dev machines).
+- **Trips component layer** (decided by James 2026-12-05, option C): trips pages use a second, scoped set of
+  classes (`.trips-ui .btn`, `.btn-quiet`, `.btn-danger`, `.card`, `.chip`, `.badge-*`, form styles) ported from
+  the itinerary project, and `.trips-ui` re-points `zinc-*` to `warm-*`. Step 1: redefine those classes on top of
+  the shared `sbl-*` classes (CSS only, so trips looks like the rest of the site). Step 2: rename the trips
+  templates to `sbl-*` classes and `warm-*` colours when touched or in one cleanup phase, then remove the layer.
+  New trips templates use `sbl-*` classes.
+- Inline colours in some page templates: location add/edit pages, the approval dashboard, bucket-list item cards.
+- Browser `confirm()` on some trips and album pages.
+- Some models in `accounts`, `trips` and `rewards` keep their own file fields instead of `media_app.Media`.
+- No `beforeunload` unsaved-changes warning; no `loading="lazy"` rule applied.
+- Multi-part form saves not wrapped in `transaction.atomic()` everywhere — check.
+- `on_delete=PROTECT` for shared assets, `.filter().first()`, and "only one may be X" in `save()` — not audited.
+- Upload type and size limits — not stated or audited.
+- CSV: no `-` to clear; unknown columns are a warning, not an error; choice columns by code or label, Windows-1252
+  input, UTF-8 BOM output, re-validation on confirm and the whole-file refusal on a row error — check;
+  no `import_<x> --apply` command.
+- Migrations: one model change per migration — not yet the habit.
+- `deploy.sh`: no lock, no dirty-checkout refusal, always runs `pip install`, no health check against Gunicorn
+  directly, no deploy log or printed rollback commands.
+- Staff access: confirm `can_access_staff_dashboard` is only granted through a group; no read-only staff tier.
+- Every staff page having a help entry — not enforced (only that help links resolve).
