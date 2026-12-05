@@ -6,6 +6,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 
+from apps.core.uploads import check_pdf_or_image, check_size
 from apps.core.utils.currency import CURRENCY_CHOICES
 
 from .models import AccountSettings, Profile, RoleRequest, TravelPreferences, User
@@ -125,6 +126,15 @@ class ProfileForm(forms.ModelForm):
             "instagram": forms.TextInput(attrs={"class": "sbl-input", "placeholder": "@username"}),
             "twitter": forms.TextInput(attrs={"class": "sbl-input", "placeholder": "@username"}),
         }
+
+    # Standards-alignment S5: the same 20 MB limit as other pictures (nginx stops at 25 MB).
+    MAX_PICTURE_MB = 20
+
+    def clean_avatar(self):
+        return check_size(self.cleaned_data.get("avatar"), self.MAX_PICTURE_MB)
+
+    def clean_cover_photo(self):
+        return check_size(self.cleaned_data.get("cover_photo"), self.MAX_PICTURE_MB)
 
 
 class TravelPreferencesForm(forms.ModelForm):
@@ -276,6 +286,13 @@ class RoleRequestForm(forms.ModelForm):
             ),
             "supporting_documents": forms.FileInput(attrs={"class": "sbl-input"}),
         }
+
+    # Standards-alignment S5: a PDF or a photo, judged by its contents, up to 10 MB (as trip tickets).
+    MAX_DOCUMENT_MB = 10
+
+    def clean_supporting_documents(self):
+        document = check_size(self.cleaned_data.get("supporting_documents"), self.MAX_DOCUMENT_MB)
+        return check_pdf_or_image(document)
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
