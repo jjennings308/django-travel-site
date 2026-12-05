@@ -18,6 +18,9 @@ works, the rules behind it and their history) is in `docs/architecture/README.md
 - **Tailwind:** `django-tailwind` (dev only), app `theme/`. Source `theme/static_src/src/styles.css`; built
   `theme/static/css/dist/styles.css` (committed). Commands: `manage.py tailwind start` / `tailwind build`.
   Templates link `{% static 'css/dist/styles.css' %}`, not `{% tailwind_css %}`.
+- **Settings:** `manage.py` defaults to `config.settings.prod` (`test` for `manage.py test`); `.envrc` sets
+  `config.settings.dev` on the dev machine. Dev-side scripts (`sync_dev_from_prod.sh`, `restore_check.sh`,
+  `runreset.sh`, `sbl_notify`) set the dev settings themselves.
 - **Requirements:** `requirements.txt` (production), `requirements-dev.txt` (`-r requirements.txt` + tailwind,
   browser-reload, tblib, ruff).
 - **Mail:** smtp2go in production. Errors through `apps.core.alerts.AlertEmailHandler`; job emails through
@@ -137,8 +140,6 @@ only through shell partials using `{% url … as %}`.
 Where the code doesn't follow `AGENTS.md` yet. Fix through `docs/plans/standards-alignment.md`; don't copy these
 patterns into new code.
 
-- Ruff config in `ruff.toml`; move it to `pyproject.toml` (decided by James 2026-12-05).
-- `manage.py` defaults to `dev` (shared rule: `prod`, with `.envrc` on dev machines).
 - **Trips component layer** (decided by James 2026-12-05, option C): trips pages use a second, scoped set of
   classes (`.trips-ui .btn`, `.btn-quiet`, `.btn-danger`, `.card`, `.chip`, `.badge-*`, form styles) ported from
   the itinerary project, and `.trips-ui` re-points `zinc-*` to `warm-*`. Step 1: redefine those classes on top of

@@ -1,6 +1,6 @@
 # Standards alignment
 
-Status: phase S1 built (branch `standards-v2-phase1`, awaiting review). Brings the code in line with shared web
+Status: S1 built (branch `standards-v2-phase1`, PR #10); S2 built (branch `standards-v2-s2`, awaiting review). Brings the code in line with shared web
 standard v2 (`AGENTS.md`). Source: **Known gaps** in `AGENTS.project.md`. One branch per phase, in order; stop at
 the end of each phase. Remove a gap from `AGENTS.project.md` when its phase is merged.
 
@@ -10,13 +10,14 @@ the end of each phase. Remove a gap from `AGENTS.project.md` when its phase is m
 `docs/architecture/README.md`, plan status to `docs/plans/STATUS.md`, `docs/decisions.md` started; references to
 `CLAUDE.md` in code comments, scripts, CI and plans updated (applied migrations left untouched).
 
-## S2 — Settings and tooling
+## S2 — Settings and tooling (built on the branch)
 
 - `manage.py` defaults to `config.settings.prod` (`test` for `manage.py test`); add `.envrc` with
   `DJANGO_SETTINGS_MODULE=config.settings.dev`; check every script and unit sets the module explicitly.
-  **Ask James** to run `direnv allow` on the dev machine.
+  James runs `direnv allow` on the dev machine. Done: `manage.py`, `.envrc`, the dev-side scripts
+  (`sync_dev_from_prod.sh`, `restore_check.sh`, `runreset.sh`, `sbl_notify`'s fallback) and the docs.
 - Move the ruff config from `ruff.toml` to `pyproject.toml` (no rule changes).
-- CI: check that `AGENTS.md` matches its `web-standards` tag.
+- CI: check that `AGENTS.md` matches the `web-standards` tag its header names (done: first CI step).
 
 ## S3 — Trips component layer, step 1
 
