@@ -1,16 +1,14 @@
 # Standards alignment
 
-Status: S1 built (branch `standards-v2-phase1`, PR #10); S2 built (branch `standards-v2-s2`, awaiting review). Brings the code in line with shared web
-standard v2 (`AGENTS.md`). Source: **Known gaps** in `AGENTS.project.md`. One branch per phase, in order; stop at
-the end of each phase. Remove a gap from `AGENTS.project.md` when its phase is merged.
+Status: S1 and S2 merged (2026-12-05); S3 built (branch `standards-v2-s3`, awaiting review).
 
-## S1 — Agent files and docs (done on the branch)
+## S1 — Agent files and docs (merged)
 
 `AGENTS.md` (shared v2), `AGENTS.project.md`, `CLAUDE.md` as an import shim; feature notes to
 `docs/architecture/README.md`, plan status to `docs/plans/STATUS.md`, `docs/decisions.md` started; references to
 `CLAUDE.md` in code comments, scripts, CI and plans updated (applied migrations left untouched).
 
-## S2 — Settings and tooling (built on the branch)
+## S2 — Settings and tooling (merged)
 
 - `manage.py` defaults to `config.settings.prod` (`test` for `manage.py test`); add `.envrc` with
   `DJANGO_SETTINGS_MODULE=config.settings.dev`; check every script and unit sets the module explicitly.
@@ -19,11 +17,19 @@ the end of each phase. Remove a gap from `AGENTS.project.md` when its phase is m
 - Move the ruff config from `ruff.toml` to `pyproject.toml` (no rule changes).
 - CI: check that `AGENTS.md` matches the `web-standards` tag its header names (done: first CI step).
 
-## S3 — Trips component layer, step 1
+## S3 — Trips component layer, step 1 (built on the branch)
 
 Redefine `.trips-ui .btn`, `.btn-quiet`, `.btn-danger`, `.card`, `.chip`, `.badge-*` and the form styles on top
 of the shared `sbl-*` classes (CSS only; tests that assert class names keep passing). Check the trip page, a day
 page and the booklet snapshot.
+
+Built: the SITE COMPONENTS block moved in front of TRIPS in `styles.css`, and each trips class is listed on its
+shared rule — `.btn` / `.btn-quiet` / `.btn-danger` on `sbl-btn-primary` / `-outline` / `-danger`, `.card` on
+`sbl-card`, `.badge-*` on the `sbl-badge-*` colours (ready → success; draft, high → warning; critical → danger;
+medium → info; done, mode, low → neutral), form labels and controls on `sbl-label` / `sbl-input` / `sbl-check`.
+`sbl-btn` gained `cursor-pointer` (buttons showed the arrow cursor). Visible changes on trips pages: badges lose
+their outline; inputs get the site's focus ring; labels are semibold; buttons lose their small shadow. Full suite
+passes, booklet snapshot unchanged; not looked at in a browser here.
 
 ## S4 — Templates and front end
 

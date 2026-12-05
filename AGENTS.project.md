@@ -142,8 +142,9 @@ patterns into new code.
 
 - **Trips component layer** (decided by James 2026-12-05, option C): trips pages use a second, scoped set of
   classes (`.trips-ui .btn`, `.btn-quiet`, `.btn-danger`, `.card`, `.chip`, `.badge-*`, form styles) ported from
-  the itinerary project, and `.trips-ui` re-points `zinc-*` to `warm-*`. Step 1: redefine those classes on top of
-  the shared `sbl-*` classes (CSS only, so trips looks like the rest of the site). Step 2: rename the trips
+  the itinerary project, and `.trips-ui` re-points `zinc-*` to `warm-*`. Step 1 (done in S3): those classes now sit
+  on the same rules as the shared `sbl-*` classes in `styles.css`, so trips looks like the rest of the site; the
+  trips block keeps only its extras (card padding, badge marks, select arrow). Step 2: rename the trips
   templates to `sbl-*` classes and `warm-*` colours when touched or in one cleanup phase, then remove the layer.
   New trips templates use `sbl-*` classes.
 - Inline colours in some page templates: location add/edit pages, the approval dashboard, bucket-list item cards.
