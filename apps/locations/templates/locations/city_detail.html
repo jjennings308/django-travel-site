@@ -36,7 +36,7 @@
                                         <div class="sbl-card border-0 bg-warm-50 h-full transition hover:shadow-md">
                                             {% if poi.featured_media %}
                                                 <div class="h-40 overflow-hidden">
-                                                    <img src="{{ poi.featured_media.file.url }}" alt="{{ poi.name }}" class="h-full w-full rounded-t-xl object-cover">
+                                                    <img loading="lazy" src="{{ poi.featured_media.file.url }}" alt="{{ poi.name }}" class="h-full w-full rounded-t-xl object-cover">
                                                 </div>
                                             {% endif %}
                                             <div class="p-5">

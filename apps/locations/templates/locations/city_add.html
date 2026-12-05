@@ -117,7 +117,7 @@
                 
                 <div id="selected-media" class="hidden mb-4">
                     <div class="relative inline-block">
-                        <img id="selected-media-preview" src="" alt="Selected media" class="rounded-lg" style="height: 200px;">
+                        <img loading="lazy" id="selected-media-preview" src="" alt="Selected media" class="rounded-lg" style="height: 200px;">
                         <button type="button" onclick="clearSelectedMedia()" class="sbl-btn sbl-btn-danger sbl-btn-sm absolute top-0 right-0 m-2">
                             <i class="bi bi-x-lg"></i>
                         </button>
@@ -127,10 +127,10 @@
                 <div id="media-grid" class="grid grid-cols-12 gap-4">
                     {% for media in user_media %}
                         <div class="col-span-6 md:col-span-4 lg:col-span-2">
-                            <div class="media-item border border-warm-200 rounded-lg overflow-hidden" style="cursor: pointer; height: 120px;" 
+                            <div class="media-item cursor-pointer overflow-hidden rounded-lg border-2 border-warm-200 transition hover:border-earth-clay hover:opacity-80" style="height: 120px;" 
                                  onclick="selectMedia({{ media.id }}, '{{ media.file.url }}')" 
                                  id="media-{{ media.id }}">
-                                <img src="{{ media.file.url }}" alt="{{ media.title }}" class="w-full h-full" style="object-fit: cover;">
+                                <img loading="lazy" src="{{ media.file.url }}" alt="{{ media.title }}" class="w-full h-full" style="object-fit: cover;">
                             </div>
                         </div>
                     {% empty %}
@@ -152,19 +152,6 @@
     </form>
 </div>
 
-<style>
-.media-item {
-    transition: all 0.2s;
-    border: 2px solid transparent !important;
-}
-.media-item:hover {
-    border-color: #7A4E2D !important;
-    opacity: 0.8;
-}
-.media-item.selected {
-    border-color: #7A4E2D !important;
-}
-</style>
 
 <script>
 // Handle country change to load regions
