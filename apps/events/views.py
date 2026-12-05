@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Count, Q
+from django.db.models import Count, ProtectedError, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -13,6 +13,7 @@ from django.views.decorators.http import require_POST
 
 from apps.activities.models import Activity, ActivityCategory, ActivityTag
 from apps.approval_system.models import ApprovalStatus
+from apps.core.protect import in_use_message
 from apps.core.utils.breadcrumbs import build_breadcrumbs
 from apps.locations.models import City, Country, Region
 
@@ -314,7 +315,11 @@ def event_delete(request, slug):
         return redirect("events:event_detail", slug=slug)
     if request.method == "POST":
         name = event.name
-        event.delete()
+        try:
+            event.delete()
+        except ProtectedError as error:  # members' goals or reviews use it (S5)
+            messages.error(request, in_use_message(name, error))
+            return redirect("events:event_detail", slug=slug)
         messages.success(request, f"Deleted “{name}”.")
         return redirect("events:my_events")
     return render(request, "events/event_confirm_delete.html", {"event": event})

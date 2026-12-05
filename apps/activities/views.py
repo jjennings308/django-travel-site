@@ -1,11 +1,12 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import ProtectedError, Q
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.approval_system.models import ApprovalStatus
+from apps.core.protect import in_use_message
 from apps.core.utils.breadcrumbs import build_breadcrumbs
 from apps.locations.models import Country
 
@@ -246,7 +247,11 @@ def activity_delete(request, slug):
 
     if request.method == "POST":
         activity_name = activity.name
-        activity.delete()
+        try:
+            activity.delete()
+        except ProtectedError as error:  # members' goals or reviews use it (S5)
+            messages.error(request, in_use_message(activity_name, error))
+            return redirect("activities:activity_detail", slug=slug)
         messages.success(request, f'Activity "{activity_name}" deleted.')
         return redirect("activities:my_activities")
 

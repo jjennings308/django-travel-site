@@ -10,6 +10,8 @@ from apps.trips.models import Trip
 from apps.vendors.models import Vendor
 
 
+# Reviews refuse the deletion of what they review (PROTECT, standards-alignment S5): members' writing never
+# disappears with a catalogue item.
 class Review(TimeStampedModel):
     """User reviews for various content types"""
 
@@ -35,14 +37,14 @@ class Review(TimeStampedModel):
 
     vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE, null=True, blank=True, related_name="reviews")
 
-    activity = models.ForeignKey(Activity, on_delete=models.CASCADE, null=True, blank=True, related_name="reviews")
+    activity = models.ForeignKey(Activity, on_delete=models.PROTECT, null=True, blank=True, related_name="reviews")
 
-    event = models.ForeignKey(Event, on_delete=models.CASCADE, null=True, blank=True, related_name="reviews")
+    event = models.ForeignKey(Event, on_delete=models.PROTECT, null=True, blank=True, related_name="reviews")
 
-    location = models.ForeignKey(City, on_delete=models.CASCADE, null=True, blank=True, related_name="reviews")
+    location = models.ForeignKey(City, on_delete=models.PROTECT, null=True, blank=True, related_name="reviews")
 
     poi = models.ForeignKey(
-        POI, on_delete=models.CASCADE, null=True, blank=True, related_name="reviews", verbose_name="place"
+        POI, on_delete=models.PROTECT, null=True, blank=True, related_name="reviews", verbose_name="place"
     )
 
     trip = models.ForeignKey(
