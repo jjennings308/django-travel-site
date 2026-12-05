@@ -37,7 +37,7 @@ Nothing that is a Django app (has an `apps.py`) belongs at the root except `conf
 
 ## Commands
 
-The virtualenv is at `.venv/`. `manage.py` uses `config.settings.dev` by default. Production uses `DJANGO_SETTINGS_MODULE=config.settings.prod`.
+The virtualenv is at `.venv/`. `manage.py` uses `config.settings.prod` by default (`config.settings.test` for `manage.py test`; since S2, 2026-12-05). On the dev machine `.envrc` sets `config.settings.dev` — run `direnv allow` once. Scripts that run on the dev or backup machine set the dev settings themselves.
 
 ```bash
 source .venv/bin/activate

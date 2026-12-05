@@ -20,7 +20,7 @@ fail() {
 #   sbl_notify SUBJECT < body
 # With the app on this machine ($SBL_NOTIFY_APP, else $APP: manage.py and .venv), through `manage.py notify_admins`,
 # so its .env and mail settings are used (settings: $SBL_NOTIFY_SETTINGS, else $DJANGO_SETTINGS_MODULE, else
-# manage.py's default). Without it (the backup machine), DJANGO_ADMINS and SERVER_EMAIL from that .env and
+# config.settings.dev). Without it (the backup machine), DJANGO_ADMINS and SERVER_EMAIL from that .env and
 # `sendmail -t`. If neither works, one log line and carry on: a script never fails because of its own report.
 sbl_notify_how() {  # prints "manage.py", "sendmail" or "none"
   local app="${SBL_NOTIFY_APP:-${APP:-}}"
@@ -35,7 +35,7 @@ sbl_notify() {
   body="$(cat)"
   how="$(sbl_notify_how)"
   if [ "$how" = manage.py ]; then
-    local settings="${SBL_NOTIFY_SETTINGS:-${DJANGO_SETTINGS_MODULE:-}}"
+    local settings="${SBL_NOTIFY_SETTINGS:-${DJANGO_SETTINGS_MODULE:-config.settings.dev}}"  # dev, as manage.py used to default (S2)
     printf '%s\n' "$body" | ( cd "$app" && env ${settings:+DJANGO_SETTINGS_MODULE="$settings"} \
       "$app/.venv/bin/python" manage.py notify_admins --subject "$subject" ) >/dev/null 2>&1 && return 0
   elif [ "$how" = sendmail ]; then
