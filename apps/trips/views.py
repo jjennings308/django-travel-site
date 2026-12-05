@@ -2196,10 +2196,11 @@ def trip_budget(request, pk, rate_formset=None):
             initial={"spent_on": trip.start_date},
         )
         if request.method == "POST" and form.is_valid():
-            expense = form.save(commit=False)
-            expense.trip, expense.created_by = trip, request.user
-            expense.save()
-            form.save_m2m()
+            with transaction.atomic():  # the cost and who shares it together (S5)
+                expense = form.save(commit=False)
+                expense.trip, expense.created_by = trip, request.user
+                expense.save()
+                form.save_m2m()
             messages.success(request, f"Added “{expense.description}”.")
             return redirect("trips:trip_budget", pk=trip.pk)
     elif request.method == "POST":
@@ -2279,7 +2280,8 @@ def trip_rates(request, pk):
     trip = _readable_trip(request, pk, "edit")
     formset = TripRateFormSet(request.POST, instance=trip, prefix="rates", form_kwargs={"trip": trip})
     if formset.is_valid():
-        formset.save()
+        with transaction.atomic():  # every rate row or none (S5)
+            formset.save()
         messages.success(request, "Saved your own rates.")
         return redirect(reverse("trips:trip_budget", args=[trip.pk]) + "#rates")
     request.method = "GET"  # show the budget page, not the add-a-cost form's POST handling
