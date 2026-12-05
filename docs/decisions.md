@@ -3,6 +3,11 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
+## 2026-12-05 — S5 (James)
+
+- Catalogue items can't be deleted while members' goals or reviews (or, for a city, events) use them: PROTECT.
+- Upload limits: 20 MB profile pictures; role-request documents PDF or photo, 10 MB.
+
 ## 2026-12-05 — S4 (James)
 
 - Members' category colours and staff-set approval-queue colours stay hex values applied inline: they are data,
