@@ -16,7 +16,7 @@ class BucketListItem(TimeStampedModel):
     # Reference to global content (only ONE should be set)
     activity = models.ForeignKey(
         Activity,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,  # members' data: refuse to delete the catalogue item while used (S5)
         null=True,
         blank=True,
         related_name="bucket_list_items",
@@ -25,7 +25,7 @@ class BucketListItem(TimeStampedModel):
 
     city = models.ForeignKey(  # CORRECTED: Changed from 'location' to 'city'
         City,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,  # members' data: refuse to delete the catalogue item while used (S5)
         null=True,
         blank=True,
         related_name="bucket_list_items",
@@ -34,7 +34,7 @@ class BucketListItem(TimeStampedModel):
 
     event = models.ForeignKey(
         Event,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,  # members' data: refuse to delete the catalogue item while used (S5)
         null=True,
         blank=True,
         related_name="bucket_list_items",

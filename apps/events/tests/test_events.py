@@ -570,3 +570,14 @@ class TagTests(EventFixture):
         self.assertNotContains(
             self.client.get(reverse("events:event_detail", args=[self.loose.slug])), "data-event-tags"
         )
+
+
+class ProtectedDeleteTests(EventFixture):
+    """Standards-alignment S5: a city keeps its events (see bucketlists tests for goals blocking a delete)."""
+
+    def test_a_city_with_events_cannot_be_deleted(self):
+        from django.db.models import ProtectedError
+
+        self.make("Jazz Night")
+        with self.assertRaises(ProtectedError):
+            self.city.delete()

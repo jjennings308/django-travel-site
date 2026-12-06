@@ -1,6 +1,6 @@
 # Standards alignment
 
-Status: S1–S3 merged (2026-12-05); S4 built (branch `standards-v2-s4`, awaiting review).
+Status: S1–S4 merged (2026-12-05); S5 built (branch `standards-v2-s5`, awaiting review).
 
 ## S1 — Agent files and docs (merged)
 
@@ -31,7 +31,7 @@ medium → info; done, mode, low → neutral), form labels and controls on `sbl-
 their outline; inputs get the site's focus ring; labels are semibold; buttons lose their small shadow. Full suite
 passes, booklet snapshot unchanged; not looked at in a browser here.
 
-## S4 — Templates and front end (built on the branch)
+## S4 — Templates and front end (merged)
 
 - Remove inline colours from the location add/edit pages, the approval dashboard and bucket-list item cards; add
   a test that page templates carry no colours.
@@ -47,11 +47,22 @@ settings forms. `loading="lazy"` on the location lists, detail grids, dashboard 
 allow-list (members' category colours and staff-set queue colours: kept as data, a recorded deviation — James,
 2026-12-05). The unused Bootstrap-era `rewards.js` deleted (James). Browser-side behaviour not checked in a browser here.
 
-## S5 — Django patterns audit
+## S5 — Django patterns audit (built on the branch)
 
 `transaction.atomic()` around form + formset saves; `on_delete=PROTECT` for shared assets with a clear message;
 `.filter().first()` where a missing record is normal; "only one may be X" in `save()`; upload type and size limits.
 Report findings first; fix in small commits.
+
+Findings and fixes (James chose all four, 2026-12-05):
+- Atomic saves: `checklist_edit` (checklist + items), `trip_rates` (rate rows), `trip_budget` (cost + who shares
+  it) now save in one transaction; the other form + formset views already did.
+- PROTECT: bucket-list goals (activity / city / event), reviews (activity / event / city / place) and events
+  (city) no longer cascade. Three migrations, no SQL, depending only on their own app's previous migration so the
+  migration tests needn't pin them. The event and activity delete views show what's in the way.
+- `.get()`: saving an item's contacts & info no longer crashes on a link deleted meanwhile.
+- Uploads: 20 MB on the profile avatar and cover; role-request documents must be a PDF or a photo (by contents),
+  up to 10 MB (`apps/core/uploads.py`).
+- Not changed: `vendors` contact `is_primary` (app unused).
 
 ## S6 — CSV import
 

@@ -114,6 +114,9 @@ only through shell partials using `{% url … as %}`.
 - **Confirming and unsaved changes:** destructive buttons use `partials/_confirm_button.html` (asks inline, Yes /
   No; no `confirm()`); long forms carry `data-unsaved-warning` (`core/unsaved.js`, loaded by `base.html`). A test
   keeps colours, `confirm()` and `alert()` out of page templates.
+- **Deleting catalogue items:** members' bucket-list goals and reviews, and a city's events, `PROTECT` what they
+  point at; delete views catch `ProtectedError` and show `apps.core.protect.in_use_message`. Shared upload checks
+  (size; PDF or photo by contents) are in `apps/core/uploads.py`.
 - **Business logic:** don't add more to `apps/trips/views.py`; move what you touch into a service when practical.
 - **Private files:** `apps.core.storage.private_storage` (`private_uploads/`), served through access-checked views.
   HEIC/HEIF uploads are converted to JPEG on save (`pillow-heif`).
@@ -152,9 +155,8 @@ patterns into new code.
   templates to `sbl-*` classes and `warm-*` colours when touched or in one cleanup phase, then remove the layer.
   New trips templates use `sbl-*` classes.
 - Some models in `accounts`, `trips` and `rewards` keep their own file fields instead of `media_app.Media`.
-- Multi-part form saves not wrapped in `transaction.atomic()` everywhere — check.
-- `on_delete=PROTECT` for shared assets, `.filter().first()`, and "only one may be X" in `save()` — not audited.
-- Upload type and size limits — not stated or audited.
+- `vendors.VendorContact.is_primary` doesn't demote the previous primary in `save()` (the vendors app is unused;
+  fix if it comes back into use).
 - CSV: no `-` to clear; unknown columns are a warning, not an error; choice columns by code or label, Windows-1252
   input, UTF-8 BOM output, re-validation on confirm and the whole-file refusal on a row error — check;
   no `import_<x> --apply` command.

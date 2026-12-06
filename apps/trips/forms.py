@@ -1421,8 +1421,9 @@ class _LinksMixin:
         current = set(self.initial.get("links") or [])
         for value in wanted - current:
             kind, pk = value.split(":")
-            target = LINKABLE[kind].objects.get(pk=pk)
-            ItemLink.link(self.instance, target)
+            target = LINKABLE[kind].objects.filter(pk=pk).first()  # deleted since the page loaded: skip it (S5)
+            if target is not None:
+                ItemLink.link(self.instance, target)
         for value in current - wanted:
             kind, pk = value.split(":")
             target = LINKABLE[kind].objects.filter(pk=pk).first()

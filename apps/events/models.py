@@ -48,7 +48,7 @@ class Event(TimeStampedModel, SlugMixin, FeaturedContentMixin, Approvable):
     # Location
     city = models.ForeignKey(
         City,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,  # deleting a city must not take its events (and their goals) with it (S5)
         null=True,
         blank=True,
         related_name="events",

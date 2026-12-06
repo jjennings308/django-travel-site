@@ -17,6 +17,7 @@ from pathlib import Path
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -182,9 +183,10 @@ def checklist_edit(request, pk, checklist_pk=None):
     if request.method == "POST" and form.is_valid() and formset.is_valid():
         if checklist.pk is None:
             checklist.order = trip.checklists.count()
-        saved = form.save()
-        formset.instance = saved
-        formset.save()
+        with transaction.atomic():  # the checklist and its items together, or neither (S5)
+            saved = form.save()
+            formset.instance = saved
+            formset.save()
         messages.success(request, f"Saved “{saved.title}”.")
         return redirect(_edit_back(trip))
     return render(
