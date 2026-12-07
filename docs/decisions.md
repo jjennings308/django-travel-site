@@ -3,6 +3,12 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
+## 2026-12-06 — Changing your email (James)
+
+- Members change their own email in Settings → **Change email** (new address + password). Nothing changes until they
+  open the link sent to the new address (3 days, signed, works once); the old address then gets a notice with the new
+  one masked. Staff still change it in the admin for someone who can't get in at all.
+
 ## 2026-12-06 — S8 (James)
 
 - Staff are the `Staff` group (carrying `can_access_staff_dashboard`); every staff page checks it, and nobody gets

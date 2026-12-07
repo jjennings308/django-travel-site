@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm your new email</title>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #2b2420; max-width: 600px; margin: 0 auto; padding: 20px;">
+    <div style="background-color: #f8f5f1; padding: 20px; border-radius: 5px;">
+        <h2 style="color: #7a4e2d; margin-top: 0;">Confirm your new email</h2>
+        <p>Hi {{ user.first_name|default:user.username }},</p>
+        <p>You asked to change the email address on your {{ site }} account to <strong>{{ new_email }}</strong>.</p>
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="{{ link }}" style="display: inline-block; padding: 12px 30px; background-color: #7a4e2d; color: #ffffff; text-decoration: none; border-radius: 5px; font-weight: bold;">Confirm my new email</a>
+        </div>
+        <p>Or copy and paste this link into your browser:</p>
+        <p style="background-color: #efe9e2; padding: 10px; border-radius: 3px; word-break: break-all;">{{ link }}</p>
+        <p style="color: #786a5f; font-size: 14px;">Until you confirm, nothing changes: your account keeps its old address. The link works for {{ days }} days.</p>
+        <hr style="border: none; border-top: 1px solid #e3dbd2; margin: 20px 0;">
+        <p style="color: #786a5f; font-size: 13px;">If you didn't ask for this, ignore this email.</p>
+        <p style="margin-bottom: 0;">The {{ site }} team</p>
+    </div>
+</body>
+</html>

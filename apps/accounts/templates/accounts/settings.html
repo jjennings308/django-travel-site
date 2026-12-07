@@ -168,8 +168,8 @@
                     <div class="grid grid-cols-12">
                         <div class="col-span-12 md:col-span-6 mb-4">
                             <h6>Change email</h6>
-                            <p class="text-warm-500 text-sm">Update your email address</p>
-                            <button class="sbl-btn sbl-btn-outline sbl-btn-sm" disabled>Coming soon</button>
+                            <p class="text-warm-500 text-sm">Now {{ user.email }}</p>
+                            <a href="{% url 'change_email' %}" class="sbl-btn sbl-btn-outline sbl-btn-sm" data-change-email-link>Change email</a>
                         </div>
                         <div class="col-span-12 md:col-span-6 mb-4">
                             <h6>Change password</h6>

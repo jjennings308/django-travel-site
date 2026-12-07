@@ -44,6 +44,11 @@ Members ask to become a **vendor** or a **content provider** from their account.
 
 **Accounts** lists every member; search by email or name, and filter by verified, premium or active. Open an account to see its details and activity. **Verify** marks the email as checked; **Deactivate** stops the person signing in without deleting anything (**Activate** undoes it).
 
+Members change their own email address in **Settings → Change email**: the change waits until they open a link sent to
+the new address, and the old address gets a note ([your account](/help/your-account/#changing-your-email)). For someone
+who can't get in at all (forgotten password **and** a mailbox they've lost), check who they are, then open their user in
+the **admin** (Users → the account) and change **Email address**; they can then use **Forgot password?** as usual.
+
 ## Staff access
 
 Staff are the members of the **Staff** group. To make someone staff, add them to that group on their account in the admin; to stop, take them out. Don't give the "Can access staff dashboard" permission to a person directly: the group carries it. Superusers can always reach the staff pages.

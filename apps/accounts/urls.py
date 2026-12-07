@@ -75,6 +75,10 @@ urlpatterns = [
     path("profile/edit/", views.edit_profile, name="edit_profile"),
     path("travel-preferences/", views.edit_travel_preferences, name="edit_travel_preferences"),
     path("settings/", views.settings_view, name="settings"),
+    # Changing your email (decided by James 2026-12-06): request (rate-limited per IP), "check your inbox", confirm link.
+    path("email/change/", limit("change_email", 5, 3600)(views.change_email), name="change_email"),
+    path("email/change/sent/", views.change_email_sent, name="change_email_sent"),
+    path("email/confirm/<str:token>/", views.change_email_confirm, name="change_email_confirm"),
     path("profile/<str:username>/", views.profile_view, name="profile_view"),
     # Role Requests
     path("request-role/", views.request_role, name="request_role"),

@@ -699,3 +699,49 @@ def role_request_document(request, pk):
     response["X-Content-Type-Options"] = "nosniff"
     response["Cache-Control"] = "private, no-store"
     return response
+
+
+# Changing your email (decided by James 2026-12-06): the steps are in services.py; these views only read the form and
+# answer. The link goes to the new address and works signed in or out (it may be opened on another device).
+
+
+@login_required
+def change_email(request):
+    from .forms import ChangeEmailForm
+    from .services import request_email_change
+
+    form = ChangeEmailForm(request.POST or None, user=request.user)
+    if request.method == "POST" and form.is_valid():
+        new_email = form.cleaned_data["new_email"]
+        request_email_change(request, request.user, new_email)
+        request.session["email_change_sent"] = new_email
+        return redirect("change_email_sent")
+    return render(request, "accounts/change_email.html", {"form": form})
+
+
+@login_required
+def change_email_sent(request):
+    from .services import EMAIL_CHANGE_DAYS
+
+    new_email = request.session.get("email_change_sent")
+    if not new_email:
+        return redirect("change_email")
+    return render(request, "accounts/change_email_sent.html", {"new_email": new_email, "days": EMAIL_CHANGE_DAYS})
+
+
+def change_email_confirm(request, token):
+    from .services import EMAIL_CHANGE_DAYS, confirm_email_change
+
+    result = confirm_email_change(token)
+    if result.problem:
+        return render(
+            request,
+            "accounts/change_email_invalid.html",
+            {"problem": result.problem, "days": EMAIL_CHANGE_DAYS},
+            status=400 if result.problem == "invalid" else 200,
+        )
+    request.session.pop("email_change_sent", None)
+    messages.success(request, f"Your email address is now {result.user.email}.")
+    if request.user.is_authenticated and request.user.pk == result.user.pk:
+        return redirect("settings")
+    return redirect("login")

@@ -349,3 +349,37 @@ class RoleRequestReviewForm(forms.Form):
             raise ValidationError("You must provide a rejection reason when rejecting a request.")
 
         return cleaned_data
+
+
+class ChangeEmailForm(forms.Form):
+    """Change your email (decided by James 2026-12-06): the new address and your password. Nothing changes until the
+    link sent to the new address is opened (``services.request_email_change`` / ``confirm_email_change``)."""
+
+    new_email = forms.EmailField(
+        label="New email address", widget=forms.EmailInput(attrs={"class": "sbl-input", "autocomplete": "email"})
+    )
+    current_password = forms.CharField(
+        label="Your password",
+        strip=False,
+        widget=forms.PasswordInput(attrs={"class": "sbl-input", "autocomplete": "current-password"}),
+        help_text="To make sure it's you.",
+    )
+
+    def __init__(self, *args, user, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+    def clean_new_email(self):
+        email = self.cleaned_data["new_email"].strip().lower()
+        if email == (self.user.email or "").lower():
+            raise ValidationError("That's already your email address.")
+        # The same rule as sign-up's clean_email: one account per address, ignoring capitals.
+        if User.objects.filter(email__iexact=email).exclude(pk=self.user.pk).exists():
+            raise ValidationError("Another account already uses this email address.")
+        return email
+
+    def clean_current_password(self):
+        password = self.cleaned_data["current_password"]
+        if not self.user.check_password(password):
+            raise ValidationError("That password isn't right.")
+        return password
