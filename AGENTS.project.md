@@ -101,8 +101,12 @@ only through shell partials using `{% url … as %}`.
 - **Trip leg times** are wall-clock times with their own zone, rendered through the `at_zone` filters — never chain
   `|date` / `|time` after a zone filter. Test with a non-UTC user.
 - **Units and currency** follow each user's settings (metric and USD stored; converted with `conversion_tags`).
-- **Staff:** `/staff/` dashboard (`pages:staff_dashboard`), gated by `User.can_access_staff`
-  (`accounts.can_access_staff_dashboard`). New staff to-dos go in `_attention()`. Member roles are groups
+- **Staff:** staff are the `Staff` group (it carries `accounts.can_access_staff_dashboard`; never give the
+  permission to a person; the user admin has no permissions field). Every staff page is wrapped in
+  `apps.core.staff.staff_only` (visitors sign in, members get 403) and has a "?" link to its section of the
+  `running-the-site` guide; `apps/pages/tests/test_staff_pages.py` finds every `staff_only` view and fails on a
+  missing gate or help link. Tests make staff with `apps.core.testing.make_staff`. `/staff/` dashboard
+  (`pages:staff_dashboard`). New staff to-dos go in `_attention()`. Member roles are groups
   (`Vendors`, `Content Providers`) granted by approving a `RoleRequest`. Sign-up is invite-only by default
   (`SIGNUP_MODE`).
 - **Components:** `sbl-card`, `sbl-btn` + `sbl-btn-primary` / `-secondary` / `-accent` / `-danger` / `-outline`,
@@ -142,6 +146,8 @@ only through shell partials using `{% url … as %}`.
 | Front-end files vendored | Alpine, Bootstrap Icons, flag-icons and Leaflet from a CDN, pinned to an exact version with SRI; a test enforces it. Updating one means bumping the offline worker's cache name | Already built and tested this way with the offline worker | James, 2026-12-05 |
 | Dev email backend is console | Dev sends real SMTP to the dev mailbox | Checks real delivery and formatting | James, 2026-12-05 |
 | Page templates never contain colours; colour fields store token slugs | Members' bucket-list category colours and staff-set approval-queue colours are stored as hex and applied inline (`categories.html`, `_item_card.html`, the approval dashboard), allow-listed in `test_template_colours.py` | They are data the member or staff choose, not design | James, 2026-12-05 |
+| Read-only staff tier | None: one Staff group, and every staff page can act | Nobody needs to look without acting yet | James, 2026-12-06 |
+| One media library holds every file | Avatars and cover photos (`accounts`), reward logos (`rewards`) and the private role-request documents and trip confirmations keep their own file fields | `accounts` is below `media_app` and `rewards` shares its layer, so neither may point at `Media`; private files must stay in private storage, outside the public library | James, 2026-12-06 |
 | `?v=` only in DEBUG | `site_branding` context processor adds `?v=` in DEBUG only | Matches the rule; listed for clarity | — |
 
 ## Known gaps
@@ -156,12 +162,12 @@ patterns into new code.
   trips block keeps only its extras (card padding, badge marks, select arrow). Step 2: rename the trips
   templates to `sbl-*` classes and `warm-*` colours when touched or in one cleanup phase, then remove the layer.
   New trips templates use `sbl-*` classes.
-- Some models in `accounts`, `trips` and `rewards` keep their own file fields instead of `media_app.Media`.
 - `vendors.VendorContact.is_primary` doesn't demote the previous primary in `save()` (the vendors app is unused;
   fix if it comes back into use).
 - CSV: no `-` to clear; unknown columns are a warning, not an error; choice columns by code or label, Windows-1252
   input, UTF-8 BOM output, re-validation on confirm and the whole-file refusal on a row error — check;
   no `import_<x> --apply` command.
 - Migrations: one model change per migration — not yet the habit.
-- Staff access: confirm `can_access_staff_dashboard` is only granted through a group; no read-only staff tier.
-- Every staff page having a help entry — not enforced (only that help links resolve).
+- Staff privileges inside member pages (auto-approving their own submissions, seeing pending catalogue items, the
+  header's staff links) still check the `is_staff` flag, not the Staff group. Accounts 0020 put every active
+  `is_staff` user in the group, so today they match; move a check to `User.can_access_staff` when you touch it.
