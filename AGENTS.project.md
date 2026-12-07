@@ -130,7 +130,9 @@ only through shell partials using `{% url … as %}`.
 - **Tests:** tests needing real transactions subclass `apps.core.testing.RestoringTransactionTestCase`. After adding
   a migration, drop the parallel test copies (`test_travel_site_1…N`) or run once without `--keepdb`.
   `manage.py perf_report` times key pages.
-- **Deploy:** `bash /var/www/travel_site/scripts/deploy.sh`; staging `scripts/deploy_staging.sh [branch]`.
+- **Deploy:** `bash /var/www/travel_site/scripts/deploy.sh` (`--force` re-runs every step); staging
+  `scripts/deploy_staging.sh [branch]`. One line per run in `logs/deploy.log`; on failure it prints the rollback
+  commands. Details in `scripts/README.md`.
 
 ## Deviations
 
@@ -161,7 +163,5 @@ patterns into new code.
   input, UTF-8 BOM output, re-validation on confirm and the whole-file refusal on a row error — check;
   no `import_<x> --apply` command.
 - Migrations: one model change per migration — not yet the habit.
-- `deploy.sh`: no lock, no dirty-checkout refusal, always runs `pip install`, no health check against Gunicorn
-  directly, no deploy log or printed rollback commands.
 - Staff access: confirm `can_access_staff_dashboard` is only granted through a group; no read-only staff tier.
 - Every staff page having a help entry — not enforced (only that help links resolve).

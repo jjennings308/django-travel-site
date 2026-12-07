@@ -3,6 +3,12 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
+## 2026-12-06 — S7 (James)
+
+- `deploy.sh` brought up to the shared standard: lock, refuses a dirty checkout, `pip install` only when
+  `requirements.txt` changed, health check on Gunicorn's socket and through nginx, `logs/deploy.log`, rollback
+  commands on failure. Staging deploys always run every step (`--force`).
+
 ## 2026-12-05 — S5 (James)
 
 - Catalogue items can't be deleted while members' goals or reviews (or, for a city, events) use them: PROTECT.
