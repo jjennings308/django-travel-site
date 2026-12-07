@@ -166,9 +166,7 @@ def send_verification_email(request, user, next_url=""):
     if next_url:
         path += "?" + urlencode({"next": next_url})
     verification_link = request.build_absolute_uri(path)
-
-    logger.warning("VERIFICATION_LINK=%s", verification_link)
-    print("VERIFICATION_LINK=", verification_link)
+    # Never log or print the link: it signs the account in, and the server's output goes to the journal.
 
     subject = "Verify Your Email Address"
 
