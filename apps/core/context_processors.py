@@ -11,6 +11,7 @@ ANALYTICS_SKIP = (
     "/trips/invite/",
     "/accounts/reset/",
     "/accounts/verify-email/",
+    "/accounts/email/confirm/",
     "/notifications/unsubscribe/",
 )
 

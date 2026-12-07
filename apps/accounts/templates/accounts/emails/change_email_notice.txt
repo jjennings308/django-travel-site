@@ -1,0 +1,12 @@
+{% autoescape off %}Hi {{ user.first_name|default:user.username }},
+
+The email address on your {{ site }} account was changed to {{ masked }} on {{ when|date:"F j, Y" }} at {{ when|date:"g:i A" }}.
+
+From now on, messages from {{ site }} go to the new address.
+
+If you made this change, there's nothing to do.
+
+If you didn't, someone may have your password. {% if contact %}Write to us at {{ contact }}{% else %}Contact us through the site{% endif %} and we'll put it right.
+
+The {{ site }} team
+{% endautoescape %}

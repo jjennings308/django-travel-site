@@ -15,6 +15,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 EXEMPT_PREFIXES = (
     "/accounts/legal/",
     "/accounts/logout/",
+    "/accounts/email/confirm/",  # the change-email link works signed out too
     "/terms/",
     "/privacy/",
     "/safety/",

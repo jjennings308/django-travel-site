@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block title %}This link doesn't work{% endblock %}
+
+{% block content %}
+<div class="mx-auto mt-8 w-full max-w-xl">
+  <div class="sbl-card p-6" data-change-email-invalid="{{ problem }}">
+    <h1 class="sbl-dialog-title">{% if problem == "used" %}This link has been used{% elif problem == "expired" %}This link has expired{% elif problem == "taken" %}That address is taken{% else %}This link doesn't work{% endif %}</h1>
+    <p class="mt-3 text-warm-700">{% if problem == "used" %}Your email address has already been changed since this link was sent.{% elif problem == "expired" %}Links to change your email work for {{ days }} days.{% elif problem == "taken" %}Another account has started using that address since the link was sent, so your email wasn't changed.{% else %}It may have been copied only in part.{% endif %} Your account's email is unchanged{% if problem == "used" %} by this link{% endif %}.</p>
+    <p class="mt-6">{% if user.is_authenticated %}<a href="{% url 'change_email' %}" class="sbl-btn sbl-btn-primary">Start again</a>{% else %}<a href="{% url 'login' %}" class="sbl-btn sbl-btn-primary">Log in</a>{% endif %}</p>
+  </div>
+</div>
+{% endblock %}

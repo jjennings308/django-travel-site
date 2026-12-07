@@ -1,0 +1,14 @@
+{% autoescape off %}Hi {{ user.first_name|default:user.username }},
+
+You asked to change the email address on your {{ site }} account to {{ new_email }}.
+
+To confirm it, open this link:
+
+{{ link }}
+
+Until you do, nothing changes: your account keeps its old address. The link works for {{ days }} days.
+
+If you didn't ask for this, ignore this email.
+
+The {{ site }} team
+{% endautoescape %}

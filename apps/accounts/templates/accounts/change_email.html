@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Change email{% endblock %}
+
+{% block content %}
+{% comment %}
+Change your email (decided by James 2026-12-06): the new address and your password; a link goes to the new address and
+only opening it changes the account (apps/accounts/services.py).
+{% endcomment %}
+<div class="mx-auto mt-8 w-full max-w-xl">
+  <div class="sbl-card p-6">
+    <h1 class="sbl-dialog-title">Change email</h1>
+    <p class="mt-2 text-sm text-warm-600">Your email is now <strong class="text-warm-900">{{ user.email }}</strong>. We'll send a link to the new address; your email changes only when you open it.{% include "partials/_help_link.html" with slug="your-account" anchor="changing-your-email" label="changing your email" %}</p>
+    <form method="post" class="mt-6" data-change-email>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="sbl-alert sbl-alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        <div class="mb-4">
+          <label for="{{ field.id_for_label }}" class="sbl-label">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="sbl-error">{{ field.errors }}</div>{% endif %}
+          {% if field.help_text %}<div class="sbl-help">{{ field.help_text }}</div>{% endif %}
+        </div>
+      {% endfor %}
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="submit" class="sbl-btn sbl-btn-primary">Send the link</button>
+        <a href="{% url 'settings' %}" class="sbl-link">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
