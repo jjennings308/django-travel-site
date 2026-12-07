@@ -12,6 +12,27 @@ python manage.py migrate
 
 **WARNING:** This deletes all data in the configured database.
 
+## Deploying (deploy.sh, on the server)
+
+```bash
+bash /var/www/travel_site/scripts/deploy.sh            # deploy what's new on main
+bash /var/www/travel_site/scripts/deploy.sh --force    # run every step even with nothing new
+scripts/deploy_staging.sh [branch]                     # staging: same script, always --force
+```
+
+In order: sudo up front → lock (`/tmp/deploy-<service>.lock`; a second deploy is refused) → refuse a checkout with
+local changes → `git pull --ff-only` → `pip install` only if `requirements.txt` changed → `check --deploy` →
+`pg_dump` to `~/backups/` and `migrate` when migrations are pending → `collectstatic` (no `--clear`) → restart →
+health check on Gunicorn's socket (`/run/<service>/<service>.sock`) and through nginx (home, stylesheet,
+`/healthz/`) → prune hashed static files over a week old.
+
+Each run adds a line to `logs/deploy.log` (OK / NOOP / FAILED, who, old → new commit). If a step fails it says
+whether the code moved and the service restarted, and prints the commands to roll back (`git reset --hard <old>`,
+restart, reverse migrations, and the pre-migration dump). Rolling back stays manual because of migrations.
+
+Set-up on a new server: nothing beyond the repo; `logs/` is created on the first run. The socket check uses
+`sudo curl`, covered by the `sudo -v` at the start.
+
 ## Production backups (backup_prod.sh, on popsicletoes.us)
 
 `backup_prod.sh` copies production onto the backup machine every night, and only ever reads

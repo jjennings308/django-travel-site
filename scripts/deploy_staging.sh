@@ -9,8 +9,9 @@ APP=/var/www/travel_site_staging
 BRANCH="${1:-main}"
 cd "$APP"
 git fetch --quiet origin
+PREV="$(git rev-parse HEAD)"                  # deploy.sh logs and rolls back to this, not the reset below
 git checkout --quiet "$BRANCH"
 git reset --quiet --hard "origin/$BRANCH"     # staging follows the remote branch exactly
 AUTH="$(grep -m1 '^STAGING_BASIC_AUTH=' .env | cut -d= -f2- || true)"
 SBL_APP="$APP" SBL_SITE=https://staging.sharebucketlist.com SBL_SETTINGS=config.settings.staging \
-  SBL_SERVICE=travel_site_staging SBL_CURL_AUTH="$AUTH" bash "$APP/scripts/deploy.sh"
+  SBL_SERVICE=travel_site_staging SBL_CURL_AUTH="$AUTH" SBL_PREV_COMMIT="$PREV" bash "$APP/scripts/deploy.sh" --force

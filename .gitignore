@@ -13,3 +13,5 @@ scripts/*.log
 
 # direnv: per machine, never committed (on the dev machine it sets config.settings.dev; servers have none)
 .envrc
+# deploy.sh writes logs/deploy.log on the server
+/logs/

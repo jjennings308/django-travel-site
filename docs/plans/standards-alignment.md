@@ -1,6 +1,7 @@
 # Standards alignment
 
-Status: S1–S4 merged (2026-12-05); S5 built (branch `standards-v2-s5`, awaiting review).
+Status: S1–S5 merged (2026-12-05); S7 built (branch `standards-v2-s7`, awaiting review; James runs the first
+deploy with it). S6 and S8 to do; S9 has no code.
 
 ## S1 — Agent files and docs (merged)
 
@@ -47,7 +48,7 @@ settings forms. `loading="lazy"` on the location lists, detail grids, dashboard 
 allow-list (members' category colours and staff-set queue colours: kept as data, a recorded deviation — James,
 2026-12-05). The unused Bootstrap-era `rewards.js` deleted (James). Browser-side behaviour not checked in a browser here.
 
-## S5 — Django patterns audit (built on the branch)
+## S5 — Django patterns audit (merged)
 
 `transaction.atomic()` around form + formset saves; `on_delete=PROTECT` for shared assets with a clear message;
 `.filter().first()` where a missing record is normal; "only one may be X" in `save()`; upload type and size limits.
@@ -71,11 +72,20 @@ Windows-1252, write UTF-8 with BOM; confirm re-validates the stored upload; a ro
 `import_catalogue --apply` command (dry run by default). **Ask James** before turning unknown-column warnings into
 errors (existing spreadsheets may carry extra columns).
 
-## S7 — Deploy script
+## S7 — Deploy script (built on the branch)
 
 Lock against concurrent runs; refuse a dirty checkout; `pip install` only when requirements changed; health check
 against Gunicorn directly as well as through nginx; deploy log; print rollback commands on failure. James runs
 the first deploy with it.
+
+Built: `scripts/deploy.sh` runs from a `main()` function (so a pull that changes the script can't mix old and new
+lines), takes a `flock` on `/tmp/deploy-<service>.lock`, refuses tracked local changes, installs requirements only
+when `requirements.txt` changed (or with `--force`), checks `/` and `/healthz/` on Gunicorn's socket
+(`/run/<service>/<service>.sock`, through `sudo curl`) before the public checks, appends one line per run to
+`logs/deploy.log` (git-ignored), and on failure prints the rollback commands with the pre-migration dump.
+`deploy_staging.sh` passes the commit from before its `reset --hard` and always uses `--force`. Tested here
+against a stand-in server (normal, requirements + migration, nothing new, dirty checkout, failed health check,
+concurrent run); not yet run on the VPS.
 
 ## S8 — Media and staff
 
