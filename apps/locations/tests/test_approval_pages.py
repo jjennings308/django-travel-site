@@ -7,6 +7,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from apps.approval_system.models import ApprovalLog, ApprovalQueue, ApprovalStatus
+from apps.core.testing import make_staff
 from apps.locations.models import City, Country
 
 User = get_user_model()
@@ -14,7 +15,7 @@ User = get_user_model()
 
 class ApprovalPageTests(TestCase):
     def setUp(self):
-        self.staff = User.objects.create_user("staff", "staff@example.com", "pw-1234-abcd", is_staff=True)
+        self.staff = make_staff(User.objects.create_user("staff", "staff@example.com", "pw-1234-abcd", is_staff=True))
         self.alice = User.objects.create_user("alice", "alice@example.com", "pw-1234-abcd")
         country = Country.objects.create(
             name="Testland", slug="testland", iso_code="TL", iso3_code="TLD", continent="Europe"
@@ -61,4 +62,4 @@ class ApprovalPageTests(TestCase):
 
     def test_non_staff_cannot_review(self):
         self.client.force_login(self.alice)
-        self.assertEqual(self.client.get(self.review_url).status_code, 302)
+        self.assertEqual(self.client.get(self.review_url).status_code, 403)

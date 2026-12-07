@@ -4,7 +4,7 @@
 
 {% block content %}
 <header class="mb-4">
-  <h1 class="sbl-page-title">Approvals</h1>
+  <h1 class="sbl-page-title">Approvals {% include "partials/_help_link.html" with slug="running-the-site" anchor="approving-submissions" label="approving submissions" %}</h1>
   <p class="sbl-page-subtitle">Everything waiting for review, across the site. Review target: {{ sla_hours }} hours.</p>
 </header>
 {% include "approval_system/partials/_nav.html" with active="dashboard" %}

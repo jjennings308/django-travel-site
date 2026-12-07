@@ -3,7 +3,7 @@ import logging
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
 from django.db import transaction
@@ -14,6 +14,8 @@ from django.urls import reverse
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import url_has_allowed_host_and_scheme, urlencode, urlsafe_base64_decode, urlsafe_base64_encode
 from django.views.decorators.http import require_POST
+
+from apps.core.staff import staff_only
 
 from .forms import (
     AccountSettingsForm,
@@ -445,12 +447,7 @@ def role_request_status(request):
 # ============================================
 
 
-def can_access_staff_dashboard(user):
-    return user.is_authenticated and getattr(user, "can_access_staff", False)
-
-
-@login_required
-@user_passes_test(can_access_staff_dashboard)
+@staff_only
 def admin_account_detail(request, user_id):
     """Admin view to see detailed account information"""
     user = get_object_or_404(User, id=user_id)
@@ -495,8 +492,7 @@ def admin_account_detail(request, user_id):
     return render(request, "accounts/admin_account_detail.html", context)
 
 
-@login_required
-@user_passes_test(can_access_staff_dashboard)
+@staff_only
 def admin_account_list(request):
     """Admin view to list all user accounts with search and filters"""
     users = User.objects.all().select_related("profile")
@@ -570,8 +566,7 @@ def set_timezone(request):
     return JsonResponse({"ok": False, "error": "not_authenticated"}, status=401)
 
 
-@login_required
-@user_passes_test(can_access_staff_dashboard)
+@staff_only
 def admin_toggle_user_status(request, user_id):
     """Admin action to toggle user active status"""
     if request.method != "POST":
@@ -603,8 +598,7 @@ def admin_toggle_user_status(request, user_id):
 # ============================================
 
 
-@login_required
-@user_passes_test(can_access_staff_dashboard)
+@staff_only
 def admin_role_requests(request):
     """Admin view to review pending role requests"""
 
@@ -625,8 +619,7 @@ def admin_role_requests(request):
     return render(request, "accounts/admin_role_requests.html", context)
 
 
-@login_required
-@user_passes_test(can_access_staff_dashboard)
+@staff_only
 def admin_role_request_detail(request, request_id):
     """Admin view to review a specific role request"""
     role_request = get_object_or_404(RoleRequest.objects.select_related("user", "reviewed_by"), id=request_id)

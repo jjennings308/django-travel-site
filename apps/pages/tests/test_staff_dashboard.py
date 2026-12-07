@@ -3,7 +3,6 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -11,6 +10,7 @@ from django.utils import timezone
 from apps.accounts.models import RoleRequest
 from apps.activities.models import Activity, ActivityCategory
 from apps.approval_system.models import ApprovalStatus
+from apps.core.testing import make_staff
 from apps.events.models import Event
 from apps.locations.models import City, Country, Region
 
@@ -30,9 +30,7 @@ LEGAL_DONE = {
 class StaffDashboardTests(TestCase):
     def setUp(self):
         self.staff = User.objects.create_user("staffer", "s@example.com", "pw-1234-abcd")
-        self.staff.user_permissions.add(
-            Permission.objects.get(codename="can_access_staff_dashboard", content_type__app_label="accounts")
-        )
+        make_staff(self.staff)
         self.member = User.objects.create_user("member", "m@example.com", "pw-1234-abcd")
         self.country = Country.objects.create(
             name="Testland",

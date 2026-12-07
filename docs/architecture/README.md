@@ -272,7 +272,7 @@ User-submitted content inherits the `apps.approval_system.models.Approvable` mix
   The sign-up form no longer has role boxes; Settings links **Request a role**. The dashboard's first-run
   **welcome** (`pages.views._welcome`: add a goal, start a trip, invite someone; hidden when all done or with
   Hide this → `User.welcome_dismissed_at`) links the `getting-started` guide.
-- Roles are Django Groups: `Vendors` and `Content Providers`. Users request a role through `accounts.RoleRequest`, and approving the request adds them to the group. Staff access uses the `accounts.can_access_staff_dashboard` permission. Check access with the `User` properties `is_vendor`, `can_access_staff` and `can_access_*_dashboard`.
+- Roles are Django Groups: `Vendors` and `Content Providers`. Users request a role through `accounts.RoleRequest`, and approving the request adds them to the group. Staff are the `Staff` group, which carries the `accounts.can_access_staff_dashboard` permission (accounts 0020, S8, 2026-12-06; never give the permission to a person). Staff pages use `apps.core.staff.staff_only`; `apps/pages/tests/test_staff_pages.py` finds every such view and checks its gate and its help link. Check access with the `User` properties `is_vendor`, `can_access_staff` and `can_access_*_dashboard`.
 - Per-user data is spread over `Profile`, `AccountSettings` (`user.settings`: units, currency, language, timezone, theme) and `TravelPreferences` (`user.travel_preferences`). `UserPreferences` is the older combined model and was split into these.
 - Request-time plumbing:
   - `apps.core.middleware.UserTimezoneMiddleware` activates the zone chosen in Settings (`AccountSettings.timezone`,

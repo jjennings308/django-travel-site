@@ -7,7 +7,7 @@
 <div class="mt-6">
     <div class="grid grid-cols-12">
         <div class="col-span-12 md:col-span-12">
-            <h2>Account details</h2>
+            <h2>Account details {% include "partials/_help_link.html" with slug="running-the-site" anchor="member-accounts" label="member accounts" %}</h2>
             <a href="{% url 'staff:admin_account_list' %}" class="sbl-btn sbl-btn-outline mb-4">← Back to list</a>
         </div>
     </div>

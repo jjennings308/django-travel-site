@@ -1,7 +1,7 @@
 # Standards alignment
 
-Status: S1–S5 merged (2026-12-05); S7 built (branch `standards-v2-s7`, awaiting review; James runs the first
-deploy with it). S6 and S8 to do; S9 has no code.
+Status: S1–S5 and S7 merged (S7 2026-12-06); S8 built (branch `standards-v2-s8`, awaiting review). S6 to do; S9
+has no code.
 
 ## S1 — Agent files and docs (merged)
 
@@ -72,7 +72,7 @@ Windows-1252, write UTF-8 with BOM; confirm re-validates the stored upload; a ro
 `import_catalogue --apply` command (dry run by default). **Ask James** before turning unknown-column warnings into
 errors (existing spreadsheets may carry extra columns).
 
-## S7 — Deploy script (built on the branch)
+## S7 — Deploy script (merged)
 
 Lock against concurrent runs; refuse a dirty checkout; `pip install` only when requirements changed; health check
 against Gunicorn directly as well as through nginx; deploy log; print rollback commands on failure. James runs
@@ -87,11 +87,25 @@ when `requirements.txt` changed (or with `--force`), checks `/` and `/healthz/` 
 against a stand-in server (normal, requirements + migration, nothing new, dirty checkout, failed health check,
 concurrent run); not yet run on the VPS.
 
-## S8 — Media and staff
+## S8 — Media and staff (built on the branch)
 
 Move the remaining file fields in `accounts`, `trips` and `rewards` onto `media_app.Media` (its own plan first —
 data moves); confirm `can_access_staff_dashboard` is only granted through a group; decide on a read-only staff
 tier; every staff page has a help entry (test).
+
+Decided by James 2026-12-06 and built:
+
+- **One staff gate:** the `Staff` group. Accounts 0020 (data only) creates it with the permission, puts in it
+  everyone who had the permission directly and every active `is_staff` user, then removes the direct grants. Every
+  staff page uses `apps.core.staff.staff_only`: the approval pages and event city-linking used to need only
+  `is_staff`; the accounts pages redirected members to sign in (now 403). The user admin no longer shows
+  individual permissions. Staff privileges inside member pages still check `is_staff` (known gap).
+- **Read-only tier:** not now (deviation).
+- **Media:** no move (deviation). Avatars and covers can't point up from `accounts` to `media_app`, the reward
+  logo is in `media_app`'s own layer, and the two private file fields must stay out of the public library.
+- **Help:** new sections in `running-the-site` (trips overview, approvals expanded, role requests, member
+  accounts, staff access); a "?" on all 13 staff pages; `apps/pages/tests/test_staff_pages.py` finds every
+  `staff_only` view and checks the gate (visitor, member, the `is_staff` flag alone) and the help link.
 
 ## S9 — Migrations habit
 

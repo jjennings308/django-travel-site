@@ -5,12 +5,12 @@ import tempfile
 from pathlib import Path
 
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from apps.accounts.models import RoleRequest
+from apps.core.testing import make_staff
 
 User = get_user_model()
 PRIVATE = tempfile.mkdtemp(prefix="sbl-test-private-")
@@ -48,9 +48,7 @@ class RoleDocumentTests(TestCase):
         self.assertEqual(b"".join(response.streaming_content), b"%PDF-1.4 secret")
         self.assertIn("attachment", response["Content-Disposition"])
         staffer = User.objects.create_user("staffer", "s@example.com", "pw-1234-abcd")
-        staffer.user_permissions.add(
-            Permission.objects.get(codename="can_access_staff_dashboard", content_type__app_label="accounts")
-        )
+        make_staff(staffer)
         self.client.force_login(User.objects.get(pk=staffer.pk))
         self.assertEqual(self.client.get(self.url).status_code, 200)
         self.assertContains(

@@ -10,12 +10,12 @@ would be asserting the signal, not the dashboard.
 from datetime import date
 
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 from django.urls import reverse
 
 from apps.accounts.models import Role, UserRole
+from apps.core.testing import make_staff
 from apps.trips.dashboard import build_dashboard
 from apps.trips.models import (
     BookingTask,
@@ -33,10 +33,8 @@ User = get_user_model()
 
 
 def grant_staff_dashboard(user):
-    """The permission that gates /staff/ on this site (``User.can_access_staff``)."""
-    user.user_permissions.add(
-        Permission.objects.get(codename="can_access_staff_dashboard", content_type__app_label="accounts")
-    )
+    """Staff on this site (the Staff group, ``User.can_access_staff``)."""
+    make_staff(user)
     return User.objects.get(pk=user.pk)  # drop the cached permission set
 
 

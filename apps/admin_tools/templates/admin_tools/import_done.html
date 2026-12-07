@@ -5,7 +5,7 @@
 
 {% block content %}
 <div class="mx-auto max-w-3xl space-y-6">
-  <h1 class="sbl-page-title">{{ kind_label }} imported</h1>
+  <h1 class="sbl-page-title">{{ kind_label }} imported {% include "partials/_help_link.html" with slug="running-the-site" anchor="importing-and-exporting-the-catalogue" label="importing the catalogue" %}</h1>
   {% if done %}
     <ul class="sbl-card divide-y divide-warm-200">
       {% for row, obj, url in done %}

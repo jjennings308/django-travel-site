@@ -1,7 +1,6 @@
 from datetime import date as date_cls
 
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Count, ProtectedError, Q
@@ -14,6 +13,7 @@ from django.views.decorators.http import require_POST
 from apps.activities.models import Activity, ActivityCategory, ActivityTag
 from apps.approval_system.models import ApprovalStatus
 from apps.core.protect import in_use_message
+from apps.core.staff import is_staff_member, staff_only
 from apps.core.utils.breadcrumbs import build_breadcrumbs
 from apps.locations.models import City, Country, Region
 
@@ -147,12 +147,12 @@ def event_detail(request, slug):
             "next_year": _next_date_link(event, request.user),
             "city_choices": (
                 City.objects.filter(country=event.country, approval_status=ApprovalStatus.APPROVED).order_by("name")
-                if request.user.is_staff and event.needs_city_link and event.country_id
+                if is_staff_member(request.user) and event.needs_city_link and event.country_id
                 else None
             ),
             "region_choices": (
                 Region.objects.filter(country=event.country).order_by("name")
-                if request.user.is_staff and event.needs_city_link and event.country_id
+                if is_staff_member(request.user) and event.needs_city_link and event.country_id
                 else None
             ),
             "breadcrumb_list": build_breadcrumbs([("Events", "events:event_list"), (event.name, None)]),
@@ -325,7 +325,7 @@ def event_delete(request, slug):
     return render(request, "events/event_confirm_delete.html", {"event": event})
 
 
-@staff_member_required
+@staff_only
 @require_POST
 def event_link_city(request, slug):
     """Staff: attach a typed (unlisted) location to a catalogue city, either an

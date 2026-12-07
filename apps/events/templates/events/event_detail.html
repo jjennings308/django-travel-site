@@ -92,7 +92,7 @@
         <a class="sbl-btn sbl-btn-primary w-full" href="{{ event.ticket_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-ticket-perforated"></i>Get tickets</a>
       {% endif %}
 
-    {% if user.is_staff and event.needs_city_link %}
+    {% if user.can_access_staff and event.needs_city_link %}
       <section class="sbl-card border-amber-300 p-5" x-data="{ mode: 'pick' }">
         <h2 class="mb-1 font-bold text-warm-900"><i class="bi bi-geo-alt text-amber-600"></i> City not in the catalogue</h2>
         <p class="mb-3 text-sm text-warm-600">Submitted as <strong>{{ event.location_text }}</strong>{% if event.country %}, {{ event.country.name }}{% endif %}. Link it to a city (staff only).</p>

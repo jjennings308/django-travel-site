@@ -3,7 +3,6 @@
 from datetime import date
 
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
 from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -11,6 +10,7 @@ from django.urls import reverse
 from apps.accounts.models import RoleRequest
 from apps.activities.models import ActivityCategory
 from apps.approval_system.models import ApprovalSettings, ApprovalStatus
+from apps.core.testing import make_staff
 from apps.events.models import Event
 from apps.locations.models import City, Country
 from apps.notifications.models import Notification
@@ -24,9 +24,7 @@ class NotificationFlowTests(TestCase):
     def setUp(self):
         self.ada = User.objects.create_user("ada", "ada@example.com", "pw-1234-abcd")
         self.staffer = User.objects.create_user("staffer", "s@example.com", "pw-1234-abcd", is_staff=True)
-        self.staffer.user_permissions.add(
-            Permission.objects.get(codename="can_access_staff_dashboard", content_type__app_label="accounts")
-        )
+        make_staff(self.staffer)
         country = Country.objects.create(
             name="Testland",
             slug="testland",

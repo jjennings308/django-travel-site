@@ -3,11 +3,11 @@
 from unittest import mock
 
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
 from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from apps.core.testing import make_staff
 from apps.notifications.models import Notification
 from apps.notifications.services import notify, notify_staff, staff_recipients
 
@@ -60,9 +60,8 @@ class ServiceTests(TestCase):
         self.assertFalse(note.email_sent)
 
     def test_staff_recipients(self):
-        perm = Permission.objects.get(codename="can_access_staff_dashboard", content_type__app_label="accounts")
         staffer = User.objects.create_user("staffer", "s@example.com", "pw-1234-abcd")
-        staffer.user_permissions.add(perm)
+        make_staff(staffer)
         boss = User.objects.create_superuser("boss", "b@example.com", "pw-1234-abcd")
         self.assertEqual(set(staff_recipients()), {staffer, boss})
         notify_staff("submission_received", "New", "m", exclude=boss)
