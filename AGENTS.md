@@ -1,6 +1,6 @@
 # AGENTS.md — Web Project Standards
 
-<!-- Shared web standard v2 (2026-12-xx). This file is identical in every project.
+<!-- Shared web standard v3 (2026-12-06). This file is identical in every project.
      Master copy: github.com/jjennings308/web-standards. Do not edit it here: change the master copy, tag a
      version, and run scripts/sync_standards.sh in each project. CI fails if this copy differs from its tag. -->
 
@@ -34,19 +34,32 @@ and commands, holds the rules that only apply here, and lists the project's **De
 ## How to work
 
 - Make small, focused changes. Don't refactor or reformat unrelated code.
-- Large features get a written plan in `docs/plans/<name>.md` first, split into phases. One branch per phase,
-  built in order. Open questions in a plan are marked "Ask James" and answered before the step that depends on
-  them. Stop for approval at the end of each phase.
 - If a plan, the docs and the code disagree, stop and ask rather than picking one.
 - Before asking to commit, run the checks in *Testing and code quality*. **Ask before committing**, before adding
   a dependency, and before deleting data, records or files.
-- When a feature is built or a decision is made, update the docs so the next session knows: the plan's status
-  line in `docs/plans/`, and the decision in `docs/decisions.md` with who decided and the date
-  ("decided by James 2026-12-05"). New standing rules go in `AGENTS.project.md`.
 - Grep the whole codebase before renaming or removing anything (fields, templates, URL names, CSS classes tests
   assert, settings).
 - If something can't be verified here (browser-side JavaScript, a server step that needs sudo), say so instead of
   claiming it works. Server-side sudo steps are run by James.
+
+## Plans and decisions
+
+- Large features get a plan in `docs/plans/<feature>.md` before any code, split into phases. One branch per
+  phase, built in order. Open questions are marked "Ask James" and answered before the step that needs them.
+  Stop for approval at the end of each phase.
+- **One plan file per feature, and it is the source of truth.** It overrides chat prompts, older copies and notes
+  kept outside the repo. When the direction changes, update the plan in place: never start a second file for the
+  same feature. If anything disagrees with the plan, stop and ask.
+- Every plan starts with a **status line** (`Status: draft | approved | in progress (phase N) | done YYYY-MM-DD`)
+  and links to any mockups.
+- A plan keeps a short **design log** of choices made within the feature, newest first: date, decision, who
+  decided, and status (current / superseded / not chosen). Superseded and rejected options stay, struck through,
+  with a one-line reason, so they aren't reintroduced. Decisions that affect the whole project go in
+  `docs/decisions.md` instead ("decided by James 2026-12-05").
+- The plan holds only the **current** spec plus a **Next task** section. Before starting, read the code and
+  confirm what's already built; don't redo finished work.
+- **When a feature ships:** set the status to done, move any rule that should outlive the feature into
+  `AGENTS.project.md` (and `docs/decisions.md` if it's a decision), then move the plan to `docs/plans/done/`.
 
 ## Project layout
 
@@ -65,7 +78,8 @@ apps/<app>/                 # every Django app; imported as apps.<app>, label pi
     tests/                  # test_<area>.py files
 templates/                  # site shell only: base.html, partials/, components/
 scripts/                    # deploy.sh, check scripts, sync/backup scripts
-docs/plans/                 # feature plans, each with a status line
+docs/plans/                 # active feature plans, one per feature, each with a status line
+docs/plans/done/            # shipped plans
 docs/decisions.md           # decision log
 AGENTS.md                   # this file (shared)
 AGENTS.project.md           # project facts, project rules, deviations, known gaps

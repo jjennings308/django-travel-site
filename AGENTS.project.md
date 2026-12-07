@@ -1,6 +1,6 @@
 # AGENTS.project.md — ShareBucketList
 
-Project facts, project-only rules, deviations from the shared standard (`AGENTS.md`, v2) and known gaps for
+Project facts, project-only rules, deviations from the shared standard (`AGENTS.md`, v3) and known gaps for
 `jjennings308/django-travel-site`. Read `AGENTS.md` first; this file adds to it. Feature-level detail (how each app
 works, the rules behind it and their history) is in `docs/architecture/README.md`, and plan status is in `docs/plans/STATUS.md`.
 
