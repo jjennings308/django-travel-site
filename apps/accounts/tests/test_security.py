@@ -74,3 +74,35 @@ class ThemeCookieTests(TestCase):
         self.assertTrue(cookie["secure"])
         self.assertTrue(cookie["httponly"])
         self.assertEqual(cookie["samesite"], "Lax")
+
+
+class VerificationLinkNotLoggedTests(TestCase):
+    """The email-verification link signs the account in, so it must never reach the logs or standard output (which
+    gunicorn sends to the journal). It used to be written to both."""
+
+    def test_resend_writes_the_link_only_in_the_email(self):
+        import contextlib
+        import io
+        import logging
+        import re
+
+        from django.core import mail
+
+        get_user_model().objects.create_user("una", "una@example.com", "pw-1234-abcd", is_verified=False)
+        logs, stdout = io.StringIO(), io.StringIO()
+        handler = logging.StreamHandler(logs)
+        root = logging.getLogger()
+        old_level = root.level
+        root.addHandler(handler)
+        root.setLevel(logging.DEBUG)
+        try:
+            with contextlib.redirect_stdout(stdout):
+                self.client.post(reverse("resend_verification"), {"email": "una@example.com"})
+        finally:
+            root.removeHandler(handler)
+            root.setLevel(old_level)
+        self.assertEqual(len(mail.outbox), 1)
+        token = re.search(r"/accounts/verify-email/([^\s/]+/[^\s/]+)/", mail.outbox[0].body).group(1)
+        self.assertNotIn(token, logs.getvalue())
+        self.assertNotIn(token, stdout.getvalue())
+        self.assertNotIn("VERIFICATION_LINK", logs.getvalue() + stdout.getvalue())
