@@ -6,7 +6,7 @@
 {% block content %}
 <div class="space-y-6">
   <header>
-    <h1 class="sbl-page-title">Preview: {{ kind_label|lower }} from {{ file_name }}</h1>
+    <h1 class="sbl-page-title">Preview: {{ kind_label|lower }} from {{ file_name }} {% include "partials/_help_link.html" with slug="running-the-site" anchor="importing-and-exporting-the-catalogue" label="importing the catalogue" %}</h1>
     <p class="sbl-page-subtitle">Nothing has been saved yet.</p>
   </header>
 

@@ -8,7 +8,7 @@
   <div class="page-header">
     <div>
       <p class="card-kicker text-accent-600">Staff</p>
-      <h1 class="page-title mt-1">Site dashboard</h1>
+      <h1 class="page-title mt-1">Site dashboard {% include "partials/_help_link.html" with slug="running-the-site" anchor="trips-overview" label="the trips overview" %}</h1>
       <p class="page-subtitle flex items-center gap-2">
         <span class="relative inline-flex size-2" aria-hidden="true"><span class="absolute inline-flex size-full rounded-full bg-emerald-400 opacity-60"></span><span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span></span>
         Whole-site totals &middot; generated {{ stats.generated_at|date:"M j, Y H:i" }} UTC

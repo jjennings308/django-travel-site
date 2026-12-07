@@ -6,7 +6,7 @@
 {% block content %}
 <div class="mx-auto max-w-4xl space-y-6" x-data="{ kind: 'country' }">
   <header>
-    <h1 class="sbl-page-title">Import from CSV</h1>
+    <h1 class="sbl-page-title">Import from CSV {% include "partials/_help_link.html" with slug="running-the-site" anchor="importing-and-exporting-the-catalogue" label="importing the catalogue" %}</h1>
     <p class="sbl-page-subtitle">Add or update countries, regions, cities, places, activities or events from a spreadsheet. You'll see a preview before anything is saved.</p>
   </header>
 

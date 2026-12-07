@@ -1,9 +1,9 @@
 title: Running the site
-summary: The staff dashboard, approving submissions, giving people access to trips, and importing the catalogue from spreadsheets.
+summary: The staff dashboards, approving submissions, role requests, member accounts, giving people access to trips, and importing the catalogue from spreadsheets.
 audience: staff
 section: Staff
 order: 10
-updated: 2026-11-03
+updated: 2026-12-06
 
 # Running the site
 
@@ -24,11 +24,29 @@ The dashboard shows the site's numbers and a **needs attention** list, most urge
 | **Activities whose place isn't linked** | Pick the country and city on the activity. |
 | **HEIC images most browsers can't show**, **Accounts with a placeholder email**, **Legal pages still have placeholders** | Re-upload, set a real email, or fill in the legal details. |
 
+## Trips overview
+
+**Trips** on the staff dashboard opens the trip totals: people, the planning pipeline, booking tasks, content, access and sharing, and the trips updated most recently. It counts every trip on the site, whoever it's shared with. A **needs attention** list there points at trips to look at.
+
 ## Approving submissions
 
-New activities, events and places from members wait in the approval queue (linked from **Submissions waiting for review**). Approve, reject, or ask for changes; the member is notified. Approved items are public at once.
+New activities, events and places from members wait in the approval queue (linked from **Submissions waiting for review**). **Approvals** lists the queues and recent activity; open a queue to see what's waiting in it, newest first, then open an item to review it.
+
+On an item, choose **Approve**, **Reject** or **Request changes**, with a note (it's kept in the item's history); the member is notified. Approved items are public at once. **Save priority only** moves an item up or down its queue without deciding. **Approval stats** shows decisions over a period, by action, by kind of content and by reviewer.
 
 Restaurants, cafés, bars and markets use the **Food & drink** place type. Approve only notable ones: places people travel for (a famous market, a beer hall, a bucket-list restaurant). Turn down everyday lunch spots; a trip's meals work fine as typed text, and catalogue opening hours go stale.
+
+## Role requests
+
+Members ask to become a **vendor** or a **content provider** from their account. **Role requests** lists the ones waiting, then the ones decided recently. Open one to see what they wrote and any document they attached, then choose **Approve** or **Reject** (a rejection needs a reason, which they're told) and **Save decision**. Approving adds them to that group straight away.
+
+## Member accounts
+
+**Accounts** lists every member; search by email or name, and filter by verified, premium or active. Open an account to see its details and activity. **Verify** marks the email as checked; **Deactivate** stops the person signing in without deleting anything (**Activate** undoes it).
+
+## Staff access
+
+Staff are the members of the **Staff** group. To make someone staff, add them to that group on their account in the admin; to stop, take them out. Don't give the "Can access staff dashboard" permission to a person directly: the group carries it. Superusers can always reach the staff pages.
 
 ## Access to trips
 
