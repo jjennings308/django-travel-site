@@ -3,6 +3,11 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
+## 2026-12-06 — Shared standard v3 (James)
+
+- `AGENTS.md` moves to web-standards v3: one plan per feature with a status line, design log and Next task; shipped
+  plans go to `docs/plans/done/`.
+
 ## 2026-12-06 — Changing your email (James)
 
 - Members change their own email in Settings → **Change email** (new address + password). Nothing changes until they
