@@ -24,3 +24,15 @@ class RestoringTransactionTestCase(TransactionTestCase):
             contents = getattr(connections[alias], "_test_serialized_contents", None)
             if contents:
                 connections[alias].creation.deserialize_db_from_string(contents)
+
+
+def make_staff(user):
+    """Put ``user`` in the Staff group (the one staff gate, apps.core.staff) and return it."""
+    from django.contrib.auth.models import Group
+
+    from apps.core.staff import STAFF_GROUP
+
+    Group.objects.get(name=STAFF_GROUP).user_set.add(user)
+    for cache in ("_perm_cache", "_user_perm_cache", "_group_perm_cache"):
+        user.__dict__.pop(cache, None)
+    return user

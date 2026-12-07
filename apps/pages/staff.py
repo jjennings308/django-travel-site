@@ -10,9 +10,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
-from django.contrib.auth.views import redirect_to_login
 from django.contrib.contenttypes.models import ContentType
-from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Exists, F, OuterRef, Q
 from django.shortcuts import render
 from django.urls import reverse
@@ -23,6 +21,7 @@ from apps.activities.models import Activity
 from apps.approval_system.models import ApprovalLog, ApprovalSettings, ApprovalStatus
 from apps.bucketlists.models import BucketListItem
 from apps.catalogue_notes.models import CatalogueNote
+from apps.core.staff import staff_only
 from apps.core.utils.breadcrumbs import build_breadcrumbs
 from apps.events.models import Event
 from apps.locations.models import POI, City, Country, Region
@@ -443,12 +442,9 @@ def _stats(now):
     }
 
 
+@staff_only
 def staff_dashboard(request):
     """Site overview for staff (``User.can_access_staff``); 403 for other signed-in users."""
-    if not request.user.is_authenticated:
-        return redirect_to_login(request.get_full_path())
-    if not request.user.can_access_staff:
-        raise PermissionDenied
     now = timezone.now()
     sla_hours = ApprovalSettings.get_settings().review_sla_hours
     User = get_user_model()

@@ -37,6 +37,7 @@ from django.utils.html import format_html
 from django.views.decorators.http import require_POST
 
 from apps.core.pwa import offline_cache_key
+from apps.core.staff import staff_only
 from apps.locations.models import City
 
 from . import budget_plan, checklists, costs, currencies, itinerary, route, trip_cities, trip_notes
@@ -287,12 +288,11 @@ def trip_list(request):
     )
 
 
-@login_required
+@staff_only
 def dashboard(request):
     """Site-wide trip totals, for staff. Mounted under ``/staff/trips/``.
 
-    Gated by ``User.can_access_staff`` (superuser or the
-    ``accounts.can_access_staff_dashboard`` permission), like the rest of
+    Gated by ``staff_only`` (the Staff group, ``User.can_access_staff``), like the rest of
     ``/staff/``, and a 403 rather than a 404 for a signed-in reader without it:
     the page's existence is not a secret, and every trip it counts is one staff
     can already see. Anonymous visitors are sent to login like any other page.
@@ -301,8 +301,6 @@ def dashboard(request):
     directly rather than through ``visible_to`` — see that module for why a
     staff dashboard should not be filtered by grants.
     """
-    if not request.user.can_access_staff:
-        raise PermissionDenied
     return render(request, "trips/staff_dashboard.html", {"stats": build_dashboard()})
 
 

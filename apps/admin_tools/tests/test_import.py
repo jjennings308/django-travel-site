@@ -5,7 +5,6 @@ import io
 from datetime import date, time
 
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
@@ -13,6 +12,7 @@ from django.urls import reverse
 from apps.activities.models import Activity, ActivityCategory, ActivityTag
 from apps.admin_tools import importers
 from apps.approval_system.models import ApprovalStatus
+from apps.core.testing import make_staff
 from apps.events.models import Event
 from apps.locations.models import POI, City, Country, Region
 
@@ -26,9 +26,7 @@ def upload(text, name="data.csv"):
 class ImportFixture(TestCase):
     def setUp(self):
         self.staff = User.objects.create_user("staffer", "s@example.com", "pw-1234-abcd")
-        self.staff.user_permissions.add(
-            Permission.objects.get(codename="can_access_staff_dashboard", content_type__app_label="accounts")
-        )
+        make_staff(self.staff)
         self.germany = Country.objects.create(
             name="Germany",
             slug="germany",

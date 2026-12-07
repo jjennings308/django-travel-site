@@ -72,7 +72,7 @@ class RoleRequestFlowTests(TestCase):
 
     def test_staff_pages_refuse_ordinary_users(self):
         self.client.force_login(self.alice)
-        self.assertEqual(self.client.get(reverse("staff:admin_role_requests")).status_code, 302)
+        self.assertEqual(self.client.get(reverse("staff:admin_role_requests")).status_code, 403)
 
 
 class AdminToggleStatusTests(TestCase):

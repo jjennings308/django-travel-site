@@ -7,10 +7,10 @@ from pathlib import Path
 from unittest import mock
 
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
 from django.test import SimpleTestCase, TestCase
 from django.urls import Resolver404, resolve, reverse
 
+from apps.core.testing import make_staff
 from apps.pages import helpdocs
 
 User = get_user_model()
@@ -126,9 +126,7 @@ class PageTests(TestCase):
         self.addCleanup(patcher.stop)
         self.user = User.objects.create_user("u", "u@example.com", "pw-1234-abcd")
         self.staff = User.objects.create_user("s", "s@example.com", "pw-1234-abcd")
-        self.staff.user_permissions.add(
-            Permission.objects.get(codename="can_access_staff_dashboard", content_type__app_label="accounts")
-        )
+        make_staff(self.staff)
 
     def guide_url(self, slug):
         return reverse("pages:help_guide", args=[slug])
@@ -191,8 +189,6 @@ class StaffGuideTests(TestCase):
         user = User.objects.create_user("u", "u@example.com", "pw-1234-abcd")
         self.client.force_login(user)
         self.assertEqual(self.client.get(url).status_code, 404)
-        user.user_permissions.add(
-            Permission.objects.get(codename="can_access_staff_dashboard", content_type__app_label="accounts")
-        )
+        make_staff(user)
         self.client.force_login(User.objects.get(pk=user.pk))
         self.assertEqual(self.client.get(url).status_code, 200)

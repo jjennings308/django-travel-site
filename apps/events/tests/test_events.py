@@ -7,6 +7,7 @@ from django.urls import reverse
 
 from apps.activities.models import Activity, ActivityCategory, ActivityTag
 from apps.approval_system.models import ApprovalStatus
+from apps.core.testing import make_staff
 from apps.events.models import Event
 from apps.locations.models import City, Country, Region
 
@@ -18,7 +19,7 @@ class EventFixture(TestCase):
     def setUp(self):
         self.alice = User.objects.create_user("alice", "alice@example.com", "pw-1234-abcd")
         self.bob = User.objects.create_user("bob", "bob@example.com", "pw-1234-abcd")
-        self.staff = User.objects.create_user("staff", "staff@example.com", "pw-1234-abcd", is_staff=True)
+        self.staff = make_staff(User.objects.create_user("staff", "staff@example.com", "pw-1234-abcd", is_staff=True))
         country = Country.objects.create(
             name="Testland", slug="testland", iso_code="TL", iso3_code="TLD", continent="Europe"
         )

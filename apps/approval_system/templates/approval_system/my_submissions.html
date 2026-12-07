@@ -7,7 +7,7 @@
   <h1 class="sbl-page-title">My submissions</h1>
   <p class="sbl-page-subtitle">Everything you've submitted for review, and where it stands.</p>
 </header>
-{% if user.is_staff %}{% include "approval_system/partials/_nav.html" with active="mine" %}{% endif %}
+{% if user.can_access_staff %}{% include "approval_system/partials/_nav.html" with active="mine" %}{% endif %}
 
 <div class="sbl-card overflow-x-auto">
   {% if submissions %}

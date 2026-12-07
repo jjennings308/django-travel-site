@@ -1,9 +1,6 @@
 """Staff CSV import (upload -> preview -> confirm) and export of activities, events and locations."""
 
-from functools import wraps
-
 from django.contrib import messages
-from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
@@ -11,6 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from apps.core.staff import staff_only
 from apps.core.utils.breadcrumbs import build_breadcrumbs
 
 from .importers import IMPORT_ORDER, MAX_ROWS, Importer, export_csv, template_csv
@@ -19,20 +17,6 @@ from .importers import KINDS as SPECS
 SESSION_KEY = "csv_import"
 MAX_BYTES = 5 * 1024 * 1024
 KINDS = {kind: SPECS[kind].label for kind in IMPORT_ORDER}
-
-
-def staff_only(view):
-    """Signed in and ``User.can_access_staff``; 403 otherwise."""
-
-    @wraps(view)
-    def wrapped(request, *args, **kwargs):
-        if not request.user.is_authenticated:
-            return redirect_to_login(request.get_full_path())
-        if not request.user.can_access_staff:
-            raise PermissionDenied
-        return view(request, *args, **kwargs)
-
-    return wrapped
 
 
 def _crumbs(*tail):

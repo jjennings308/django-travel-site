@@ -7,7 +7,6 @@ from io import StringIO
 from pathlib import Path
 
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
 from django.core.files.base import ContentFile
 from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase, override_settings
@@ -15,6 +14,7 @@ from django.urls import reverse
 from PIL import Image
 
 from apps.approval_system.models import ApprovalStatus
+from apps.core.testing import make_staff
 from apps.locations import flags
 from apps.locations.models import Country
 from apps.media_app.models import Media
@@ -152,9 +152,7 @@ class NewCountryTests(Fixture):
 
     def test_the_csv_import(self):
         staff = User.objects.create_user("staffer", "s@example.com", "pw-1234-abcd")
-        staff.user_permissions.add(
-            Permission.objects.get(codename="can_access_staff_dashboard", content_type__app_label="accounts")
-        )
+        make_staff(staff)
         self.client.force_login(staff)
         from django.core.files.uploadedfile import SimpleUploadedFile
 

@@ -2,12 +2,12 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import reverse
 
 from apps.activities.models import Activity, ActivityCategory
 from apps.approval_system.models import ApprovalStatus
+from apps.core.testing import make_staff
 from apps.events.models import Event
 from apps.locations.models import POI, City, Country
 from apps.notifications.models import Notification
@@ -161,7 +161,7 @@ class ReportTests(ReviewFixture):
     def setUp(self):
         super().setUp()
         self.staff = User.objects.create_user("staff", "staff@example.com", "pw-1234-abcd")
-        self.staff.user_permissions.add(Permission.objects.get(codename="can_access_staff_dashboard"))
+        make_staff(self.staff)
         self.write("city", self.city, rating=1, user=self.bob)
         self.review = Review.objects.get()
 

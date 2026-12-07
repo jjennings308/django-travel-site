@@ -6,7 +6,6 @@ All pending content across the site in one place.
 from datetime import timedelta
 
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import Count
@@ -15,10 +14,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from apps.core.staff import staff_only
+
 from .models import ApprovalLog, ApprovalPriority, ApprovalQueue, ApprovalSettings
 
 
-@staff_member_required
+@staff_only
 def approval_dashboard(request):
     """
     Unified approval dashboard showing all pending content.
@@ -77,7 +78,7 @@ def approval_dashboard(request):
     return render(request, "approval_system/dashboard.html", context)
 
 
-@staff_member_required
+@staff_only
 def queue_detail(request, queue_slug):
     """
     View items in a specific approval queue.
@@ -121,7 +122,7 @@ def queue_detail(request, queue_slug):
     return render(request, "approval_system/queue_detail.html", context)
 
 
-@staff_member_required
+@staff_only
 def review_item(request, content_type_id, object_id):
     """
     Review a specific item (works for any approvable model).
@@ -209,7 +210,7 @@ def review_item(request, content_type_id, object_id):
     return render(request, "approval_system/review_item.html", context)
 
 
-@staff_member_required
+@staff_only
 @require_POST
 def bulk_action(request):
     """
@@ -283,7 +284,7 @@ def my_submissions(request):
     return render(request, "approval_system/my_submissions.html", context)
 
 
-@staff_member_required
+@staff_only
 def approval_stats(request):
     """
     Statistics and analytics for the approval system.
@@ -327,7 +328,7 @@ def approval_stats(request):
 # API Views
 
 
-@staff_member_required
+@staff_only
 def api_pending_counts(request):
     """
     API endpoint to get pending counts for all queues.
@@ -351,7 +352,7 @@ def api_pending_counts(request):
     return JsonResponse(counts)
 
 
-@staff_member_required
+@staff_only
 def api_review_stats(request):
     """
     API endpoint for quick stats.
