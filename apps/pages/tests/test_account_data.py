@@ -132,6 +132,15 @@ class ExportTests(Fixture):
         self.assertEqual(profile["loyalty_programs"][0]["member_number"], "ADA-MILES")
         self.assertIn("See the Colosseum", archive.read("bucket_list.json").decode())
 
+    def test_includes_their_login_history(self):
+        from apps.accounts.models import LoginEvent
+
+        LoginEvent.objects.create(user=self.ada, ip="203.0.113.7", user_agent="Firefox/133.0 (Windows NT 10.0)")
+        LoginEvent.objects.create(user=self.bob, ip="198.51.100.9")
+        history = json.loads(self.zip().read("login_history.json"))  # signing in to download adds one (no IP)
+        self.assertEqual([row["ip"] for row in history if row["ip"]], ["203.0.113.7"])  # theirs only
+        self.assertIn("Firefox on Windows", [row["device"] for row in history])
+
     def test_never_anyone_elses_private_details(self):
         archive = self.zip()
         everything = b"".join(archive.read(n) for n in archive.namelist())

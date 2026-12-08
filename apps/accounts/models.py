@@ -642,3 +642,36 @@ class SignupCode(models.Model):
         """The usable code matching ``code`` (any case, spaces ignored), or None."""
         found = cls.objects.filter(code=(code or "").replace(" ", "").upper()).first()
         return found if found and found.is_usable else None
+
+
+class LoginEvent(models.Model):
+    """One sign-in, or one failed attempt on a real account (login history, decided by James 2026-12-07). Recorded by
+    ``services.record_login`` from the auth signals; kept ``services.LOGIN_HISTORY_DAYS`` days (nightly
+    ``prune_login_history``); shown to the member in Settings and to staff on the account page. Never holds a
+    password or a typed username."""
+
+    class Reason(models.TextChoices):
+        NONE = "", "—"
+        WRONG_PASSWORD = "wrong_password", "Wrong password"
+        INACTIVE = "inactive", "Account not active"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="login_events")
+    at = models.DateTimeField(default=timezone.now, db_index=True)
+    succeeded = models.BooleanField(default=True)
+    reason = models.CharField(max_length=20, choices=Reason.choices, blank=True, default="")
+    ip = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.CharField(max_length=300, blank=True, default="")
+
+    class Meta:
+        db_table = "login_events"
+        ordering = ["-at"]
+        indexes = [models.Index(fields=["user", "-at"], name="login_events_user_at")]
+
+    def __str__(self):
+        return f"{self.user_id} {'signed in' if self.succeeded else 'failed'} {self.at:%Y-%m-%d %H:%M}"
+
+    @property
+    def device(self):
+        from .devices import describe
+
+        return describe(self.user_agent)

@@ -197,6 +197,17 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Recent sign-ins (login history, decided by James 2026-12-07) -->
+            <div class="sbl-card mt-4" id="sign-ins">
+                <div class="border-b border-warm-200 px-5 py-3 font-semibold bg-warm-50">
+                    <h5 class="mb-0"><i class="bi bi-shield-check"></i> Recent sign-ins</h5>
+                </div>
+                <div class="p-5">
+                    <p class="mb-3 text-sm text-warm-600">Your last {{ login_events|length }} sign-ins and failed attempts on your account, kept {{ login_history_days }} days. Something you don't recognise? <a class="sbl-link" href="{% url 'password_change' %}">Change your password</a>.{% include "partials/_help_link.html" with slug="your-account" anchor="recent-sign-ins" label="recent sign-ins" %}</p>
+                    {% include "accounts/partials/_login_history.html" with events=login_events %}
+                </div>
+            </div>
         </div>
     </div>
 </div>

@@ -3,7 +3,7 @@ summary: The staff dashboards, approving submissions, role requests, member acco
 audience: staff
 section: Staff
 order: 10
-updated: 2026-12-06
+updated: 2026-12-07
 
 # Running the site
 
@@ -48,6 +48,11 @@ Members change their own email address in **Settings → Change email**: the cha
 the new address, and the old address gets a note ([your account](/help/your-account/#changing-your-email)). For someone
 who can't get in at all (forgotten password **and** a mailbox they've lost), check who they are, then open their user in
 the **admin** (Users → the account) and change **Email address**; they can then use **Forgot password?** as usual.
+
+An account's page also lists its **Sign-ins**: the last 25 sign-ins and failed attempts (time, what happened, browser
+and device, IP address) and how many attempts failed in the past 24 hours. Many failures in a day from addresses the
+member doesn't recognise mean someone is guessing; suggest a new password. Records are kept 90 days, and members see
+their own under Settings → Recent sign-ins. Superusers can also browse them all in the admin (Accounts → Login events).
 
 ## Staff access
 

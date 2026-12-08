@@ -180,6 +180,15 @@
             </div>
             {% endif %}
         </div>
+        <!-- Sign-ins (login history, decided by James 2026-12-07) -->
+        <div class="col-span-12">
+            <div class="sbl-card mb-4" id="sign-ins">
+                <div class="border-b border-warm-200 px-5 py-3 font-semibold">
+                    <h5>Sign-ins <span class="text-sm font-normal text-warm-600">last {{ login_events|length }} · {{ failed_logins_24h }} failed in the past 24 hours · kept {{ login_history_days }} days</span></h5>
+                </div>
+                <div class="p-5">{% include "accounts/partials/_login_history.html" with events=login_events %}</div>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

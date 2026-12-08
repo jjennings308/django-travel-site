@@ -1,0 +1,23 @@
+{% comment %}
+Sign-ins (login history, decided by James 2026-12-07): rows of accounts.LoginEvent, newest first, shown in the reader's
+time zone. Used by Settings (your own) and the staff account page. Pass events.
+{% endcomment %}
+{% if events %}
+  <div class="scroll-x">
+    <table class="sbl-table" data-login-history>
+      <thead><tr><th>When</th><th>What</th><th>Device</th><th>IP address</th></tr></thead>
+      <tbody>
+        {% for event in events %}
+          <tr data-login-event="{% if event.succeeded %}ok{% else %}failed{% endif %}">
+            <td class="whitespace-nowrap">{{ event.at|date:"M j, Y g:i A" }}</td>
+            <td>{% if event.succeeded %}Signed in{% else %}<span class="sbl-badge sbl-badge-warning">Failed</span> {{ event.get_reason_display|lower }}{% endif %}</td>
+            <td>{{ event.device }}</td>
+            <td class="font-mono text-xs">{{ event.ip|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="text-sm text-warm-600">No sign-ins recorded yet.</p>
+{% endif %}

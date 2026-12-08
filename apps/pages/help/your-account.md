@@ -1,11 +1,11 @@
-title: Your account: email and password
-summary: Change the email address or password you sign in with, and what to do if you can't get in at all.
+title: Your account: email, password and sign-ins
+summary: Change the email address or password you sign in with, check your recent sign-ins, and what to do if you can't get in at all.
 audience: everyone
 section: Getting started
 order: 25
-updated: 2026-12-06
+updated: 2026-12-07
 
-# Your account: email and password
+# Your account: email, password and sign-ins
 
 Everything here is under **Settings** (your name at the top right, then **Settings**), in **Account management**.
 
@@ -28,6 +28,15 @@ that's fine; it's there in case someone else made the change.
 
 Go to **Settings** and click **Change password**. If you've forgotten it, click **Forgot password?** on the log-in
 page and we'll send a reset link to your email address.
+
+## Recent sign-ins
+
+**Settings → Recent sign-ins** lists the last 10 times someone signed in to your account, and failed attempts to
+sign in to it (for example a wrong password), with the date and time, the browser and device ("Firefox on Windows",
+"Safari on iPhone") and the IP address they came from. We keep these for 90 days.
+
+If one isn't you, **change your password** straight away (the link is right there), and tell us through
+[Contact us](/contact/).
 
 ## If you can't get in at all
 

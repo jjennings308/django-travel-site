@@ -179,6 +179,17 @@ def export_data(user):
             "roles": _rows(UserRole.objects.filter(user=user), exclude=("granted_by",)),
             "role_requests": _rows(RoleRequest.objects.filter(user=user), exclude=("reviewed_by",)),
         },
+        # Login history (decided by James 2026-12-07): the last 90 days' sign-ins and failed attempts.
+        "login_history.json": [
+            {
+                "at": event.at,
+                "succeeded": event.succeeded,
+                "reason": event.reason,
+                "device": event.device,
+                "ip": event.ip,
+            }
+            for event in user.login_events.all()
+        ],
         "travel_profile.json": {
             "traveller": _rows(Traveler.objects.filter(pk=getattr(traveler, "pk", None)), exclude=("user",)),
             "loyalty_programs": _rows(RewardsMembership.objects.filter(traveler=traveler)) if traveler else [],

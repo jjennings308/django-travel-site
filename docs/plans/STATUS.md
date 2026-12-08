@@ -602,3 +602,9 @@ activity's tags; `?tag=` on the activity list, the event list and search; `usage
 column in the admin; a CSV `tags` column). Decided 2026-11-03. One phase, TG1, on branch `tg1-tags`; step 0 stops
 if any event has tags (none did: 0 event tags, 0 activity tags, 131 public activities). Status: TG1 done on branch `tg1-tags` (events and activities migrations; the Tag selects show only once a tag is in use). Complete.
 
+
+### Login history
+
+Plan: `docs/plans/done/login-history.md` (every sign-in and failed attempt on a real account, kept 90 days; members
+see theirs in Settings, staff on the account page; privacy updated). Decided 2026-12-07. One phase on branch
+`login-history`. Status: done 2026-12-07.
