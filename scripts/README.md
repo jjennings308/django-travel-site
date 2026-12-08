@@ -108,9 +108,9 @@ differ):
 
 ```
 DJANGO_SETTINGS_MODULE=config.settings.prod
-10 2 * * * bash /var/www/travel_site/scripts/run_job.sh recount_visitors -- .venv/bin/python manage.py recount_visitors
-40 7 * * * bash /var/www/travel_site/scripts/run_job.sh send_trip_digests -- .venv/bin/python manage.py send_trip_digests
-20 3 * * * bash /var/www/travel_site/scripts/run_job.sh purge_deleted_accounts -- .venv/bin/python manage.py purge_deleted_accounts
+15 4 * * * bash /var/www/travel_site/scripts/run_job.sh recount_visitors -- .venv/bin/python manage.py recount_visitors
+0 7 * * * bash /var/www/travel_site/scripts/run_job.sh send_trip_digests -- .venv/bin/python manage.py send_trip_digests
+0 4 * * * bash /var/www/travel_site/scripts/run_job.sh purge_deleted_accounts -- .venv/bin/python manage.py purge_deleted_accounts
 25 3 * * * bash /var/www/travel_site/scripts/run_job.sh prune_login_history -- .venv/bin/python manage.py prune_login_history
 30 17 * * 1-5 bash /var/www/travel_site/scripts/run_job.sh fetch_rates -- .venv/bin/python manage.py fetch_rates
 17 6 1 * * bash /var/www/travel_site/scripts/run_job.sh check_countries -- .venv/bin/python manage.py check_countries --email
