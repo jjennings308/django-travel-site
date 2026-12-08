@@ -10,6 +10,7 @@ from .forms import AccountSettingsForm
 from .models import (
     AccountSettings,
     ContentProviderProfile,
+    LoginEvent,
     Profile,
     RoleRequest,
     SignupCode,
@@ -562,3 +563,31 @@ class SignupCodeAdmin(admin.ModelAdmin):
         if not change:
             obj.created_by = request.user
         super().save_model(request, obj, form, change)
+
+
+@admin.register(LoginEvent)
+class LoginEventAdmin(admin.ModelAdmin):
+    """Sign-ins and failed attempts (login history, decided by James 2026-12-07). Read-only, superusers only; members
+    see their own in Settings and staff see an account's on its staff page."""
+
+    list_display = ("at", "user", "succeeded", "reason", "ip", "device")
+    list_filter = ("succeeded", "reason")
+    search_fields = ("user__username", "user__email", "ip")
+    date_hierarchy = "at"
+    list_select_related = ("user",)
+    readonly_fields = ("user", "at", "succeeded", "reason", "ip", "user_agent")
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser

@@ -112,3 +112,54 @@ def _tell_old_address(user, old_email, new_email):
         )
     except Exception:  # mail errors are logged, never raised (as notify() does)
         logger.exception("Could not send the email-change notice for user %s", user.pk)
+
+
+# Login history (decided by James 2026-12-07): every sign-in, and every failed attempt on a real account, with time,
+# IP address and browser; kept LOGIN_HISTORY_DAYS, then pruned nightly. Recording never stops a sign-in.
+
+LOGIN_HISTORY_DAYS = 90
+USER_AGENT_LENGTH = 300
+
+
+def record_login(request, user, succeeded, reason=""):
+    """Store one ``LoginEvent``. Never raises: a failure is logged without the request's data."""
+    from ipaddress import ip_address
+
+    from apps.core.ratelimit import client_ip
+
+    from .models import LoginEvent
+
+    try:
+        ip = client_ip(request) if request is not None else ""
+        try:
+            ip = str(ip_address(ip))
+        except ValueError:
+            ip = None  # "unknown", or a header that isn't an address
+        agent = (request.META.get("HTTP_USER_AGENT", "") if request is not None else "")[:USER_AGENT_LENGTH]
+        LoginEvent.objects.create(user=user, succeeded=succeeded, reason=reason, ip=ip, user_agent=agent)
+    except Exception:
+        logger.exception("Could not record a %s login for user %s", "successful" if succeeded else "failed", user.pk)
+
+
+def account_for_failed_login(credentials):
+    """The account a failed sign-in was aimed at, looked up as ``EmailOrUsernameBackend`` does (username or email, any
+    case), or None. Only the typed name is read, never the password; an unknown name gives None (nothing is stored)."""
+    from django.db.models import Q
+
+    name = (credentials or {}).get("username") or ""
+    if not name:
+        return None
+    matches = list(get_user_model().objects.filter(Q(username__iexact=name) | Q(email__iexact=name))[:2])
+    return matches[0] if len(matches) == 1 else None
+
+
+def prune_login_history(days=LOGIN_HISTORY_DAYS, dry_run=False):
+    """Delete sign-in records older than ``days``; returns how many (would have) gone."""
+    from datetime import timedelta
+
+    from .models import LoginEvent
+
+    old = LoginEvent.objects.filter(at__lt=timezone.now() - timedelta(days=days))
+    if dry_run:
+        return old.count()
+    return old.delete()[0]

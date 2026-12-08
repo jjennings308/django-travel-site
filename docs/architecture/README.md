@@ -272,6 +272,13 @@ User-submitted content inherits the `apps.approval_system.models.Approvable` mix
   The sign-up form no longer has role boxes; Settings links **Request a role**. The dashboard's first-run
   **welcome** (`pages.views._welcome`: add a goal, start a trip, invite someone; hidden when all done or with
   Hide this → `User.welcome_dismissed_at`) links the `getting-started` guide.
+- **Login history** (decided by James 2026-12-07; accounts 0021): `accounts.LoginEvent` (`login_events`: user, `at`,
+  `succeeded`, `reason`, `ip`, `user_agent`) written by `accounts.services.record_login` from the `user_logged_in` /
+  `user_login_failed` signals (`AccountsConfig.ready()`; a failed attempt only when the typed name matches one account
+  — `account_for_failed_login`; never the typed text or the password; never raises). Settings → Recent sign-ins (10),
+  the staff account page's Sign-ins (25 + failed in 24 h), a read-only superuser admin, `login_history.json` in Your
+  data; `device` via `accounts/devices.describe`. Kept `LOGIN_HISTORY_DAYS` = 90: `manage.py prune_login_history`
+  nightly. Tests `accounts/tests/test_login_history.py`. Plan `docs/plans/done/login-history.md`.
 - **Changing your email** (decided by James 2026-12-06; no migration): `change_email` (`/accounts/email/change/`,
   `ChangeEmailForm`: new address — not the current one, not another account's, ignoring capitals — and the password;
   5 POSTs an hour per IP) → `accounts/services.request_email_change` mails a `django.core.signing` link

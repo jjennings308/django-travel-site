@@ -8,6 +8,13 @@ their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 - `AGENTS.md` moves to web-standards v3: one plan per feature with a status line, design log and Next task; shipped
   plans go to `docs/plans/done/`.
 
+## 2026-12-07 — Login history (James)
+
+- Every sign-in, and every failed attempt on a real account, is recorded with time, IP address and browser/device,
+  kept 90 days (pruned nightly), shown to the member in Settings and to staff on the account page. Unknown names and
+  passwords are never stored. The privacy policy says so and `PRIVACY_VERSION` was bumped (members accept it once).
+  Plan: `docs/plans/done/login-history.md`.
+
 ## 2026-12-06 — Changing your email (James)
 
 - Members change their own email in Settings → **Change email** (new address + password). Nothing changes until they

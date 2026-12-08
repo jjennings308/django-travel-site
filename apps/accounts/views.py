@@ -383,7 +383,15 @@ def settings_view(request):
     else:
         form = AccountSettingsForm(instance=account_settings)
 
-    return render(request, "accounts/settings.html", {"form": form})
+    from .services import LOGIN_HISTORY_DAYS
+
+    # Your recent sign-ins (login history, decided by James 2026-12-07): spot one that wasn't you.
+    login_events = list(request.user.login_events.all()[:10])
+    return render(
+        request,
+        "accounts/settings.html",
+        {"form": form, "login_events": login_events, "login_history_days": LOGIN_HISTORY_DAYS},
+    )
 
 
 # ============================================
@@ -467,6 +475,15 @@ def admin_account_detail(request, user_id):
 
     # Get role requests
     role_requests = user.role_requests.all().order_by("-created_at")
+    # Login history (decided by James 2026-12-07): the last 25 and the failed attempts of the past day.
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from .services import LOGIN_HISTORY_DAYS
+
+    login_events = list(user.login_events.all()[:25])
+    failed_logins_24h = user.login_events.filter(succeeded=False, at__gte=timezone.now() - timedelta(days=1)).count()
 
     context = {
         "account_user": user,
@@ -474,6 +491,9 @@ def admin_account_detail(request, user_id):
         "travel_preferences": travel_prefs,
         "account_settings": settings_obj,
         "role_requests": role_requests,
+        "login_events": login_events,
+        "failed_logins_24h": failed_logins_24h,
+        "login_history_days": LOGIN_HISTORY_DAYS,
         "stats": {
             "date_joined": user.created_at,
             "last_login": user.last_login,
