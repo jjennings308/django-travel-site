@@ -226,3 +226,18 @@ class JsonLdTests(Fixture):
         response = self.client.get(reverse("activities:activity_detail", args=["rock"]))
         self.assertEqual(jsonld(response)[0]["name"], "Rock </script><b>& roll")  # parsed back intact...
         self.assertIn("Rock \\u003C/script\\u003E\\u003Cb\\u003E\\u0026 roll", response.content.decode())  # ...escaped
+
+
+class OwnershipTests(TestCase):
+    """Who built and owns the site (James, 2026-12-12)."""
+
+    def test_home_names_builder_and_owner(self):
+        response = self.client.get(reverse("pages:home"))
+        [data] = jsonld(response)
+        organization, website = data["@graph"]
+        self.assertEqual(organization["parentOrganization"]["name"], "TAZ Holdings")
+        self.assertEqual(website["creator"]["@id"], "https://tazcomputer.com/#business")
+        self.assertEqual(website["publisher"], {"@id": organization["@id"]})
+        self.assertNotIn("sameAs", organization)
+        self.assertContains(response, 'href="https://tazcomputer.com"')
+        self.assertContains(response, "Part of TAZ Holdings.")

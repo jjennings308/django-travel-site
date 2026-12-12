@@ -48,6 +48,8 @@ class SitePagesTests(TestCase):
         for href in links:
             with self.subTest(href=href):
                 self.assertNotEqual(href, "#")
+                if href == "https://tazcomputer.com":  # the builder's own site, the one link off this one
+                    continue
                 try:
                     resolve(href.split("#")[0])
                 except Resolver404:

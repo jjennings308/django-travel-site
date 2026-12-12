@@ -8,6 +8,12 @@ their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 - `AGENTS.md` moves to web-standards v3: one plan per feature with a status line, design log and Next task; shipped
   plans go to `docs/plans/done/`.
 
+## 2026-12-12 — Who built and owns the site (James)
+
+- TAZ Holdings owns ShareBucketList and TAZ Computer; TAZ Computer built ShareBucketList. The home page's JSON-LD says
+  so (`creator` = TAZ Computer, `parentOrganization` = TAZ Holdings, `apps/pages/seo.py`) and the footer links
+  tazcomputer.com.
+
 ## 2026-12-07 — Login history (James)
 
 - Every sign-in, and every failed attempt on a real account, is recorded with time, IP address and browser/device,

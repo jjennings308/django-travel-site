@@ -489,6 +489,9 @@ User-submitted content inherits the `apps.approval_system.models.Approvable` mix
   `events:event_ics` (`/events/<slug>/calendar.ics`, anyone who may see the event, else 404): timed → `TZID` of
   `Event.timezone` (+1 h without an end), else all day with an exclusive end. `apps/core/ical.py` (`calendar`,
   `vevent`, `DOMAIN`) is shared with the trip feed (R4; its output unchanged).
+- **Ownership signals** (James, 2026-12-12): the public home page carries `apps/pages/seo.site_jsonld()` (Organization
+  with `parentOrganization` TAZ Holdings; WebSite with `creator` TAZ Computer, sharing tazcomputer.com's `@id`); every
+  footer says "Built by TAZ Computer. Part of TAZ Holdings."
 - **SEO basics** (site roadmap R22; no migrations): **place pages are public** — country / region / city / place
   lists, details and the places map need no login (add/edit still do); `locations.views.visible(qs, user)`: staff
   everything, members approved + their own submissions, visitors approved only (others 404); the lists' Status
