@@ -13,9 +13,12 @@ from django.utils import timezone
 from apps.approval_system.models import ApprovalStatus
 from apps.bucketlists.models import BucketListItem
 from apps.core.ratelimit import limit
+from apps.core.seo import meta
 from apps.recommendations.services import Goals
 from apps.recommendations.services import for_user as recommend
 from apps.trips.models import Trip
+
+from .seo import site_jsonld
 
 
 def _catalogue_counts():
@@ -88,7 +91,7 @@ def home(request):
     # Redirect authenticated users to dashboard
     if request.user.is_authenticated:
         return redirect("pages:dashboard")
-    context = {"catalogue": _catalogue_counts()}
+    context = {"catalogue": _catalogue_counts(), "seo": meta(jsonld=site_jsonld())}
     return render(request, "pages/home.html", context)
 
 
