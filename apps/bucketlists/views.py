@@ -93,16 +93,8 @@ def _attach_first_photos(items):
     """Set ``item.first_photo`` (its oldest photo) on each item, in one query."""
     items = list(items)
     if items:
-        from django.contrib.contenttypes.models import ContentType
-
-        from apps.media_app.models import Media
-
         by_pk = {i.pk: i for i in items}
-        for media in Media.objects.filter(
-            content_type=ContentType.objects.get_for_model(BucketListItem),
-            object_id__in=list(by_pk),
-            media_type="image",
-        ).order_by("-created_at"):
+        for media in BucketListItem.photos_of(list(by_pk)).order_by("-created_at"):
             by_pk[media.object_id].first_photo = media
     return items
 
@@ -753,10 +745,6 @@ def _review_target(item):
 def adventures(request):
     """My adventures: the user's completed goals (with photos) and finished trips
     they were on that aren't tied to a goal, newest first, grouped by year."""
-    from django.contrib.contenttypes.models import ContentType
-
-    from apps.media_app.models import Media
-
     done = list(
         _items()
         .select_related("trip__album__cover_image")
@@ -765,11 +753,7 @@ def adventures(request):
     )
     photos = {}
     if done:
-        for media in Media.objects.filter(
-            content_type=ContentType.objects.get_for_model(BucketListItem),
-            object_id__in=[i.pk for i in done],
-            media_type="image",
-        ).order_by("created_at"):
+        for media in BucketListItem.photos_of([i.pk for i in done]).order_by("created_at"):
             photos.setdefault(media.object_id, []).append(media)
     entries = [{"kind": "goal", "date": i.completed_date, "item": i, "photos": photos.get(i.pk, [])} for i in done]
 
@@ -878,6 +862,7 @@ def public_list(request, username):
         _items()
         .filter(user=owner, is_public=True)
         .exclude(status="abandoned")
+        .prefetch_related("categories")
         .order_by("status", "-priority", "-completed_date")
     )
     items = _attach_first_photos(items)

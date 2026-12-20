@@ -1,16 +1,18 @@
 """The signed-in user's notifications: the list page, opening one, and the
 small JSON feed the header bell loads after the page (so pages pay no query)."""
 
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.http import JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from .models import Notification
+from .models import Notification, UserNotificationPreference
+from .services import KINDS, notification_type, read_unsubscribe_token
 
 
 def _mine(request):
@@ -66,12 +68,6 @@ def mark_all_read(request):
 @csrf_exempt  # the signed token is the credential; mail apps POST "List-Unsubscribe=One-Click" here
 def unsubscribe(request, token):
     """Stop (or, with ``undo``, restart) emails of one kind for one person, signed out (R15)."""
-    from django.contrib.auth import get_user_model
-    from django.http import Http404, HttpResponse
-
-    from .models import UserNotificationPreference
-    from .services import KINDS, notification_type, read_unsubscribe_token
-
     found = read_unsubscribe_token(token)
     user = get_user_model().objects.filter(pk=found[0]).first() if found else None
     if user is None:

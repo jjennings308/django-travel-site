@@ -118,33 +118,6 @@ class Notification(TimeStampedModel):
     def __str__(self):
         return f"{self.user.username}: {self.title}"
 
-    def mark_as_read(self):
-        """Mark notification as read"""
-        if not self.is_read:
-            from django.utils import timezone
-
-            self.is_read = True
-            self.read_at = timezone.now()
-            self.save(update_fields=["is_read", "read_at"])
-
-    def archive(self):
-        """Archive notification"""
-        if not self.is_archived:
-            from django.utils import timezone
-
-            self.is_archived = True
-            self.archived_at = timezone.now()
-            self.save(update_fields=["is_archived", "archived_at"])
-
-    @property
-    def is_expired(self):
-        """Check if notification has expired"""
-        if self.expires_at:
-            from django.utils import timezone
-
-            return timezone.now() > self.expires_at
-        return False
-
 
 class UserNotificationPreference(TimeStampedModel):
     """User preferences for notification types"""

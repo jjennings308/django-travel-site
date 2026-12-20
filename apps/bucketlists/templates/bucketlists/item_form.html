@@ -68,7 +68,7 @@
     {% include "events/partials/_field.html" with field=form.personal_notes %}
     <div class="mb-4">
       <p class="sbl-label">Categories</p>
-      {% if form.categories.field.queryset %}
+      {% if form.categories.field.queryset.exists %}
         <div class="flex flex-wrap gap-x-5 gap-y-2">{% for cb in form.categories %}<label class="flex items-center gap-2 text-sm text-warm-700">{{ cb.tag }} {{ cb.choice_label }}</label>{% endfor %}</div>
       {% else %}<p class="text-sm text-warm-500">No categories yet. <a class="sbl-link" href="{% url 'bucketlists:categories' %}">Create some</a> to group your goals.</p>{% endif %}
     </div>

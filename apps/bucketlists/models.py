@@ -283,20 +283,6 @@ class BucketListItem(TimeStampedModel):
             return self.target_date, self.target_end_date or self.target_date
         return None, None
 
-    def catalogue_cities(self):
-        """The catalogue cities this goal is in (its city, its event's or activity's
-        city, its POIs' cities), for filling in a trip's cities."""
-        cities = []
-        for city in (
-            self.city if self.city_id else None,
-            self.event.city if self.event_id and self.event.city_id else None,
-            self.activity.city if self.activity_id and self.activity.city_id else None,
-            *(poi.city for poi in self._poi_list()),
-        ):
-            if city is not None and city not in cities:
-                cities.append(city)
-        return cities
-
     @property
     def place(self):
         """Where it happens, as text for a trip's destination ("" if unknown)."""
@@ -312,15 +298,22 @@ class BucketListItem(TimeStampedModel):
                 cities.append(poi.city.name)
         return " & ".join(cities)
 
-    def photos(self):
-        """Photos attached to this goal (added when ticking it off), oldest first."""
+    @staticmethod
+    def photos_of(object_ids):
+        """Image Media attached to goals with these ids (a list, or a queryset of ids), unordered."""
         from django.contrib.contenttypes.models import ContentType
 
         from apps.media_app.models import Media
 
         return Media.objects.filter(
-            content_type=ContentType.objects.get_for_model(self), object_id=self.pk, media_type="image"
-        ).order_by("created_at")
+            content_type=ContentType.objects.get_for_model(BucketListItem),
+            object_id__in=object_ids,
+            media_type="image",
+        )
+
+    def photos(self):
+        """Photos attached to this goal (added when ticking it off), oldest first."""
+        return self.photos_of([self.pk]).order_by("created_at")
 
     def add_photos(self, files, user):
         """Store uploaded images as Media attached to this goal (scaled down; HEIC -> JPEG)."""
