@@ -163,7 +163,7 @@ class StayDateTests(TestCase):
             "check-in": "Sept 13, 4:00 PM",
             "check-out": "Sept 20, 11:00 AM",
         }
-        check_in, check_out = _parse_stay_dates(fields, "2026-09-13", None)
+        check_in, check_out = _parse_stay_dates(fields, "2026-09-13")
         self.assertEqual(check_in, "2026-09-13")
         self.assertEqual(check_out, "2026-09-20")
 
@@ -171,7 +171,7 @@ class StayDateTests(TestCase):
         from apps.trips.docx_import import _parse_stay_dates
 
         fields = {"stay": "1 night, Sept 12 — check-in 4:00 PM, check-out Sept 13, 11:00 AM"}
-        check_in, check_out = _parse_stay_dates(fields, "2026-09-12", None)
+        check_in, check_out = _parse_stay_dates(fields, "2026-09-12")
         self.assertEqual(check_in, "2026-09-12")
         self.assertEqual(check_out, "2026-09-13")
 

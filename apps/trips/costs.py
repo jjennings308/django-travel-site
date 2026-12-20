@@ -21,6 +21,7 @@ from decimal import Decimal
 
 from django.db import models
 
+from .budget import from_cents, to_cents
 from .currencies import currency_of
 
 
@@ -85,14 +86,6 @@ def money(amount, currency):
     if symbol:
         return f"{symbol}{text}"
     return f"{code} {text}".strip()
-
-
-def _cents(amount):
-    return int((Decimal(amount) * 100).to_integral_value())
-
-
-def _money(cents):
-    return (Decimal(cents) / 100).quantize(Decimal("0.01"))
 
 
 def people_for(item, day=None, trip=None):
@@ -188,8 +181,8 @@ def estimate(item, day=None, trip=None, people=None):
         )
     per_person = None
     if total is not None and known and count:
-        base, extra = divmod(_cents(total), count)
-        per_person = _money(base + (1 if extra else 0))  # the remainder rides on the first share
+        base, extra = divmod(to_cents(total), count)
+        per_person = from_cents(base + (1 if extra else 0))  # the remainder rides on the first share
         if basis != Basis.PER_PERSON and count > 1:
             line += f" · {m(per_person)} each ({count})"
     if not known:

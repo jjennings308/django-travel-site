@@ -149,12 +149,18 @@ def total_notes(columns, rows):
     return totals
 
 
+def has_word(text, word):
+    """``word`` appears in ``text`` as a whole word (not inside a longer one). Both are compared as given: lower-case
+    or fold them first when case or accents should not matter."""
+    return bool(word) and re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", text) is not None
+
+
 def match_city(text, cities):
     """The city (from ``cities``: objects with ``.name``) named in ``text``, longest name
     first so "New York" beats "York"; None if none is named."""
     words = text.lower()
     for city in sorted(cities, key=lambda c: len(c.name), reverse=True):
-        if re.search(r"(?<!\w)" + re.escape(city.name.lower()) + r"(?!\w)", words):
+        if has_word(words, city.name.lower()):
             return city
     return None
 

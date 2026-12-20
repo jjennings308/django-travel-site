@@ -28,7 +28,7 @@ A to-do covers any number of legs, stays and activities (booking-todos K1: ``Tas
   confirmed now and one of which just was.
 """
 
-import re
+from .logistics import has_word
 
 
 def _first_word(text):
@@ -37,7 +37,7 @@ def _first_word(text):
 
 
 def _names(title, word):
-    return bool(word) and re.search(r"(?<!\w)" + re.escape(word.lower()) + r"(?!\w)", title.lower()) is not None
+    return has_word(title.lower(), (word or "").lower())
 
 
 def kind_of(item):
@@ -97,7 +97,7 @@ def _activities(trip):
     return list(trip.activities.select_related("day"))
 
 
-def _when(item):
+def when_key(item):
     """Sort key: an item's date, then (legs) its departure or order."""
     from datetime import date as _date
 
@@ -145,7 +145,7 @@ def _later(other, leg):
 def chain(leg, legs):
     """The legs connected to ``leg`` on its date (each one's destination the next one's origin), in order,
     ``leg`` included."""
-    same_day = sorted((other for other in legs if other.date == leg.date), key=_when)
+    same_day = sorted((other for other in legs if other.date == leg.date), key=when_key)
     run = [leg]
     while True:  # backwards
         before = [o for o in same_day if o not in run and _connects(o, run[0]) and _later(run[0], o)]
@@ -170,7 +170,7 @@ def partners(item, legs):
     for other in chain(item, legs):
         if other is not item and other.pk != item.pk and not _reverses(item, other):
             found.append((other, "connection"))
-    back = sorted((o for o in legs if o.pk != item.pk and _reverses(item, o) and _later(o, item)), key=_when)
+    back = sorted((o for o in legs if o.pk != item.pk and _reverses(item, o) and _later(o, item)), key=when_key)
     if back:
         found.append((back[0], "the way back"))
     return found
@@ -220,7 +220,7 @@ def attach(trip, suggestions=False):
             for link in task.links.all()
             if (link.content_type_id, link.object_id) in index
         ]
-        task.items = sorted(items, key=_when)
+        task.items = sorted(items, key=when_key)
         task.item = task.items[0] if task.items else None
         task.cover_label = cover_label(task.items)
         task.more_labels = ", ".join(label(item) for item in task.items[1:])
@@ -351,7 +351,7 @@ def to_book(trip):
     ``other`` is every open to-do with no row (it covers nothing, or only confirmed items)."""
     days = list(trip.days.all())
     by_date = {day.date: day for day in days if day.date}
-    items = sorted(list(trip.transport.all()) + list(trip.lodging.all()) + _activities(trip), key=_when)
+    items = sorted(list(trip.transport.all()) + list(trip.lodging.all()) + _activities(trip), key=when_key)
     groups, order = {}, []
     for item in items:
         if item.no_booking or getattr(item, "confirmation_list", None):

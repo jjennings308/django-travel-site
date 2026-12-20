@@ -355,7 +355,7 @@ def _build_leg(service_no, route, times, seats, day_date, warn):
     return record
 
 
-def _parse_stay_dates(fields, day_date, warn):
+def _parse_stay_dates(fields, day_date):
     """Work out check-in / check-out from whichever rows the document has.
 
     Three shapes appear in the wild and all three are handled here:
@@ -471,7 +471,7 @@ def _build_lodging(body_rows, heading, day_date, warn):
         "notes": "",
     }
 
-    check_in, check_out = _parse_stay_dates(fields, day_date, warn)
+    check_in, check_out = _parse_stay_dates(fields, day_date)
     record["check_in"] = check_in
     record["check_out"] = check_out
 

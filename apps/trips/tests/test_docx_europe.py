@@ -299,7 +299,7 @@ class TipBoxTests(TestCase):
         from apps.trips.docx_europe import _handle_table
 
         day = {"sections": [], "meals": []}
-        _handle_table(day, rows, warn=lambda *a, **k: None)
+        _handle_table(day, rows)
         return day["sections"]
 
     def test_a_two_tip_box_becomes_two_callouts_not_a_table(self):

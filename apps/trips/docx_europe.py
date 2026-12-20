@@ -64,28 +64,6 @@ DATE_RANGE_RE = re.compile(
 PRIORITY_RE = re.compile(r"\b(critical|high|medium|low)\b", re.IGNORECASE)
 MONTHS_RE = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)", re.IGNORECASE)
 MEAL_HEADER = ("restaurant", "venue")
-PRICE_PREFIX_RE = re.compile(r"^[€$£]")
-
-# The Trip Overview keys this draft actually uses, and what each one feeds.
-OVERVIEW_TO_NOTES = (
-    "fly_in",
-    "airline",
-    "transport_germany",
-    "hotels_germany",
-    "hotels_england",
-    "oktoberfest",
-    "open_decisions",
-)
-OVERVIEW_KEY_MAP = {
-    "fly in": "fly_in",
-    "airline (transatlantic)": "airline",
-    "airline (muc→man)": "airline_muc_man",
-    "transport (germany)": "transport_germany",
-    "hotels — germany": "hotels_germany",
-    "hotels — england": "hotels_england",
-    "oktoberfest": "oktoberfest",
-    "key decisions open": "open_decisions",
-}
 
 
 def _all_bold(paragraph):
@@ -218,7 +196,7 @@ def _title_block(document, Paragraph):
     return lines
 
 
-def _build_trip(parsed, lines, year_hint, overview, warn):
+def _build_trip(parsed, lines, overview, warn):
     headline = lines[0] if lines else "Europe"
 
     destinations = ""
@@ -339,7 +317,7 @@ def _build_lodging(parsed, hotels, year_hint, warn):
         )
 
 
-def _build_contacts(parsed, hotel_ref, warn):
+def _build_contacts(parsed, hotel_ref):
     """Hotel phones from the Quick Reference table become contacts."""
     for row in hotel_ref:
         if not row:
@@ -462,7 +440,7 @@ def _current_cya(day):
     return None
 
 
-def _add_option(day, letter, body, warn):
+def _add_option(day, letter, body):
     cya = _current_cya(day)
     if cya is None:
         cya = _section(
@@ -491,7 +469,7 @@ def _add_option(day, letter, body, warn):
     )
 
 
-def _add_meals(day, rows, warn):
+def _add_meals(day, rows):
     """A ``Restaurant / Venue | Price | Why it fits`` table becomes meals."""
     for row in rows[1:]:
         if not row:
@@ -538,10 +516,10 @@ def _price_band(value):
     return ""
 
 
-def _handle_paragraph(day, text, paragraph, warn):
+def _handle_paragraph(day, text, paragraph):
     option = OPTION_LINE_RE.match(text)
     if option:
-        _add_option(day, option.group(1), option.group(2), warn)
+        _add_option(day, option.group(1), option.group(2))
         return
 
     if _is_subheading(paragraph, text):
@@ -584,13 +562,13 @@ def _callout_tone(label):
     return CALLOUT_TONES.get(key)
 
 
-def _handle_table(day, rows, warn):
+def _handle_table(day, rows):
     header = [c.strip().lower() for c in rows[0]]
     first = header[0] if header else ""
 
     # "Food Scene — X" is a sub-heading; the table under it is the meals.
     if first.startswith(MEAL_HEADER) or first in ("restaurant / venue", "restaurant"):
-        _add_meals(day, rows, warn)
+        _add_meals(day, rows)
         return
 
     # A tip box is a two-column table with an emoji label on every row, and
@@ -647,10 +625,10 @@ def parse_europe(document):
     children = list(document.element.body.iterchildren())
 
     lines = _title_block(document, Paragraph)
-    _build_trip(parsed, lines, year_hint, globals_["overview"], warn)
+    _build_trip(parsed, lines, globals_["overview"], warn)
     _build_travelers(parsed, globals_["overview"], globals_["group_key"], warn)
     _build_lodging(parsed, globals_["hotels"], year_hint, warn)
-    _build_contacts(parsed, globals_["hotel_ref"], warn)
+    _build_contacts(parsed, globals_["hotel_ref"])
     _build_booking_tasks(parsed, globals_["bookings"], warn)
 
     # Where the days stop. The draft interleaves legs ("Germany Leg" then
@@ -691,14 +669,14 @@ def parse_europe(document):
                 day = _start_day(parsed, text, match, year_hint, rosters, warn)
                 continue
             if day is not None:
-                _handle_paragraph(day, text, paragraph, warn)
+                _handle_paragraph(day, text, paragraph)
 
         elif tag == "tbl":
             if day is None:
                 continue
             rows = _rows(child)
             if rows:
-                _handle_table(day, rows, warn)
+                _handle_table(day, rows)
 
     for number, record in enumerate(parsed.days, start=1):
         record["day_number"] = number
