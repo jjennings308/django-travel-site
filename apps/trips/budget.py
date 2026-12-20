@@ -10,17 +10,19 @@ from collections import defaultdict
 from decimal import Decimal
 
 
-def _cents(amount):
+def to_cents(amount):
+    """Decimal amount -> whole cents."""
     return int((Decimal(amount) * 100).to_integral_value())
 
 
-def _money(cents):
+def from_cents(cents):
+    """Whole cents -> Decimal with two places."""
     return (Decimal(cents) / 100).quantize(Decimal("0.01"))
 
 
 def shares(amount, payer, sharers):
     """{traveler: cents} for one cost split equally among ``sharers``."""
-    total = _cents(amount)
+    total = to_cents(amount)
     sharers = sorted(set(sharers) or {payer}, key=lambda t: (t.name, t.pk))
     base, extra = divmod(total, len(sharers))
     split = {t: base for t in sharers}
@@ -46,7 +48,7 @@ def summarize(expenses, everyone):
     for currency, rows in sorted(by_currency.items()):
         paid, owed, categories = defaultdict(int), defaultdict(int), defaultdict(int)
         for expense in rows:
-            cents = _cents(expense.amount)
+            cents = to_cents(expense.amount)
             paid[expense.paid_by] += cents
             categories[expense.get_category_display()] += cents
             for traveler, share in shares(
@@ -56,10 +58,10 @@ def summarize(expenses, everyone):
         people = sorted(set(paid) | set(owed), key=lambda t: (t.name, t.pk))
         balance = {t: paid[t] - owed[t] for t in people}
         result[currency] = {
-            "total": _money(sum(paid.values())),
-            "by_category": sorted(((name, _money(c)) for name, c in categories.items()), key=lambda x: -x[1]),
-            "people": [(t, _money(paid[t]), _money(owed[t]), _money(balance[t])) for t in people],
-            "transfers": [(d, c, _money(a)) for d, c, a in settle(balance)],
+            "total": from_cents(sum(paid.values())),
+            "by_category": sorted(((name, from_cents(c)) for name, c in categories.items()), key=lambda x: -x[1]),
+            "people": [(t, from_cents(paid[t]), from_cents(owed[t]), from_cents(balance[t])) for t in people],
+            "transfers": [(d, c, from_cents(a)) for d, c, a in settle(balance)],
         }
     return result
 
@@ -122,4 +124,4 @@ def in_one_currency(expenses, target, rates):
         if line and line not in used:
             used.append(line)
         rows.append(_Converted(expense, conversion.amount, target))
-    return {"total": _money(sum(_cents(r.amount) for r in rows)), "rows": rows, "used": used, "missing": missing}
+    return {"total": from_cents(sum(to_cents(r.amount) for r in rows)), "rows": rows, "used": used, "missing": missing}

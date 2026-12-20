@@ -120,7 +120,7 @@ def _costs(trip, groups):
     activities' and its legs' costs — in their
     currency when they share one, else in the trip's home currency (``budget``'s rates, loaded once when
     some option mixes currencies; an option with a cost there's no rate for shows none)."""
-    from .budget import _cents, _money, rates_for
+    from .budget import from_cents, rates_for, to_cents
     from .currencies import currency_of
 
     home = (trip.home_currency or "USD").upper()
@@ -142,7 +142,7 @@ def _costs(trip, groups):
         own = {currency for _, currency in parts}
         if len(own) == 1:  # one currency: shown in it, nothing to convert
             option.cost = {
-                "total": _money(sum(_cents(amount) for amount, _ in parts)),
+                "total": from_cents(sum(to_cents(amount) for amount, _ in parts)),
                 "currency": own.pop(),
                 "approx": False,
             }
@@ -155,9 +155,9 @@ def _costs(trip, groups):
                     option.cost = None
                     break
                 amount, approx = conversion.amount, True
-            total += _cents(amount)
+            total += to_cents(amount)
         else:
-            option.cost = {"total": _money(total), "currency": home, "approx": approx}
+            option.cost = {"total": from_cents(total), "currency": home, "approx": approx}
 
 
 def _per_person(groups):
@@ -297,7 +297,7 @@ def _city_of(option):
     return None
 
 
-def make_item(option, actor=None):
+def make_item(option):
     """Copy a typed option into the real item on its choice's day (once: decision 1, no sync), saved inside
     the option so it counts exactly while the option does, and remember it in ``option.made``. Returns
     the item, or None for an "Anything" choice. ``Option.made`` set already → that item (picking again reuses

@@ -1,7 +1,7 @@
 """The old section types as day-first kinds.
 
 **The retired types** (retire-old-section-types S2): phases, callouts, free text and "choose your adventure"
-sections no longer exist on any trip — S1 converted them (``convert_day_first --all``) and the migration
+sections no longer exist on any trip — S1 converted them (with a command since removed) and the migration
 that retired them converted any left. They still turn up in two places: Word documents (``docx_import`` /
 ``docx_europe`` parse into them) and old history snapshots (``changes.restore``). Both go through the
 mappings here, which work on plain ``(section_type, title, content)`` so nothing needs a saved section:

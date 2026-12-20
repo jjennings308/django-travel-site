@@ -1,0 +1,18 @@
+{% extends "trips/base_trips.html" %}
+{% comment %}
+The "Are you sure?" page for removing one trip item (views._confirm_delete): its form, Delete and Cancel. A page
+extends this and fills ``title``, ``heading`` and ``explain``; the view supplies ``next``.
+{% endcomment %}
+{% block wrap_class %}max-w-xl{% endblock %}
+{% block content %}
+  <form method="post" class="card p-6">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <h1 class="page-title mb-2">{% block heading %}{% endblock %}</h1>
+    <p class="mb-4 text-zinc-600">{% block explain %}{% endblock %}</p>
+    <div class="flex gap-3">
+      <button type="submit" class="btn-danger">Delete</button>
+      <a class="btn-quiet" href="{{ next }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

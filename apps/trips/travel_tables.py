@@ -19,7 +19,7 @@ from datetime import date
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 
-from .logistics import match_city, proposed_legs, total_notes
+from .logistics import has_word, match_city, proposed_legs, total_notes
 from .models import Lodging, Section, TransportLeg
 
 
@@ -28,10 +28,7 @@ def _norm(text):
 
 
 def _contains(outer, inner):
-    import re
-
-    outer, inner = _norm(outer), _norm(inner)
-    return bool(inner) and re.search(r"(?<!\w)" + re.escape(inner) + r"(?!\w)", outer) is not None
+    return has_word(_norm(outer), _norm(inner))
 
 
 def _same_hop(row, leg, a, b, city_for):

@@ -7,13 +7,13 @@ each line linking to its item on the trip page. ``trips:change_undo`` — editor
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from . import changes
 from .models import Trip, TripChange
+from .views import _readable_trip
 
 ANCHORS = {
     "transportleg": "leg",
@@ -83,9 +83,7 @@ def trip_history(request, pk):
 @login_required
 @require_POST
 def change_undo(request, pk, change_pk):
-    trip = get_object_or_404(Trip.objects.visible_to(request.user), pk=pk)
-    if not trip.can(request.user, "edit"):
-        raise PermissionDenied
+    trip = _readable_trip(request, pk, "edit")
     change = get_object_or_404(TripChange, pk=change_pk, trip=trip)
     from . import reschedule
 

@@ -3792,7 +3792,7 @@ def task_offer(request, pk):
     from . import booking_tasks
 
     for task in tasks:
-        task.item_label = booking_tasks.cover_label(sorted(task.covered(), key=booking_tasks._when))
+        task.item_label = booking_tasks.cover_label(sorted(task.covered(), key=booking_tasks.when_key))
     return render(
         request,
         "trips/task_offer.html",

@@ -28,7 +28,7 @@ from . import ideas, trip_cities
 from . import quick_add as parser
 from .forms import IdeaForm
 from .models import Day, Option, OptionGroup, Trip, TripIdea, Vote
-from .views import _back, _is_panel, _make_on_day, _readable_trip
+from .views import _back, _is_fetch, _is_panel, _make_on_day, _readable_trip
 
 
 def _shelf(trip, idea=None):
@@ -95,7 +95,7 @@ def idea_vote(request, pk, idea_pk):
     vote, made = Vote.objects.get_or_create(user=request.user, idea=idea)
     if not made:
         vote.delete()
-    if request.headers.get("X-Requested-With") == "fetch":
+    if _is_fetch(request):
         return HttpResponse(status=204)
     return redirect(_back(request, _shelf(trip, idea)))
 
@@ -114,7 +114,7 @@ def idea_place(request, pk, idea_pk):
     trip_cities.sync(trip)
     messages.success(request, f"Put “{idea.title}” on Day {day.day_number}.")
     back = reverse("trips:trip_detail", args=[trip.pk]) + f"#day-{day.day_number}"
-    if request.headers.get("X-Requested-With") == "fetch" and not _is_panel(request):
+    if _is_fetch(request) and not _is_panel(request):
         return JsonResponse({"url": url, "anchor": anchor})
     return redirect(f"{url}?next={quote(back)}")
 

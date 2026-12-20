@@ -830,7 +830,7 @@ def reorder_plan(trip, order, days=None):
     """What putting the days in ``order`` would do (nothing saved). ``days``: the trip page's days (from
     ``views._trip_page_context``) for the event and closed-day warnings; the moves themselves come from the
     database, so undecided choices' journeys move too."""
-    from .tidy import _day_slips
+    from .tidy import day_slips
     from .tidying import snapshot
 
     all_days = list(Day.objects.filter(trip=trip).select_related("city"))
@@ -885,10 +885,10 @@ def reorder_plan(trip, order, days=None):
     for plain in snap["days"]:
         if plain["id"] not in number:
             continue
-        old_keys = {s.key for section in plain["sections"] for s in _day_slips(plain, section)}
+        old_keys = {s.key for section in plain["sections"] for s in day_slips(plain, section)}
         renumbered = dict(plain, number=number[plain["id"]])
         for section in plain["sections"]:
-            for slip in _day_slips(renumbered, section):
+            for slip in day_slips(renumbered, section):
                 if slip.key not in old_keys:
                     slips.append(
                         f"{slip.where} on Day {renumbered['number']} says “{_slip_ref(slip.before)}”: "

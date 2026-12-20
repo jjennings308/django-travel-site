@@ -72,11 +72,11 @@ def snapshot(trip):
             }
         )
     tasks = []
-    from .booking_tasks import _when, kind_of
+    from .booking_tasks import kind_of, when_key
 
     for task in trip.booking_tasks.filter(done=False).prefetch_related("links__item"):
         # Its first covered item (booking-todos K1: a to-do may cover several) is where a note goes.
-        covered = sorted((link.item for link in task.links.all() if link.item is not None), key=_when)
+        covered = sorted((link.item for link in task.links.all() if link.item is not None), key=when_key)
         item = None
         if covered:
             first = covered[0]
@@ -179,7 +179,7 @@ def _remove_from_content(section, field, line, replacement=None):
     section.save(update_fields=["content"])
 
 
-def _item(trip, ref):
+def _item(ref):
     model = LINKABLE[ref["kind"]]
     item = model.objects.filter(pk=ref["id"]).first()
     if item is None:
@@ -230,7 +230,7 @@ def _apply_one(trip, s, action, user=None):
     if op == "remove_line":
         _remove_from_content(_section(trip, c["section"]), c["field"], c["line"])
         if action == "remove_keep":
-            _append_notes(_item(trip, c["item"]), c["extra"])
+            _append_notes(_item(c["item"]), c["extra"])
     elif op == "callout":
         section = _section(trip, c["section"])
         if _callout_text(section) != c["text"]:
@@ -238,7 +238,7 @@ def _apply_one(trip, s, action, user=None):
         if action == "to_info" and c.get("item"):
             title = re.sub(r"^[^\w]+", "", c["title"]).strip() or "Note"
             info = TripInfo.objects.create(trip=trip, title=title[:200], body=c["text"])
-            ItemLink.link(info, _item(trip, c["item"]))
+            ItemLink.link(info, _item(c["item"]))
         section.delete()
     elif op == "phone":
         place = c["place"]
@@ -279,7 +279,7 @@ def _apply_one(trip, s, action, user=None):
             trip=trip, name=c["name"][:200], phone=c["number"][:40], notes=c.get("notes", "")
         )
         if c.get("link"):
-            ItemLink.link(contact, _item(trip, c["link"]))
+            ItemLink.link(contact, _item(c["link"]))
     elif op == "notes_remove":
         lines = trip.notes.splitlines()
         if c["line"] not in lines:
@@ -348,7 +348,7 @@ def _apply_one(trip, s, action, user=None):
             for row in c["rows"]
         )
         info = TripInfo.objects.create(trip=trip, title=c["title"][:200], body=body)
-        ItemLink.link(info, _item(trip, {"kind": "activity", "id": c["activity"]}))
+        ItemLink.link(info, _item({"kind": "activity", "id": c["activity"]}))
         section.delete()
     else:
         raise Stale("nothing to do")

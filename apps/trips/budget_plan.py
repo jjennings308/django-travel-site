@@ -20,10 +20,9 @@ What one item costs (its basis, people and nights) is ``costs``; the expense ari
 
 from decimal import Decimal
 
+from .budget import from_cents, to_cents
 from .costs import (
-    _cents,
     _days_by,
-    _money,
     day_of,
     estimate,
     kind_of,
@@ -446,9 +445,9 @@ def _totals(rows, expenses, cash, everyone, target):
             continue
         names = [p for p in row["people_names"] if p.pk in share]
         if names:
-            base, extra = divmod(_cents(planned), len(names))
+            base, extra = divmod(to_cents(planned), len(names))
             for i, person in enumerate(sorted(names, key=lambda p: (p.name, p.pk))):
-                share[person.pk] += _money(base + (1 if i < extra else 0))
+                share[person.pk] += from_cents(base + (1 if i < extra else 0))
         else:
             unassigned += planned
     overall = {"planned": zero, "booked": zero, "paid": zero, "left": zero}

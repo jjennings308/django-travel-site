@@ -53,6 +53,8 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 
+from .logistics import has_word
+
 STOPWORDS = {
     "book",
     "booking",
@@ -128,7 +130,7 @@ def _first_word(text):
 
 
 def _has_word(text, word):
-    return bool(word) and re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", text.lower()) is not None
+    return has_word(text.lower(), word)
 
 
 def _words(text):
@@ -201,7 +203,7 @@ def _match_item(line, day):
     for kind, items, attr in (("meal", day["meals"], "name"), ("activity", day["activities"], "title")):
         for item in items:
             name = item[attr].strip().lower()
-            if len(name) >= 6 and re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", low):
+            if len(name) >= 6 and has_word(low, name):
                 start = low.index(name)
                 # The line is about it when the name is followed by a dash, bracket, comma, full
                 # stop or the end — not "Borough Market → Tate Modern" (a route past it).
@@ -428,11 +430,7 @@ def _catalogue_note(day, section):
     if not _callout_text(section).strip():
         return
     said = _fold(f"{section.get('title') or ''} {_callout_text(section)}")
-    named = [
-        t
-        for t in day.get("catalogue", [])
-        if len(_fold(t["name"])) >= 4 and re.search(r"(?<!\w)" + re.escape(_fold(t["name"])) + r"(?!\w)", said)
-    ]
+    named = [t for t in day.get("catalogue", []) if len(_fold(t["name"])) >= 4 and has_word(said, _fold(t["name"]))]
     if not named:
         return
     target = max(named, key=lambda t: len(t["name"]))  # "Marburg Castle Museum" over "Marburg Castle"
@@ -466,7 +464,7 @@ def _catalogue_note(day, section):
 
 
 # ---- 6. "Day N" written on another day -------------------------------------------------------
-def _day_slips(day, section):
+def day_slips(day, section):
     texts = [line for _f, _i, line in _narrative_lines(section)]
     if _is_callout(section):
         texts.append(_callout_text(section))
@@ -497,7 +495,7 @@ def suggest(snapshot, dismissed=()):
             out += list(_repeats_item(day, section))
             out += list(_callout_task(day, section, snapshot.get("tasks", [])))
             out += list(_table_activity(day, section))
-            out += list(_day_slips(day, section))
+            out += list(day_slips(day, section))
             out += list(_meal_phase(day, section))
             out += list(_catalogue_note(day, section))
             for field_name, index, line in list(_narrative_lines(section)) + (
