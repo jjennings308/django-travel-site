@@ -14,11 +14,13 @@ remaining rows stay as reference rows (a Bayern Ticket's price and what it cover
 """
 
 from dataclasses import dataclass, field
+from datetime import date
 
+from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 
 from .logistics import match_city, proposed_legs, total_notes
-from .models import Section, TransportLeg
+from .models import Lodging, Section, TransportLeg
 
 
 def _norm(text):
@@ -233,3 +235,61 @@ def has_pending(days):
             if any(p["strength"] == "arrow" for p in proposed_legs(content.get("columns"), content.get("rows"))):
                 return True
     return False
+
+
+def bookings_rows(trip):
+    """Bookings' read-only "All stays & legs" (E3, moved from Edit trip in P7): every stay and leg in date order with its
+    confirmation numbers and its day, flagged when no day of the trip has its date; and the loose
+    confirmations (insurance, a rail pass). A fixed handful of queries, whatever the trip's size."""
+
+    days_by_date = {day.date: day for day in trip.days.all() if day.date}
+    leg_type, stay_type = (
+        ContentType.objects.get_for_model(TransportLeg).pk,
+        ContentType.objects.get_for_model(Lodging).pk,
+    )
+    attached, loose = {}, []
+    for confirmation in trip.confirmations.prefetch_related("links"):
+        if not confirmation.links.all():
+            loose.append(confirmation)
+        for link in confirmation.links.all():
+            attached.setdefault((link.content_type_id, link.object_id), []).append(confirmation)
+    rows = []
+    for leg in trip.transport.all():
+        rows.append(
+            {
+                "kind": "leg",
+                "item": leg,
+                "anchor": f"leg-{leg.pk}",
+                "when": leg.date,
+                "day": days_by_date.get(leg.date),
+                "what": leg.get_mode_display(),
+                "label": f"{leg.origin} → {leg.destination}",
+                "detail": ("planned" + (f" · {leg.est_duration_str}" if leg.est_duration_str else ""))
+                if leg.is_planned
+                else leg.departure_local_str,
+                "confirmations": attached.get((leg_type, leg.pk), []),
+            }
+        )
+    for stay in trip.lodging.all():
+        rows.append(
+            {
+                "kind": "stay",
+                "item": stay,
+                "anchor": f"stay-{stay.pk}",
+                "when": stay.check_in,
+                "day": days_by_date.get(stay.check_in),
+                "what": "Stay",
+                "label": stay.name,
+                "detail": f"{stay.nights} night{'s' if stay.nights != 1 else ''}",
+                "confirmations": attached.get((stay_type, stay.pk), []),
+            }
+        )
+    rows.sort(key=lambda r: (r["when"] is None, r["when"] or date.min, r["kind"] != "stay"))
+    pending = any(
+        any(
+            p["strength"] == "arrow"
+            for p in proposed_legs((s.content or {}).get("columns"), (s.content or {}).get("rows"))
+        )
+        for s in logistics_sections(trip)
+    )
+    return {"item_rows": rows, "loose_confirmations": loose, "travel_tables_pending": pending}

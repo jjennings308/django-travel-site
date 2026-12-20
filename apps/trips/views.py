@@ -34,13 +34,25 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone as django_timezone
 from django.utils.html import format_html
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from apps.core.pwa import offline_cache_key
 from apps.core.staff import staff_only
 from apps.locations.models import City
 
-from . import budget_plan, checklists, costs, currencies, itinerary, route, trip_cities, trip_notes
+from . import (
+    budget_plan,
+    checklists,
+    costs,
+    currencies,
+    itinerary,
+    map_features,
+    route,
+    travel_tables,
+    trip_cities,
+    trip_notes,
+)
 from .dashboard import build_dashboard
 from .forms import (
     AddTravelerForm,
@@ -156,9 +168,8 @@ def _day_workshop(trip, day):
     """The day page's "On this day" list (U5): the same timeline as the trip page for this one
     day, then its sections and food ideas, each item with its confirmation numbers and linked
     contacts/notes. An edit page, so a handful of plain queries is fine here."""
-    from django.contrib.contenttypes.models import ContentType
 
-    from .models import Contact, ItemLink, TripInfo
+    from .models import Contact, TripInfo
 
     day.day_legs = list(trip.transport.filter(date=day.date)) if day.date else []
     for leg in day.day_legs:
@@ -568,6 +579,12 @@ def _trip_page_context(request, trip):
     return context
 
 
+def _is_fetch(request):
+    """A background ``fetch()`` from the page's own script (AGENTS.md: it sends ``X-Requested-With: fetch``); a plain
+    form post without it gets a redirect and a message instead."""
+    return request.headers.get("X-Requested-With") == "fetch"
+
+
 def _is_panel(request):
     """Rendered for the item panel on the trip page (``?panel=1``, day-first plan P2): the page's
     content without the site chrome (``trips/_panel_base.html``, chosen in ``base_trips.html``)."""
@@ -749,7 +766,6 @@ def trip_pdf(request, pk):
     runs none of it."""
     import logging
 
-    from django.http import HttpResponse
     from django.template.loader import render_to_string
     from django.utils.text import slugify
 
@@ -1389,71 +1405,8 @@ def trip_bookings(request, pk):
     and stay in date order, read-only; each line opens its item on the trip page (in the panel)."""
     trip = get_object_or_404(_trip_page_queryset(request.user), pk=pk)
     context = _trip_page_context(request, trip)
-    every = _edit_trip_stays_and_legs(Trip.objects.get(pk=trip.pk))
+    every = travel_tables.bookings_rows(Trip.objects.get(pk=trip.pk))
     return render(request, "trips/trip_bookings.html", {**context, **every})
-
-
-def _edit_trip_stays_and_legs(trip):
-    """Bookings' read-only "All stays & legs" (E3, moved from Edit trip in P7): every stay and leg in date order with its
-    confirmation numbers and its day, flagged when no day of the trip has its date; and the loose
-    confirmations (insurance, a rail pass). A fixed handful of queries, whatever the trip's size."""
-    from django.contrib.contenttypes.models import ContentType
-
-    from apps.trips.logistics import proposed_legs
-
-    from .travel_tables import logistics_sections
-
-    days_by_date = {day.date: day for day in trip.days.all() if day.date}
-    leg_type, stay_type = (
-        ContentType.objects.get_for_model(TransportLeg).pk,
-        ContentType.objects.get_for_model(Lodging).pk,
-    )
-    attached, loose = {}, []
-    for confirmation in trip.confirmations.prefetch_related("links"):
-        if not confirmation.links.all():
-            loose.append(confirmation)
-        for link in confirmation.links.all():
-            attached.setdefault((link.content_type_id, link.object_id), []).append(confirmation)
-    rows = []
-    for leg in trip.transport.all():
-        rows.append(
-            {
-                "kind": "leg",
-                "item": leg,
-                "anchor": f"leg-{leg.pk}",
-                "when": leg.date,
-                "day": days_by_date.get(leg.date),
-                "what": leg.get_mode_display(),
-                "label": f"{leg.origin} → {leg.destination}",
-                "detail": ("planned" + (f" · {leg.est_duration_str}" if leg.est_duration_str else ""))
-                if leg.is_planned
-                else leg.departure_local_str,
-                "confirmations": attached.get((leg_type, leg.pk), []),
-            }
-        )
-    for stay in trip.lodging.all():
-        rows.append(
-            {
-                "kind": "stay",
-                "item": stay,
-                "anchor": f"stay-{stay.pk}",
-                "when": stay.check_in,
-                "day": days_by_date.get(stay.check_in),
-                "what": "Stay",
-                "label": stay.name,
-                "detail": f"{stay.nights} night{'s' if stay.nights != 1 else ''}",
-                "confirmations": attached.get((stay_type, stay.pk), []),
-            }
-        )
-    rows.sort(key=lambda r: (r["when"] is None, r["when"] or date.min, r["kind"] != "stay"))
-    pending = any(
-        any(
-            p["strength"] == "arrow"
-            for p in proposed_legs((s.content or {}).get("columns"), (s.content or {}).get("rows"))
-        )
-        for s in logistics_sections(trip)
-    )
-    return {"item_rows": rows, "loose_confirmations": loose, "travel_tables_pending": pending}
 
 
 @login_required
@@ -2391,42 +2344,12 @@ def trip_photo_booklet(request, pk, media_pk):
 
 
 # ---- map ---------------------------------------------------------------------------------
-def _trip_stops(trip):
-    """(stops, others, legs) for the trip map.
-
-    stops: the days' cities in date order, consecutive repeats merged, as dicts
-    {city, first, last, days} (Day.city is where you spend the day). legs: transport legs with
-    both a from and a to city, in departure order. others: the trip's other cities and
-    the legs' cities that aren't a stop, by name."""
-    stops = []
-    for day in trip.days.filter(city__isnull=False).select_related("city__country").order_by("date"):
-        if stops and stops[-1]["city"].pk == day.city_id:
-            stops[-1]["last"] = day
-            stops[-1]["days"] += 1
-        else:
-            stops.append({"city": day.city, "first": day, "last": day, "days": 1})
-    legs = list(
-        trip.transport.filter(counts_q(), origin_city__isnull=False, destination_city__isnull=False).select_related(
-            "origin_city__country", "destination_city__country"
-        )
-    )  # Meta order: date, then time
-    shown = {s["city"].pk for s in stops}
-    others = {}
-    for city in trip.cities.select_related("country"):
-        others.setdefault(city.pk, city)
-    for leg in legs:
-        for city in (leg.origin_city, leg.destination_city):
-            others.setdefault(city.pk, city)
-    others = sorted((c for pk, c in others.items() if pk not in shown), key=lambda c: c.name)
-    return stops, others, legs
-
-
 @login_required
 def trip_map(request, pk):
     """The trip's places on a map: numbered stops in day order joined by a line, plus its
     other cities. A separate page, so the printed detail page and its query count hold."""
     trip = _readable_trip(request, pk, "view")
-    stops, others, legs = _trip_stops(trip)
+    stops, others, legs = map_features.trip_stops(trip)
     return render(
         request,
         "trips/trip_map.html",
@@ -2447,91 +2370,7 @@ def trip_map_data(request, pk):
     from django.http import JsonResponse
 
     trip = _readable_trip(request, pk, "view")
-    stops, others, legs = _trip_stops(trip)
-
-    def feature(city, **props):
-        return {
-            "type": "Feature",
-            "geometry": {"type": "Point", "coordinates": [float(city.longitude), float(city.latitude)]},
-            "properties": {"name": city.name, "url": reverse("locations:city_detail", args=[city.slug]), **props},
-        }
-
-    def when(stop):
-        first, last = stop["first"].date, stop["last"].date
-        span = f"{first:%b} {first.day}" if first == last else f"{first:%b} {first.day} – {last:%b} {last.day}"
-        return f"{span} · {stop['days']} day{'s' if stop['days'] != 1 else ''}, {stop['city'].country.name}"
-
-    features = [feature(s["city"], order=n, subtitle=when(s), layer="cities") for n, s in enumerate(stops, start=1)]
-    features += [feature(c, subtitle=f"{c.country.name} · on this trip", layer="cities") for c in others]
-    for stay in trip.lodging.filter(counts_q()).select_related("city").order_by("check_in"):  # what counts (P4)
-        # Name, place and dates only: never the confirmation number, rate or notes.
-        position = stay.map_position
-        if position is None:
-            continue
-        nights = stay.nights
-        dates = f"{stay.check_in:%b} {stay.check_in.day} – {stay.check_out:%b} {stay.check_out.day}"
-        features.append(
-            {
-                "type": "Feature",
-                "geometry": {"type": "Point", "coordinates": [float(position[1]), float(position[0])]},
-                "properties": {
-                    "layer": "stays",
-                    "marker": "stay",
-                    "name": stay.name,
-                    "subtitle": " · ".join(
-                        p
-                        for p in (
-                            f"{dates} ({nights} night{'s' if nights != 1 else ''})",
-                            stay.city.name if stay.city_id else "",
-                            "" if stay.latitude is not None else "pin on the city centre",
-                        )
-                        if p
-                    ),
-                },
-            }
-        )
-    for leg in legs:  # Times through the leg's own local-time helpers (never |date on a converted time).
-        what = " ".join(p for p in (leg.operator, leg.service_number) if p)
-        features.append(
-            {
-                "type": "Feature",
-                "geometry": {
-                    "type": "LineString",
-                    "coordinates": [
-                        [float(leg.origin_city.longitude), float(leg.origin_city.latitude)],
-                        [float(leg.destination_city.longitude), float(leg.destination_city.latitude)],
-                    ],
-                },
-                "properties": {
-                    "layer": "legs",
-                    "mode": leg.mode,
-                    "planned": leg.is_planned,
-                    "name": f"{leg.get_mode_display()}: {leg.origin_city.name} → {leg.destination_city.name}",
-                    "subtitle": " · ".join(
-                        p
-                        for p in (
-                            what,
-                            (
-                                f"{leg.date:%a, %b} {leg.date.day} · planned, no times yet"
-                                if leg.is_planned and leg.date
-                                else "planned, no times yet"
-                                if leg.is_planned
-                                else f"{leg.departure_local_date} {leg.departure_local_str}"
-                            ),
-                            leg.notes[:80] if leg.is_planned else "",
-                        )
-                        if p
-                    ),
-                },
-            }
-        )
-    from .ideas import map_features
-
-    features += map_features(trip)  # the Ideas layer (P6): faint pins, off by default
-    from .options import map_features as choice_features
-
-    features += choice_features(trip)  # the Choices layer (typed-choices T3): faint pins, off by default
-    return JsonResponse({"type": "FeatureCollection", "features": features})
+    return JsonResponse({"type": "FeatureCollection", "features": map_features.trip_features(trip)})
 
 
 # ---- logistics table -> planned legs -------------------------------------------------------
@@ -2558,7 +2397,6 @@ def section_to_legs(request, trip_pk, day_pk, pk):
 def trip_travel_review(request, pk):
     """Every logistics table of the trip at once (editors only): one review instead of one
     per day. Same rules as ``section_to_legs``."""
-    from . import travel_tables
 
     trip = _readable_trip(request, pk, "edit")
     return _review_travel_tables(
@@ -2580,9 +2418,7 @@ def _rough_text(value):
 
 
 def _review_travel_tables(request, trip, sections, back, heading, subtitle):
-    from apps.locations.models import City
 
-    from . import travel_tables
     from .forms import LegProposalFormSet
 
     city_for = travel_tables.city_finder(trip)
@@ -2665,16 +2501,29 @@ def _review_travel_tables(request, trip, sections, back, heading, subtitle):
 
 
 # ---- legs: edit in place, quick add from a day ------------------------------------------
-def _back(request, fallback):
-    """The ``next`` page if it's on this site, else ``fallback``."""
-    from django.utils.http import url_has_allowed_host_and_scheme
-
-    target = request.POST.get("next") or request.GET.get("next")
+def _on_this_site(request, target, fallback):
+    """``target`` if it is an address on this site (never an outside link), else ``fallback``."""
     if target and url_has_allowed_host_and_scheme(
         target, allowed_hosts={request.get_host()}, require_https=request.is_secure()
     ):
         return target
     return fallback
+
+
+def _back(request, fallback):
+    """The ``next`` page if it's on this site, else ``fallback``."""
+    return _on_this_site(request, request.POST.get("next") or request.GET.get("next"), fallback)
+
+
+def _confirm_delete(request, obj, label, back, template, context, message="Deleted {}."):
+    """The "Are you sure?" page for removing one item, and its POST: delete, say so (``message`` with ``label`` in
+    its ``{}``) and go ``back``. ``context`` is the template's own context; ``next`` is added."""
+    if request.method == "POST":
+        text = message.format(label)
+        obj.delete()
+        messages.success(request, text)
+        return redirect(back)
+    return render(request, template, {**context, "next": back})
 
 
 def _leg_back(trip, leg):
@@ -2720,22 +2569,22 @@ def leg_delete(request, pk, leg_pk):
     trip = _readable_trip(request, pk, "edit")
     leg = get_object_or_404(trip.transport.all(), pk=leg_pk)
     back = _back(request, _leg_back(trip, leg))
-    if request.method == "POST":
-        label = f"{leg.origin} → {leg.destination}"
-        leg.delete()
-        messages.success(request, f"Deleted {label}.")
-        return redirect(back)
-    return render(request, "trips/leg_confirm_delete.html", {"trip": trip, "leg": leg, "next": back})
+    return _confirm_delete(
+        request,
+        leg,
+        f"{leg.origin} → {leg.destination}",
+        back,
+        "trips/leg_confirm_delete.html",
+        {"trip": trip, "leg": leg},
+    )
 
 
 @login_required
 @require_POST
 def leg_quick_add(request, pk, day_pk):
     """A planned leg typed like a table row, on a day (and in one of its travel sections)."""
-    from django.db.models import Max
 
     from apps.approval_system.models import ApprovalStatus
-    from apps.locations.models import City
 
     from .forms import LegQuickAddForm
     from .logistics import match_city
@@ -2761,7 +2610,6 @@ def leg_quick_add(request, pk, day_pk):
     origin_city = match_city(data["origin"], own_cities) or match_city(data["origin"], catalogue)
     destination_city = match_city(data["destination"], own_cities) or match_city(data["destination"], catalogue)
     last = trip.transport.filter(date=day.date).aggregate(m=Max("order"))["m"]
-    from . import currencies
 
     leg = TransportLeg.objects.create(
         currency=currencies.default_for(
@@ -2791,7 +2639,6 @@ def leg_quick_add(request, pk, day_pk):
 @require_POST
 def day_add_travel(request, pk, day_pk):
     """Give a day a travel section ("Getting around") to place its legs in."""
-    from django.db.models import Max
 
     trip, day = _editable_day(request, pk, day_pk)
     last = day.sections.aggregate(m=Max("order"))["m"]
@@ -2852,13 +2699,14 @@ def activity_delete(request, pk, day_pk, activity_pk):
     trip, day = _editable_day(request, pk, day_pk)
     activity = get_object_or_404(TripActivity.objects.filter(trip=trip, day=day), pk=activity_pk)
     back = _back(request, reverse("trips:day_edit", args=[trip.pk, day.pk]) + "#activities")
-    if request.method == "POST":
-        title = activity.title
-        activity.delete()
-        messages.success(request, f"Deleted {title}. Its confirmations are kept.")
-        return redirect(back)
-    return render(
-        request, "trips/activity_confirm_delete.html", {"trip": trip, "day": day, "activity": activity, "next": back}
+    return _confirm_delete(
+        request,
+        activity,
+        activity.title,
+        back,
+        "trips/activity_confirm_delete.html",
+        {"trip": trip, "day": day, "activity": activity},
+        "Deleted {}. Its confirmations are kept.",
     )
 
 
@@ -2875,7 +2723,6 @@ def _option_of(request, pk, option_pk, action):
 @require_POST
 def option_vote(request, pk, option_pk):
     """👍 an option, or take it back (anyone who may comment). 204 for a background ``fetch``."""
-    from django.http import HttpResponse
 
     from .models import Vote
 
@@ -2883,7 +2730,7 @@ def option_vote(request, pk, option_pk):
     vote, made = Vote.objects.get_or_create(user=request.user, option=option)
     if not made:
         vote.delete()
-    if request.headers.get("X-Requested-With") == "fetch":
+    if _is_fetch(request):
         return HttpResponse(status=204)
     return redirect(_back(request, reverse("trips:trip_detail", args=[trip.pk]) + f"#group-{option.group_id}"))
 
@@ -2911,7 +2758,7 @@ def option_pick(request, pk, option_pk):
             f"Picked {option.title} for {option.group.prompt}: it's on Day "
             f"{option.group.day.day_number} now. Add its details and confirmation.",
         )
-        if request.headers.get("X-Requested-With") == "fetch":
+        if _is_fetch(request):
             return JsonResponse({"url": _item_page(trip, item), "anchor": anchor})
         return redirect(reverse("trips:trip_detail", args=[trip.pk]) + f"?item={anchor}#{anchor}")
     messages.success(request, f"Picked {option.title} for {option.group.prompt}.")
@@ -3041,26 +2888,24 @@ def group_delete(request, pk, group_pk):
     trip = _readable_trip(request, pk, "edit")
     group = get_object_or_404(OptionGroup.objects.filter(trip=trip).select_related("day"), pk=group_pk)
     back = _back(request, reverse("trips:trip_detail", args=[trip.pk]) + f"#day-{group.day.day_number}")
-    if request.method == "POST":
-        prompt = group.prompt
-        group.delete()
-        messages.success(request, f"Deleted {prompt}. Anything that was in its options is now simply on the day.")
-        return redirect(back)
-    return render(request, "trips/group_confirm_delete.html", {"trip": trip, "group": group, "next": back})
+    return _confirm_delete(
+        request,
+        group,
+        group.prompt,
+        back,
+        "trips/group_confirm_delete.html",
+        {"trip": trip, "group": group},
+        "Deleted {}. Anything that was in its options is now simply on the day.",
+    )
 
 
 # ---- + Add: one line on a day (day-first plan, P3) --------------------------------------------
 def _make_on_day(trip, day, found):
     """Make the item ``quick_add.parse`` found (``found``) on ``day``; returns (item, its page, its anchor
     on the trip page, a label). Shared by + Add (P3) and putting an idea on a day (P6)."""
-    from datetime import timedelta
-
-    from django.db.models import Max
 
     from apps.approval_system.models import ApprovalStatus
-    from apps.locations.models import City
 
-    from . import currencies
     from .logistics import match_city
 
     def next_order(queryset):
@@ -3154,7 +2999,7 @@ def quick_add(request, pk, day_pk):
 
     trip, day = _editable_day(request, pk, day_pk)
     # JSON for the trip page's + Add; from inside the panel (?panel=1) the usual redirects.
-    wants_json = request.headers.get("X-Requested-With") == "fetch" and not _is_panel(request)
+    wants_json = _is_fetch(request) and not _is_panel(request)
     from .models import Option
 
     in_option = None
@@ -3240,12 +3085,15 @@ def meal_delete(request, pk, day_pk, meal_pk):
     trip, day = _editable_day(request, pk, day_pk)
     meal = get_object_or_404(Meal.objects.filter(day=day), pk=meal_pk)
     back = _back(request, reverse("trips:trip_detail", args=[trip.pk]) + f"#day-{day.day_number}")
-    if request.method == "POST":
-        name = meal.name
-        meal.delete()
-        messages.success(request, f"Deleted {name}. Its confirmations are kept.")
-        return redirect(back)
-    return render(request, "trips/meal_confirm_delete.html", {"trip": trip, "day": day, "meal": meal, "next": back})
+    return _confirm_delete(
+        request,
+        meal,
+        meal.name,
+        back,
+        "trips/meal_confirm_delete.html",
+        {"trip": trip, "day": day, "meal": meal},
+        "Deleted {}. Its confirmations are kept.",
+    )
 
 
 # ---- catalogue notes on a trip (catalogue-notes plan, N2) -------------------------------------
@@ -3292,7 +3140,6 @@ def stay_new(request, pk, day_pk):
     """Add a stay from its check-in day (editors): check-in is that day, check-out the next by
     default. Once saved it lands on its own page, so the confirmation and the hotel's phone can be
     added at once, like an activity's."""
-    from datetime import timedelta
 
     from .forms import LodgingForm
 
@@ -3347,12 +3194,15 @@ def stay_delete(request, pk, stay_pk):
     trip = _readable_trip(request, pk, "edit")
     stay = get_object_or_404(trip.lodging.all(), pk=stay_pk)
     back = _back(request, _stay_back(trip, stay))
-    if request.method == "POST":
-        name = stay.name
-        stay.delete()
-        messages.success(request, f"Deleted {name}. Its confirmations are kept.")
-        return redirect(back)
-    return render(request, "trips/stay_confirm_delete.html", {"trip": trip, "stay": stay, "next": back})
+    return _confirm_delete(
+        request,
+        stay,
+        stay.name,
+        back,
+        "trips/stay_confirm_delete.html",
+        {"trip": trip, "stay": stay},
+        "Deleted {}. Its confirmations are kept.",
+    )
 
 
 # ---- content clean-up review (trip-page UX plan, U7) -----------------------------------------
@@ -3520,12 +3370,9 @@ def task_delete(request, pk, task_pk):
     trip = _readable_trip(request, pk, "edit")
     task = get_object_or_404(trip.booking_tasks.all(), pk=task_pk)
     back = _back(request, _todo_url(trip))
-    if request.method == "POST":
-        title = task.title
-        task.delete()
-        messages.success(request, f"Deleted “{title}”.")
-        return redirect(back)
-    return render(request, "trips/task_confirm_delete.html", {"trip": trip, "task": task, "next": back})
+    return _confirm_delete(
+        request, task, task.title, back, "trips/task_confirm_delete.html", {"trip": trip, "task": task}, "Deleted “{}”."
+    )
 
 
 @login_required
@@ -3536,7 +3383,7 @@ def task_done(request, pk, task_pk):
     task = get_object_or_404(trip.booking_tasks.all(), pk=task_pk)
     task.done = request.POST.get("done", "1") != "0"
     task.save(update_fields=["done"])
-    if request.headers.get("X-Requested-With") == "fetch":  # ticked in place (booking-todos K2)
+    if _is_fetch(request):  # ticked in place (booking-todos K2)
         return HttpResponse(status=204)
     messages.success(request, f"{'Done' if task.done else 'Back on the list'}: “{task.title}”.")
     return redirect(_back(request, _todo_url(trip)))
@@ -3545,10 +3392,9 @@ def task_done(request, pk, task_pk):
 # ---- contacts and info notes linked to items (trip-page UX plan, U4) -------------------------
 def _item_links_context(trip, kind, item):
     """What an item's Contacts & info block needs (leg / activity pages and ``item_links``)."""
-    from django.contrib.contenttypes.models import ContentType
 
     from .forms import QuickContactForm, QuickInfoForm
-    from .models import LINK_SOURCES, ItemLink
+    from .models import LINK_SOURCES
 
     links = ItemLink.objects.filter(target_type=ContentType.objects.get_for_model(type(item)), target_id=item.pk)
     by_type = {ContentType.objects.get_for_model(model).pk: (key, model) for key, model in LINK_SOURCES.items()}
@@ -3576,7 +3422,7 @@ def item_links(request, pk, kind, item_pk):
     """The contacts and info notes on one item — a leg, stay, activity, meal, section or day —
     added and removed here like its confirmations (editors). Unlinking never deletes."""
     from .forms import QuickContactForm, QuickInfoForm
-    from .models import LINK_SOURCES, LINKABLE, Contact, ItemLink, TripInfo, item_label, item_trip_id
+    from .models import LINK_SOURCES, LINKABLE, Contact, TripInfo, item_label, item_trip_id
 
     model = LINKABLE.get(kind)
     if model is None:
@@ -3620,14 +3466,7 @@ def item_links(request, pk, kind, item_pk):
             info = TripInfo.objects.create(trip=trip, **form.cleaned_data)
             ItemLink.link(info, item)
             messages.success(request, f"Added “{info.title}” to {item_label(item)}.")
-        from django.utils.http import url_has_allowed_host_and_scheme
-
-        return_to = request.POST.get("return_to") or ""
-        if not url_has_allowed_host_and_scheme(
-            return_to, allowed_hosts={request.get_host()}, require_https=request.is_secure()
-        ):
-            return_to = here
-        return redirect(return_to)
+        return redirect(_on_this_site(request, request.POST.get("return_to"), here))
     return render(request, "trips/item_links.html", {**context, **_item_links_context(trip, kind, item)})
 
 
@@ -3809,13 +3648,7 @@ def item_confirmations(request, pk, kind, item_pk):
                 f"{' (already on this trip)' if existed else ''} to {item_label(item)}.",
             )
         # Back to the page the block was on (the leg page posts its own address), else here.
-        from django.utils.http import url_has_allowed_host_and_scheme
-
-        return_to = request.POST.get("return_to") or ""
-        if not url_has_allowed_host_and_scheme(
-            return_to, allowed_hosts={request.get_host()}, require_https=request.is_secure()
-        ):
-            return_to = here
+        return_to = _on_this_site(request, request.POST.get("return_to"), here)
         newly = booking_tasks.confirmed_items(trip) - before
         if action != "detach" and confirmation is not None:
             others = _spread_candidates(item, confirmation)
@@ -3850,7 +3683,7 @@ def item_confirmations(request, pk, kind, item_pk):
 def _spread_candidates(item, confirmation):
     """Items an open to-do of ``item`` also covers that have no confirmation yet (booking-todos K1), for
     "Also attach <number> to …" — offered, never linked on its own."""
-    from .models import TASKABLE, Confirmation
+    from .models import TASKABLE
 
     if type(item) not in TASKABLE.values():
         return []
@@ -3984,12 +3817,12 @@ def task_link(request, pk, task_pk):
     trip = _readable_trip(request, pk, "edit")
     task = get_object_or_404(trip.booking_tasks.all(), pk=task_pk)
     back = _back(request, reverse("trips:trip_detail", args=[trip.pk]) + "#to-book")
-    from .models import TASKABLE
+    from .models import TASKABLE, item_trip_id
 
     for kind, model in TASKABLE.items():
         if request.POST.get(kind):
             item = get_object_or_404(model.objects.all(), pk=request.POST[kind])
-            if (item.trip_id if hasattr(item, "trip_id") else item.day.trip_id) != trip.pk:
+            if item_trip_id(item) != trip.pk:
                 raise Http404
             task.link(item)  # adds, never replaces (booking-todos K1)
             messages.success(request, f"“{task.title}” now covers {booking_tasks.label(item)}.")

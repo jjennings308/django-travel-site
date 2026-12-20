@@ -156,12 +156,6 @@ def localize(value, name):
     return django_timezone.localtime(value, zone)
 
 
-def format_in_zone(value, name, fmt):
-    """Format a stored UTC datetime in the given zone, or ``None``."""
-    local = localize(value, name)
-    return None if local is None else local.strftime(fmt)
-
-
 def format_local_time(value, name):
     """Format as ``6:05 PM MST``.
 
@@ -2312,9 +2306,6 @@ class OptionGroup(models.Model):
     def is_open(self):
         return self.state == self.State.OPEN
 
-    def chosen_option(self):
-        return next((o for o in self.options.all() if o.chosen), None)
-
     def summary(self):
         """ "Undecided", the pick or the split, for the history and the calendar."""
         if self.state == self.State.PICKED:
@@ -2635,10 +2626,6 @@ class TripIdea(models.Model):
     def place_on(self, item):
         self.placed_type = ContentType.objects.get_for_model(item)
         self.placed_id = item.pk
-        self.save(update_fields=["placed_type", "placed_id"])
-
-    def unplace(self):
-        self.placed_type, self.placed_id = None, None
         self.save(update_fields=["placed_type", "placed_id"])
 
 
