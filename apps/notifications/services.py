@@ -13,7 +13,7 @@ from django.core.mail import EmailMessage
 from django.db.models import Q
 from django.utils import timezone
 
-from .models import Notification, NotificationCategory, NotificationType
+from .models import Notification, NotificationCategory, NotificationType, UserNotificationPreference
 
 log = logging.getLogger(__name__)
 
@@ -64,8 +64,6 @@ def read_unsubscribe_token(token):
 
 
 def kind_emails_off(user, kind):
-    from .models import UserNotificationPreference
-
     return UserNotificationPreference.objects.filter(
         user=user, notification_type__name=kind, email_enabled=False
     ).exists()

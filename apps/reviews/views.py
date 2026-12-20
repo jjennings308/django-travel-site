@@ -4,6 +4,7 @@ it renders (``partials/_reviews.html``), so catalogue apps never import reviews.
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
@@ -89,8 +90,9 @@ def report(request, pk):
     except IntegrityError:
         messages.info(request, "You've already reported that review.")
         return redirect(back)
-    open_reports = review.reports.filter(is_resolved=False).count()
-    fields = {"report_count": review.reports.count(), "is_flagged": True}
+    counts = review.reports.aggregate(all=Count("pk"), open=Count("pk", filter=Q(is_resolved=False)))
+    open_reports = counts["open"]
+    fields = {"report_count": counts["all"], "is_flagged": True}
     if open_reports >= REPORTS_TO_HIDE:
         fields["is_approved"] = False
     for name, value in fields.items():

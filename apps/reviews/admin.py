@@ -284,6 +284,7 @@ class ReviewReportAdmin(admin.ModelAdmin):
             "review__event",
             "review__location",
             "review__trip",
+            "review__poi",
             "reporter",
             "resolved_by",
         )

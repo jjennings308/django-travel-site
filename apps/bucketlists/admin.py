@@ -216,8 +216,7 @@ class BucketListCategoryAdmin(admin.ModelAdmin):
     color_display.short_description = "Color"
 
     def item_count_display(self, obj):
-        count = obj.item_memberships.count()
-        return format_html('<span style="font-weight: bold;">{}</span> items', count)
+        return format_html('<span style="font-weight: bold;">{}</span> items', obj._item_count)
 
     item_count_display.short_description = "Items"
 

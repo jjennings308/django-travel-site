@@ -8,7 +8,6 @@ to, sends a notification. It is cheap enough to run after every goal change.
 
 from dataclasses import dataclass
 
-from django.contrib.contenttypes.models import ContentType
 from django.urls import reverse
 from django.utils import timezone
 
@@ -67,7 +66,6 @@ BADGES = [
 
 def _counts(user):
     """The numbers the badges are measured against (a handful of queries)."""
-    from apps.media_app.models import Media
 
     items = BucketListItem.objects.filter(user=user)
     done = items.filter(status="completed")
@@ -80,11 +78,7 @@ def _counts(user):
         "pois__city__country_id",
     ):
         countries.update(v for v in row.values() if v)
-    photos = Media.objects.filter(
-        content_type=ContentType.objects.get_for_model(BucketListItem),
-        object_id__in=items.values("pk"),
-        media_type="image",
-    )
+    photos = BucketListItem.photos_of(items.values("pk"))
     return {
         "added": items.count(),
         "done": done.count(),

@@ -197,14 +197,6 @@ class Review(TimeStampedModel):
             return self.trip.name
         return "Unknown"
 
-    @property
-    def average_detailed_rating(self):
-        """Calculate average of detailed ratings if available"""
-        ratings = [r for r in [self.value_rating, self.service_rating, self.cleanliness_rating] if r is not None]
-        if ratings:
-            return sum(ratings) / len(ratings)
-        return None
-
     def clean(self):
         """Validate that exactly one content reference is set"""
         from django.core.exceptions import ValidationError
