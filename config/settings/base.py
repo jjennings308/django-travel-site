@@ -105,7 +105,6 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "apps.core.context_processors.site_branding",
                 "apps.core.context_processors.user_settings",
-                "apps.core.context_processors.user_preferences",
             ],
         },
     },

@@ -15,6 +15,7 @@ from django.utils.encoding import force_bytes, force_str
 from django.utils.http import url_has_allowed_host_and_scheme, urlencode, urlsafe_base64_decode, urlsafe_base64_encode
 from django.views.decorators.http import require_POST
 
+from apps.core.middleware import THEME_COOKIE_AGE, THEMES
 from apps.core.staff import staff_only
 
 from .forms import (
@@ -372,7 +373,7 @@ def settings_view(request):
             response.set_cookie(
                 "ui_theme",
                 settings_obj.theme,
-                max_age=60 * 60 * 24 * 365,
+                max_age=THEME_COOKIE_AGE,
                 samesite="Lax",
             )
 
@@ -683,11 +684,11 @@ def set_theme(request):
         return JsonResponse({"ok": False, "error": "bad_json"}, status=400)
 
     theme = data.get("theme")
-    if theme not in ("brand", "light", "dark"):
+    if theme not in THEMES:
         return JsonResponse({"ok": False, "error": "bad_theme"}, status=400)
 
     resp = JsonResponse({"ok": True, "theme": theme})
-    resp.set_cookie("ui_theme", theme, max_age=60 * 60 * 24 * 365)
+    resp.set_cookie("ui_theme", theme, max_age=THEME_COOKIE_AGE)
 
     # Persist to AccountSettings if logged in
     if request.user.is_authenticated and hasattr(request.user, "settings"):

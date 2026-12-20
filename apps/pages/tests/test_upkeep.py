@@ -123,7 +123,7 @@ class EditTripQueryTests(TestCase):
         self.count()  # warm Django's content-type cache, as test_detail's QueryCountTests does
         before = self.count()
         # 60 before edit-by-day E3 took the formsets off the page; 23 with All stays & legs, which moved
-        # to Bookings in P7 (19).
-        self.assertEqual(before, 19)
+        # to Bookings in P7 (19; 18 once the unused preferences processor went).
+        self.assertEqual(before, 18)
         self.add(6)
         self.assertEqual(self.count(), before)

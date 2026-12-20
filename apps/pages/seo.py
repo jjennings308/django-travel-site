@@ -3,9 +3,8 @@ it (``creator``); TAZ Holdings owns both (``parentOrganization``). No ``sameAs``
 neither company is ShareBucketList."""
 
 from django.conf import settings
-from django.templatetags.static import static
 
-from apps.core.seo import absolute
+from apps.core.seo import default_image
 
 BUILDER_NAME = "TAZ Computer"
 BUILDER_URL = "https://tazcomputer.com"
@@ -25,7 +24,7 @@ def site_jsonld():
                 "@id": organization,
                 "name": settings.SITE_NAME,
                 "url": home,
-                "logo": absolute(static("core/branding/png/sbl-logo-hero-2400x1200.png")),
+                "logo": default_image(),
                 "parentOrganization": {"@type": "Organization", "name": OWNER_NAME},
             },
             {

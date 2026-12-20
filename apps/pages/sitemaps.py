@@ -85,32 +85,33 @@ def _approved(model):
     return model.objects.filter(approval_status=ApprovalStatus.APPROVED).only("slug", "updated_at").order_by("pk")
 
 
-class CountrySitemap(ModelSitemap):
+class ApprovedModelSitemap(ModelSitemap):
+    """A sitemap of one model's approved rows; set ``model`` and ``url_name``."""
+
+    model = None
+
+    def items(self):
+        return _approved(self.model)
+
+
+class CountrySitemap(ApprovedModelSitemap):
+    model = Country
     url_name = "locations:country_detail"
 
-    def items(self):
-        return _approved(Country)
 
-
-class RegionSitemap(ModelSitemap):
+class RegionSitemap(ApprovedModelSitemap):
+    model = Region
     url_name = "locations:region_detail"
 
-    def items(self):
-        return _approved(Region)
 
-
-class CitySitemap(ModelSitemap):
+class CitySitemap(ApprovedModelSitemap):
+    model = City
     url_name = "locations:city_detail"
 
-    def items(self):
-        return _approved(City)
 
-
-class PlaceSitemap(ModelSitemap):
+class PlaceSitemap(ApprovedModelSitemap):
+    model = POI
     url_name = "locations:poi_detail"
-
-    def items(self):
-        return _approved(POI)
 
 
 class ActivitySitemap(ModelSitemap):
