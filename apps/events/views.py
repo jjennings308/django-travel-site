@@ -136,6 +136,7 @@ def _next_date_link(event, user):
 
 def event_detail(request, slug):
     event = _visible_event_or_404(request, slug)
+    can_link_city = is_staff_member(request.user) and event.needs_city_link and event.country_id
     return render(
         request,
         "events/event_detail.html",
@@ -147,14 +148,10 @@ def event_detail(request, slug):
             "next_year": _next_date_link(event, request.user),
             "city_choices": (
                 City.objects.filter(country=event.country, approval_status=ApprovalStatus.APPROVED).order_by("name")
-                if is_staff_member(request.user) and event.needs_city_link and event.country_id
+                if can_link_city
                 else None
             ),
-            "region_choices": (
-                Region.objects.filter(country=event.country).order_by("name")
-                if is_staff_member(request.user) and event.needs_city_link and event.country_id
-                else None
-            ),
+            "region_choices": Region.objects.filter(country=event.country).order_by("name") if can_link_city else None,
             "breadcrumb_list": build_breadcrumbs([("Events", "events:event_list"), (event.name, None)]),
             "seo": event_meta(event),
         },

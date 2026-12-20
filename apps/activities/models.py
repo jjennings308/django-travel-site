@@ -428,15 +428,10 @@ class Activity(TimeStampedModel, SlugMixin, FeaturedContentMixin, Approvable):
 
         today = timezone.localdate()
         events = list(
-            self.events.select_related("city__country", "country", "poi").order_by("start_date", "start_time")
+            self.events.visible_to(user)
+            .select_related("city__country", "country", "poi")
+            .order_by("start_date", "start_time")
         )
-        if not (user.is_authenticated and user.is_staff):
-            events = [
-                e
-                for e in events
-                if e.approval_status == ApprovalStatus.APPROVED
-                or (user.is_authenticated and e.created_by_id == user.pk)
-            ]
 
         def group(items):
             seasons = []
@@ -511,19 +506,8 @@ class Activity(TimeStampedModel, SlugMixin, FeaturedContentMixin, Approvable):
         return False
 
     def can_delete(self, user):
-        """Check if user can delete this activity"""
-        if not user or not user.is_authenticated:
-            return False
-
-        # Creator can delete their own if not approved
-        if user == self.created_by and self.approval_status != ApprovalStatus.APPROVED:
-            return True
-
-        # Staff can always delete
-        if user.is_staff:
-            return True
-
-        return False
+        """Whoever may edit it may delete it: its creator until it is approved, and staff."""
+        return self.can_edit(user)
 
     def submit_for_public(self, user=None):
         """
@@ -556,11 +540,6 @@ class Activity(TimeStampedModel, SlugMixin, FeaturedContentMixin, Approvable):
     def get_user_activities(cls, user):
         """Get all activities created by a user"""
         return cls.objects.filter(created_by=user)
-
-    @classmethod
-    def get_pending_approval(cls):
-        """Get all activities pending approval"""
-        return cls.objects.filter(visibility="public", approval_status=ApprovalStatus.PENDING).order_by("-submitted_at")
 
 
 class ActivityTag(TimeStampedModel, SlugMixin):

@@ -1,11 +1,12 @@
 """An event's page tags and schema.org ``Event`` JSON-LD (site roadmap R22)."""
 
 from datetime import datetime
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.urls import reverse
 
 from apps.core import seo
+
+from .whats_on import where, zone_named
 
 STATUS = {
     "scheduled": "EventScheduled",
@@ -21,11 +22,8 @@ def _when(day, at, zone):
     if at is None:
         return day.isoformat()
     moment = datetime.combine(day, at)
-    try:
-        moment = moment.replace(tzinfo=ZoneInfo(zone)) if zone else moment
-    except (ZoneInfoNotFoundError, ValueError):
-        pass
-    return moment.isoformat()
+    tz = zone_named(zone)
+    return (moment.replace(tzinfo=tz) if tz else moment).isoformat()
 
 
 def _place(event):
@@ -41,14 +39,9 @@ def _place(event):
     }
     if event.venue_address:
         place["address"]["streetAddress"] = event.venue_address
-    for obj in (event, event.poi, event.city):
-        if obj is not None and obj.latitude is not None and obj.longitude is not None:
-            place["geo"] = {
-                "@type": "GeoCoordinates",
-                "latitude": float(obj.latitude),
-                "longitude": float(obj.longitude),
-            }
-            break
+    point = where(event)
+    if point:
+        place["geo"] = {"@type": "GeoCoordinates", "latitude": float(point[0]), "longitude": float(point[1])}
     return place
 
 

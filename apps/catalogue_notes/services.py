@@ -26,7 +26,9 @@ def get_target(kind, slug):
     model, _field = KINDS[kind]
     qs = model.objects.filter(slug=slug, approval_status=ApprovalStatus.APPROVED)
     if model is Activity:
-        qs = qs.filter(visibility="public")
+        qs = qs.filter(visibility="public").select_related("venue")
+    elif model is Event:
+        qs = qs.select_related("related_activity", "poi")  # sources() names them
     target = qs.first()
     if target is None:
         raise Http404

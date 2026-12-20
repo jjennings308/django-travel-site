@@ -113,32 +113,7 @@
                 <h3 class="text-xl font-semibold font-bold mb-4">Featured media</h3>
                 <p class="text-warm-500 text-sm mb-4">Select an image to represent this city</p>
                 
-                <input type="hidden" name="featured_media_id" id="featured_media_id">
-                
-                <div id="selected-media" class="hidden mb-4">
-                    <div class="relative inline-block">
-                        <img loading="lazy" id="selected-media-preview" src="" alt="Selected media" class="rounded-lg" style="height: 200px;">
-                        <button type="button" onclick="clearSelectedMedia()" class="sbl-btn sbl-btn-danger sbl-btn-sm absolute top-0 right-0 m-2">
-                            <i class="bi bi-x-lg"></i>
-                        </button>
-                    </div>
-                </div>
-                
-                <div id="media-grid" class="grid grid-cols-12 gap-4">
-                    {% for media in user_media %}
-                        <div class="col-span-6 md:col-span-4 lg:col-span-2">
-                            <div class="media-item cursor-pointer overflow-hidden rounded-lg border-2 border-warm-200 transition hover:border-earth-clay hover:opacity-80" style="height: 120px;" 
-                                 onclick="selectMedia({{ media.id }}, '{{ media.file.url }}')" 
-                                 id="media-{{ media.id }}">
-                                <img loading="lazy" src="{{ media.file.url }}" alt="{{ media.title }}" class="w-full h-full" style="object-fit: cover;">
-                            </div>
-                        </div>
-                    {% empty %}
-                        <div class="col-span-12 text-center py-6 text-warm-500">
-                            <p>No media uploaded yet. Upload images in your media library first.</p>
-                        </div>
-                    {% endfor %}
-                </div>
+                {% include "locations/partials/_media_picker.html" %}
             </div>
 
             <!-- Submit -->
@@ -182,23 +157,5 @@ document.getElementById('country-select').addEventListener('change', function() 
     }
 });
 
-function selectMedia(mediaId, mediaUrl) {
-    document.getElementById('featured_media_id').value = mediaId;
-    document.getElementById('selected-media-preview').src = mediaUrl;
-    document.getElementById('selected-media').classList.remove('hidden');
-    
-    document.querySelectorAll('[id^="media-"]').forEach(el => {
-        el.classList.remove('selected');
-    });
-    document.getElementById('media-' + mediaId).classList.add('selected');
-}
-
-function clearSelectedMedia() {
-    document.getElementById('featured_media_id').value = '';
-    document.getElementById('selected-media').classList.add('hidden');
-    document.querySelectorAll('[id^="media-"]').forEach(el => {
-        el.classList.remove('selected');
-    });
-}
 </script>
 {% endblock %}

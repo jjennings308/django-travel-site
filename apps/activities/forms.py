@@ -28,8 +28,10 @@ class PlaceAndTimingMixin:
         )
         approved = {"approval_status": ApprovalStatus.APPROVED}
         self.fields["country"].queryset = Country.objects.filter(**approved).order_by("name")
-        self.fields["region"].queryset = Region.objects.order_by("name")
-        self.fields["city"].queryset = City.objects.filter(**approved).order_by("name")
+        self.fields["region"].queryset = Region.objects.select_related("country").order_by("name")
+        self.fields["city"].queryset = (
+            City.objects.filter(**approved).select_related("region", "country").order_by("name")
+        )
         self.fields["country"].widget.attrs["class"] = "sbl-input"
         for name in ("region", "city"):
             self.fields[name].widget = CountryTaggedSelect(attrs={"class": "sbl-input"})
@@ -66,16 +68,21 @@ class PlaceAndTimingMixin:
         return cleaned
 
 
-class ActivityCreateForm(PictureFormMixin, PlaceAndTimingMixin, forms.ModelForm):
-    """Form for users to create their own activities"""
-
-    # Allow users to add tags
-    tags = forms.ModelMultipleChoiceField(
+def _tags_field():
+    """The tick-boxes of the tags a member may put on an activity (create and edit forms)."""
+    return forms.ModelMultipleChoiceField(
         queryset=ActivityTag.objects.filter(user_can_add=True),
         required=False,
         widget=forms.CheckboxSelectMultiple,
         help_text="Select tags that describe this activity",
     )
+
+
+class ActivityCreateForm(PictureFormMixin, PlaceAndTimingMixin, forms.ModelForm):
+    """Form for users to create their own activities"""
+
+    # Allow users to add tags
+    tags = _tags_field()
 
     class Meta:
         model = Activity
@@ -262,50 +269,11 @@ class ActivityCreateForm(PictureFormMixin, PlaceAndTimingMixin, forms.ModelForm)
 class ActivityEditForm(PictureFormMixin, PlaceAndTimingMixin, forms.ModelForm):
     """Form for editing existing activities"""
 
-    tags = forms.ModelMultipleChoiceField(
-        queryset=ActivityTag.objects.filter(user_can_add=True),
-        required=False,
-        widget=forms.CheckboxSelectMultiple,
-        help_text="Select tags that describe this activity",
-    )
+    tags = _tags_field()
 
     class Meta:
         model = Activity
-        fields = [
-            "category",
-            "name",
-            "description",
-            "specificity_level",
-            "country",
-            "region",
-            "city",
-            "suggested_location",
-            "venue",
-            "recurrence",
-            "usual_months",
-            "suggested_timeframe",
-            "suggested_date_range_start",
-            "suggested_date_range_end",
-            "skill_level",
-            "fitness_required",
-            "age_minimum",
-            "age_maximum",
-            "typical_duration",
-            "duration_category",
-            "cost_level",
-            "estimated_cost_min",
-            "estimated_cost_max",
-            "best_for",
-            "best_season",
-            "indoor_outdoor",
-            "equipment_needed",
-            "booking_required",
-            "guide_required",
-            "wheelchair_accessible",
-            "suitable_for_children",
-            "risk_level",
-            "safety_notes",
-        ]
+        fields = [name for name in ActivityCreateForm.Meta.fields if name != "visibility"]  # same, in the same order
 
         widgets = {
             "name": forms.TextInput(attrs={"class": "sbl-input"}),

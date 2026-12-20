@@ -17,10 +17,12 @@ class ActivityCategoryAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("name",)}
     ordering = ["display_order", "name"]
 
-    def activity_count(self, obj):
-        return obj.activities.count()
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(activity_total=Count("activities"))
 
-    activity_count.short_description = "Activities"
+    @admin.display(description="Activities", ordering="activity_total")
+    def activity_count(self, obj):
+        return obj.activity_total
 
 
 @admin.register(Activity)

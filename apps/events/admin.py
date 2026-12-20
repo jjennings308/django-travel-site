@@ -17,6 +17,7 @@ class EventAdmin(ApprovableAdminMixin, admin.ModelAdmin):
     list_filter = ["category", "status", "is_featured", "is_verified", "start_date"]
     search_fields = ["name", "description", "city__name", "location_text", "venue_name", "created_by__username"]
     date_hierarchy = "start_date"
+    list_select_related = ["category", "city__region", "city__country", "created_by"]
     autocomplete_fields = ["city"]
     readonly_fields = ["created_by", "view_count", "bucket_list_count", "attendance_count"]
     inlines = [EventPerformerInline]

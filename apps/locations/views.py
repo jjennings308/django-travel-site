@@ -143,7 +143,6 @@ def country_detail(request, slug):
     country = get_object_or_404(
         visible(Country.objects.all(), request.user)
         .select_related("featured_media")
-        .prefetch_related("regions", "cities")
         .annotate(
             _city_count=Count("cities", filter=Q(cities__approval_status=ApprovalStatus.APPROVED)),
             _poi_count=Count("cities__pois", filter=Q(cities__pois__approval_status=ApprovalStatus.APPROVED)),
@@ -182,6 +181,14 @@ def country_detail(request, slug):
     }
 
     return render(request, "locations/country_detail.html", context)
+
+
+def _attach_featured_media(obj, media_id, user):
+    """Set ``obj``'s picture to the user's own uploaded ``media_id``; an unknown or someone else's id is ignored."""
+    media = Media.objects.filter(id=media_id, uploaded_by=user).first() if media_id else None
+    if media is not None:
+        obj.featured_media = media
+        obj.save()
 
 
 @login_required
@@ -234,14 +241,7 @@ def country_add(request):
             approval_status=ApprovalStatus.PENDING,
         )
 
-        # Attach featured media if provided
-        if featured_media_id:
-            try:
-                media = Media.objects.get(id=featured_media_id, uploaded_by=request.user)
-                country.featured_media = media
-                country.save()
-            except Media.DoesNotExist:
-                pass
+        _attach_featured_media(country, featured_media_id, request.user)
 
         # Its flag (country-flags plan C1): the picture unless one was chosen above.
         from . import flags
@@ -376,7 +376,6 @@ def region_detail(request, slug):
     region = get_object_or_404(
         visible(Region.objects.all(), request.user)
         .select_related("country", "featured_media")
-        .prefetch_related("cities")
         .annotate(_city_count=Count("cities", filter=Q(cities__approval_status=ApprovalStatus.APPROVED))),
         slug=slug,
     )
@@ -437,14 +436,7 @@ def region_add(request):
             approval_status=ApprovalStatus.PENDING,
         )
 
-        # Attach featured media
-        if featured_media_id:
-            try:
-                media = Media.objects.get(id=featured_media_id, uploaded_by=request.user)
-                region.featured_media = media
-                region.save()
-            except Media.DoesNotExist:
-                pass
+        _attach_featured_media(region, featured_media_id, request.user)
 
         region.submit_for_review(request.user)
 
@@ -523,7 +515,6 @@ def city_detail(request, slug):
     city = get_object_or_404(
         visible(City.objects.all(), request.user)
         .select_related("country", "region", "featured_media")
-        .prefetch_related("pois")
         .annotate(_poi_count=Count("pois", filter=Q(pois__approval_status=ApprovalStatus.APPROVED))),
         slug=slug,
     )
@@ -603,14 +594,7 @@ def city_add(request):
             approval_status=ApprovalStatus.PENDING,
         )
 
-        # Attach featured media
-        if featured_media_id:
-            try:
-                media = Media.objects.get(id=featured_media_id, uploaded_by=request.user)
-                city.featured_media = media
-                city.save()
-            except Media.DoesNotExist:
-                pass
+        _attach_featured_media(city, featured_media_id, request.user)
 
         city.submit_for_review(request.user)
 
@@ -887,14 +871,7 @@ def poi_add(request):
             approval_status=ApprovalStatus.PENDING,
         )
 
-        # Attach featured media
-        if featured_media_id:
-            try:
-                media = Media.objects.get(id=featured_media_id, uploaded_by=request.user)
-                poi.featured_media = media
-                poi.save()
-            except Media.DoesNotExist:
-                pass
+        _attach_featured_media(poi, featured_media_id, request.user)
 
         poi.submit_for_review(request.user)
 
@@ -940,34 +917,6 @@ def get_regions_for_country(request, country_id):
     )
 
     return JsonResponse({"regions": list(regions)})
-
-
-@login_required
-@require_http_methods(["GET"])
-def get_cities_for_region(request, region_id):
-    """Get cities for a specific region (AJAX)"""
-
-    cities = (
-        City.objects.filter(region_id=region_id, approval_status=ApprovalStatus.APPROVED)
-        .values("id", "name")
-        .order_by("name")
-    )
-
-    return JsonResponse({"cities": list(cities)})
-
-
-@login_required
-@require_http_methods(["GET"])
-def get_cities_for_country(request, country_id):
-    """Get cities for a specific country (AJAX)"""
-
-    cities = (
-        City.objects.filter(country_id=country_id, approval_status=ApprovalStatus.APPROVED)
-        .values("id", "name", "region__name")
-        .order_by("name")
-    )
-
-    return JsonResponse({"cities": list(cities)})
 
 
 # ============================================================================

@@ -66,7 +66,7 @@ class CityForm(_LocationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["country"].queryset = Country.objects.order_by("name")
-        self.fields["region"].queryset = Region.objects.order_by("name")
+        self.fields["region"].queryset = Region.objects.select_related("country").order_by("name")
 
     def clean(self):
         cleaned = super().clean()
