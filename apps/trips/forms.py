@@ -14,7 +14,7 @@ trip — see the class docstring.
 """
 
 from datetime import datetime, time, timedelta
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError, available_timezones
+from zoneinfo import ZoneInfoNotFoundError, available_timezones
 
 from django import forms
 from django.core.exceptions import EmptyResultSet
@@ -51,6 +51,7 @@ from .models import (
     TripIdea,
     TripInfo,
     TripRate,
+    get_timezone,
     localize,
     validate_timezone_name,
 )
@@ -196,11 +197,8 @@ def local_to_utc(naive_local, zone_name):
     Returns ``None`` when the zone is unusable rather than assuming UTC, so a
     blank zone is caught by validation instead of being silently wrong.
     """
-    if not zone_name:
-        return None
-    try:
-        zone = ZoneInfo(zone_name)
-    except (ZoneInfoNotFoundError, ValueError, KeyError):
+    zone = get_timezone(zone_name)
+    if zone is None:
         return None
     return naive_local.replace(tzinfo=zone).astimezone(django_timezone.UTC)
 
@@ -487,7 +485,6 @@ class RoughDurationField(forms.CharField):
         super().__init__(**kwargs)
 
     def prepare_value(self, value):
-        from datetime import timedelta
 
         if isinstance(value, timedelta):
             minutes = int(value.total_seconds() // 60)
@@ -1213,8 +1210,6 @@ class TransportLegForm(CostFieldsMixin, SyncsTripCitiesMixin, LocalLegTimeMixin,
             help_text="The return joins this leg's open to-dos and confirmations (one ticket for both ways).",
         )
         if self.instance.pk and not self.is_bound:
-            from .models import BookingTask, Confirmation
-
             self.initial["same_booking"] = (
                 BookingTask.for_item(self.instance).filter(done=False).exists()
                 or Confirmation.for_item(self.instance).exists()
@@ -1352,8 +1347,6 @@ class TransportLegForm(CostFieldsMixin, SyncsTripCitiesMixin, LocalLegTimeMixin,
                 **times,
             )  # Not copied: service number, cost (its basis and people are), notes (they differ on the way back).
             if self.cleaned_data.get("same_booking"):  # one booking for both ways (K1)
-                from .models import BookingTask, Confirmation
-
                 for task in BookingTask.for_item(leg).filter(done=False):
                     task.link(self.return_leg)
                 for confirmation in Confirmation.for_item(leg):
@@ -1828,19 +1821,15 @@ class MealForm(CostFieldsMixin, BlankOrderFallbackMixin, forms.ModelForm):
 
 MealFormSet = inlineformset_factory(Day, Meal, form=MealForm, extra=1, can_delete=True)
 
-#: Meal formset prefix, and so the POST key prefix: ``meals-0-name``.
-MEAL_FORMSET_PREFIX = "meals"
-
 
 # ---------------------------------------------------------------------------
 # Section payloads
 #
 # `Section.content` is a JSON blob whose shape varies by `section_type`, so one
 # form cannot validate it — and it must not. A logistics table's `rows` are a
-# list of lists; a callout's `text` is a string; a phase's `highlights` is a list
-# of strings. Validating all of them at once would mean either rejecting shapes
-# that are legitimate for some type, or accepting anything and calling it
-# validation.
+# list of lists; a note's `paragraphs` is a list of strings. Validating all of
+# them at once would mean either rejecting shapes that are legitimate for some
+# type, or accepting anything and calling it validation.
 #
 # So there is one form per type, chosen by `section_type`, and each knows both
 # how to read its payload out of the JSON and how to write itself back.
@@ -2383,7 +2372,6 @@ def _for_kind(model_name):
 def expense_for_choices(trip):
     """(choices, items) for an expense's **For** (B3): the trip's bookings, then its journeys, stays and activities by
     day (``cover_choices``), then its meals; ``items`` maps each key (``confirmation-5``, ``leg-12``, ``meal-3``) to it."""
-    from .models import Meal
 
     groups, items = [], {}
     bookings = []

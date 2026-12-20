@@ -442,9 +442,13 @@ class TravelerAdmin(admin.ModelAdmin):
         ),
     )
 
-    @admin.display(description="trips")
+    def get_queryset(self, request):
+        # One COUNT per row otherwise: the changelist shows every traveller's trips.
+        return super().get_queryset(request).annotate(trip_total=Count("trips", distinct=True))
+
+    @admin.display(description="trips", ordering="trip_total")
     def trip_count(self, obj):
-        return obj.trips.count()
+        return obj.trip_total
 
     @admin.display(description="account")
     def account(self, obj):
