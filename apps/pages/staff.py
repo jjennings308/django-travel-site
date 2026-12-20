@@ -69,11 +69,16 @@ def _pending_approvals(now, sla_hours):
         stats = pending.aggregate(n=Count("pk"), overdue=Count("pk", filter=Q(submitted_at__lt=cutoff)))
         if not stats["n"]:
             continue
-        oldest = pending.order_by("submitted_at", "pk").first()
+        top = list(pending.order_by("submitted_at", "pk")[:LIST_LIMIT])
         rows.append(
-            {"label": label, "count": stats["n"], "overdue": stats["overdue"], "oldest": _age(oldest.submitted_at, now)}
+            {
+                "label": label,
+                "count": stats["n"],
+                "overdue": stats["overdue"],
+                "oldest": _age(top[0].submitted_at, now),
+            }
         )
-        for obj in pending.order_by("submitted_at", "pk")[:LIST_LIMIT]:
+        for obj in top:
             items.append(
                 {
                     "text": str(obj),

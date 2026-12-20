@@ -374,7 +374,7 @@ class QueryCountTests(DetailFixture):
         # votes (P6; the day fragment doesn't load the shelf, so it stays at 36); 37 = 38 - the old decision
         # to-dos' options (retire-decision-todos D2); 38 = 37 + what each to-do covers (booking-todos K1).
         # (An option mixing currencies adds the two rate queries once, as the cost estimate does.)
-        with self.assertNumQueries(38):
+        with self.assertNumQueries(37):
             response = self.get()
         self.assertEqual(response.status_code, 200)
 
@@ -573,7 +573,7 @@ class DayFragmentQueryTests(QueryCountTests):
     def test_one_day_holds_a_fixed_query_count(self):
         self.fill()
         day = self.trip.days.get(day_number=5)
-        with self.assertNumQueries(36):  # the page's 36: every day is assembled (stays and legs span days)
+        with self.assertNumQueries(35):  # the page's 35: every day is assembled (stays and legs span days)
             response = self.client.get(reverse("trips:day_fragment", args=[self.trip.pk, day.pk]))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'id="day-5" open')

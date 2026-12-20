@@ -36,7 +36,7 @@ KINDS = {
     "event": "Events",
 }
 #: Kinds a filter applies to; choosing the filter leaves only these.
-MONTH_KINDS = CATEGORY_KINDS = TAG_KINDS = ("activity", "event")
+MONTH_KINDS = ("activity", "event")
 
 
 def strip_accents(text):

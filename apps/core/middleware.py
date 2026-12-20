@@ -37,6 +37,10 @@ class UserTimezoneMiddleware:
         return self.get_response(request)
 
 
+THEMES = ("brand", "light", "dark")
+THEME_COOKIE_AGE = 60 * 60 * 24 * 365
+
+
 class UserThemeMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
@@ -50,12 +54,12 @@ class UserThemeMiddleware:
             user_theme = getattr(s, "theme", None) if s else None
 
         # Prefer DB theme if valid
-        if user_theme in ("brand", "light", "dark"):
+        if user_theme in THEMES:
             theme = user_theme
         else:
             # Only fall back to cookie for anonymous / missing prefs
             cookie_theme = request.COOKIES.get("ui_theme")
-            if cookie_theme in ("brand", "light", "dark"):
+            if cookie_theme in THEMES:
                 theme = cookie_theme
 
         request.theme = theme
@@ -64,7 +68,7 @@ class UserThemeMiddleware:
         # keep cookie synced with resolved theme
         # Server-read only (no JS uses it): HttpOnly; Secure whenever the request came over HTTPS.
         response.set_cookie(
-            "ui_theme", theme, max_age=60 * 60 * 24 * 365, secure=request.is_secure(), httponly=True, samesite="Lax"
+            "ui_theme", theme, max_age=THEME_COOKIE_AGE, secure=request.is_secure(), httponly=True, samesite="Lax"
         )
 
         return response

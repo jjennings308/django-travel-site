@@ -4,6 +4,8 @@ from zoneinfo import ZoneInfo, available_timezones
 from django import forms
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
+from django.contrib.auth.models import Group
+from django.db.models import Exists, OuterRef
 
 # AccountSettingsForm supplies the ISO 4217 currency choices
 from .forms import AccountSettingsForm
@@ -252,16 +254,27 @@ class UserAdmin(DjangoUserAdmin):
         ),
     )
 
+    def get_queryset(self, request):
+        # The list page shows both role columns; annotate them so each row doesn't run two group queries.
+        def in_group(name):
+            return Exists(Group.objects.filter(user=OuterRef("pk"), name=name))
+
+        return (
+            super()
+            .get_queryset(request)
+            .annotate(_is_vendor=in_group("Vendors"), _is_content_provider=in_group("Content Providers"))
+        )
+
     def is_vendor(self, obj):
         """Show if user has vendor role"""
-        return obj.is_vendor
+        return obj._is_vendor
 
     is_vendor.boolean = True
     is_vendor.short_description = "Vendor"
 
     def is_content_provider(self, obj):
         """Show if user has content provider role"""
-        return obj.is_content_provider
+        return obj._is_content_provider
 
     is_content_provider.boolean = True
     is_content_provider.short_description = "Content Provider"

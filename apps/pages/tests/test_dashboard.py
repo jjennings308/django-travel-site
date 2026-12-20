@@ -139,7 +139,7 @@ class QueryCountTests(Fixture):
             BucketListItem.objects.create(user=self.user, custom_title=f"Goal {n}", target_date=date(2030, 1, 1))
         with CaptureQueriesContext(connection) as full:
             self.client.get(URL)
-        # 30 with nothing (session, user, middleware, the cards' counts, recommendations, badges); with data the cards
+        # 29 with nothing (session, user, middleware, the cards' counts, recommendations, badges); with data the cards
         # add the next trip's cities and "more coming up", and the open goals with their places: never one per item.
-        self.assertEqual(len(empty), 30)
-        self.assertEqual(len(full), 34)
+        self.assertEqual(len(empty), 29)
+        self.assertEqual(len(full), 33)

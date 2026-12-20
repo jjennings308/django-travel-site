@@ -52,8 +52,7 @@ def user_settings(request):
         - user_settings: Full AccountSettings object
 
     Usage in templates (after adding to TEMPLATES context_processors):
-        {{ trip.distance_km|distance:user_units }}
-        {{ trip.budget|currency:user_currency }}
+        {{ poi.elevation|elevation:user_units }}
     """
     defaults = {
         "user_units": "metric",
@@ -80,39 +79,3 @@ def user_settings(request):
             pass
 
     return defaults
-
-
-def user_preferences(request):
-    """
-    Make user's TravelPreferences available in all templates
-
-    Provides:
-        - user_budget_pref: 'budget', 'moderate', 'luxury', 'mixed'
-        - user_travel_styles: List of travel styles
-        - user_travel_pace: 'slow', 'moderate', 'fast'
-        - user_fitness_level: 1-5
-        - user_travel_preferences: Full TravelPreferences object
-
-    Usage in templates:
-        {% if 'adventure' in user_travel_styles %}...{% endif %}
-    """
-    if request.user.is_authenticated:
-        try:
-            prefs = request.user.travel_preferences
-            return {
-                "user_budget_pref": prefs.budget_preference,
-                "user_travel_styles": prefs.travel_styles,
-                "user_travel_pace": prefs.travel_pace,
-                "user_fitness_level": prefs.fitness_level,
-                "user_travel_preferences": prefs,  # Full preferences object
-            }
-        except Exception:
-            # Preferences don't exist
-            pass
-
-    return {
-        "user_budget_pref": "moderate",
-        "user_travel_styles": [],
-        "user_travel_pace": "moderate",
-        "user_fitness_level": 3,
-    }
