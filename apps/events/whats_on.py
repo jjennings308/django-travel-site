@@ -160,7 +160,7 @@ def things_to_do(kind, target):
 # --- one event as iCalendar ------------------------------------------------------------------
 
 
-def _zone(name):
+def zone_named(name):
     try:
         return ZoneInfo(name) if name else None
     except (ZoneInfoNotFoundError, ValueError):
@@ -173,7 +173,7 @@ def event_ics(event, url):
     from apps.core.ical import calendar, vevent
 
     cal = calendar("Event", event.name)
-    zone = _zone(event.timezone)
+    zone = zone_named(event.timezone)
     if event.start_time and not event.is_all_day:
         start = datetime.combine(event.start_date, event.start_time)
         end_day = event.end_date or event.start_date

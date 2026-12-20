@@ -305,7 +305,7 @@ class PlaceTypeAdmin(admin.ModelAdmin):
 
 @admin.register(POI)
 class POIAdmin(ApprovableAdminMixin, admin.ModelAdmin):
-    list_select_related = ["city", "poi_type"]
+    list_select_related = ["city__region", "city__country", "poi_type"]
     list_display = ["name", "city", "poi_type", "entry_fee", "average_rating", "review_count", "is_featured"]
     # ApprovableAdminMixin automatically adds: approval_status_badge, submitted_by, reviewed_by
 

@@ -1,0 +1,54 @@
+{% comment %}
+The "Featured media" picker on the add pages and the country edit page: a hidden ``featured_media_id`` the grid fills in,
+a preview with a clear button, and the user's own uploads (``user_media``) to click. One picker per page (ids are fixed).
+``what`` names what the empty message tells them to upload ("images" by default).
+{% endcomment %}
+<input type="hidden" name="featured_media_id" id="featured_media_id">
+
+<div id="selected-media" class="hidden mb-4">
+    <div class="relative inline-block">
+        <img loading="lazy" id="selected-media-preview" src="" alt="Selected media" class="rounded-lg h-[200px]">
+        <button type="button" onclick="clearSelectedMedia()" class="sbl-btn sbl-btn-danger sbl-btn-sm absolute top-0 right-0 m-2">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+</div>
+
+<div id="media-grid" class="grid grid-cols-12 gap-4">
+    {% for media in user_media %}
+        <div class="col-span-6 md:col-span-4 lg:col-span-2">
+            <div class="media-item relative h-[120px] cursor-pointer overflow-hidden rounded-lg border-2 border-warm-200 transition hover:border-earth-clay hover:opacity-80"
+                 onclick="selectMedia({{ media.id }}, '{{ media.file.url }}')"
+                 id="media-{{ media.id }}">
+                {% if media.media_type == 'video' %}
+                    <video src="{{ media.file.url }}" class="h-full w-full object-cover"></video>
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                        <i class="bi bi-play-circle-fill text-3xl text-white opacity-75"></i>
+                    </div>
+                {% else %}
+                    <img loading="lazy" src="{{ media.file.url }}" alt="{{ media.title }}" class="h-full w-full object-cover">
+                {% endif %}
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-span-12 text-center py-6 text-warm-500">
+            <p>No media uploaded yet. Upload {{ what|default:"images" }} in your media library first.</p>
+        </div>
+    {% endfor %}
+</div>
+
+<script>
+function selectMedia(mediaId, mediaUrl) {
+    document.getElementById('featured_media_id').value = mediaId;
+    document.getElementById('selected-media-preview').src = mediaUrl;
+    document.getElementById('selected-media').classList.remove('hidden');
+    document.querySelectorAll('[id^="media-"]').forEach(el => el.classList.remove('selected'));
+    document.getElementById('media-' + mediaId).classList.add('selected');
+}
+
+function clearSelectedMedia() {
+    document.getElementById('featured_media_id').value = '';
+    document.getElementById('selected-media').classList.add('hidden');
+    document.querySelectorAll('[id^="media-"]').forEach(el => el.classList.remove('selected'));
+}
+</script>

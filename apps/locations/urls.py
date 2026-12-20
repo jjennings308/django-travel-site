@@ -34,6 +34,4 @@ urlpatterns = [
     path("pois/<slug:slug>/edit/", views.poi_edit, name="poi_edit"),
     # AJAX endpoints
     path("api/countries/<int:country_id>/regions/", views.get_regions_for_country, name="get_regions"),
-    path("api/regions/<int:region_id>/cities/", views.get_cities_for_region, name="get_cities_region"),
-    path("api/countries/<int:country_id>/cities/", views.get_cities_for_country, name="get_cities_country"),
 ]

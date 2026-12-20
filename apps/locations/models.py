@@ -103,16 +103,6 @@ class FeaturedMediaMixin(models.Model):
     class Meta:
         abstract = True
 
-    def get_featured_media_url(self):
-        """Get URL of featured media if available"""
-        if self.featured_media:
-            return self.featured_media.file.url
-        return None
-
-    def has_featured_media(self):
-        """Check if location has featured media"""
-        return self.featured_media is not None
-
 
 class Country(TimeStampedModel, SlugMixin, FeaturedContentMixin, ReviewableMixin, FeaturedMediaMixin, Approvable):
     """Countries"""
@@ -382,25 +372,6 @@ class City(TimeStampedModel, SlugMixin, FeaturedContentMixin, ReviewableMixin, F
             parts = [self.name, self.region.code if self.region_id and self.region.code else "", self.country.iso_code]
             self.slug = generate_unique_slug(City, "-".join(p for p in parts if p), self.id)
         super().save(*args, **kwargs)
-
-
-# The place types a site starts with (seeded by locations 0012); staff manage the list in the admin.
-DEFAULT_PLACE_TYPES = [
-    ("landmark", "Landmark"),
-    ("museum", "Museum"),
-    ("park", "Park/Garden"),
-    ("beach", "Beach"),
-    ("mountain", "Mountain"),
-    ("temple", "Temple/Religious Site"),
-    ("historical", "Historical Site"),
-    ("viewpoint", "Viewpoint"),
-    ("entertainment", "Entertainment"),
-    ("shopping", "Shopping"),
-    ("nightlife", "Nightlife"),
-    ("nature", "Nature Reserve"),
-    ("sports", "Sports Venues"),
-    ("other", "Other"),
-]
 
 
 class PlaceType(TimeStampedModel):

@@ -2,7 +2,6 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
-from django.utils import timezone
 
 from apps.activities.models import Activity, ActivityCategory
 from apps.approval_system.models import Approvable, ApprovalStatus
@@ -308,34 +307,6 @@ class Event(TimeStampedModel, SlugMixin, FeaturedContentMixin, Approvable):
 
     def can_delete(self, user):
         return self.can_edit(user)
-
-    @property
-    def is_upcoming(self):
-        """Check if event is in the future"""
-        today = timezone.now().date()
-        return self.start_date >= today and self.status == "scheduled"
-
-    @property
-    def is_past(self):
-        """Check if event has already occurred"""
-        today = timezone.now().date()
-        end = self.end_date if self.end_date else self.start_date
-        return end < today or self.status == "completed"
-
-    @property
-    def is_today(self):
-        """Check if event is happening today"""
-        today = timezone.now().date()
-        if self.end_date:
-            return self.start_date <= today <= self.end_date
-        return self.start_date == today
-
-    @property
-    def duration_days(self):
-        """Calculate event duration in days"""
-        if self.end_date:
-            return (self.end_date - self.start_date).days + 1
-        return 1
 
     def save(self, *args, **kwargs):
         if not self.slug:
