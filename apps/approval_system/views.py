@@ -333,7 +333,7 @@ def api_pending_counts(request):
     """
     API endpoint to get pending counts for all queues.
     """
-    queues = ApprovalQueue.objects.filter(is_active=True)
+    queues = ApprovalQueue.objects.filter(is_active=True).prefetch_related("content_types")
 
     counts = {}
     total = 0
@@ -363,9 +363,6 @@ def api_review_stats(request):
         "today": {
             "approved": ApprovalLog.objects.filter(created_at__date=today, action="approved").count(),
             "rejected": ApprovalLog.objects.filter(created_at__date=today, action="rejected").count(),
-        },
-        "this_week": {
-            # Would calculate weekly stats
         },
     }
 

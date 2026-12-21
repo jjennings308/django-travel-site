@@ -348,31 +348,12 @@ class ApprovalRule(TimeStampedModel):
     # Conditions (stored as JSON)
     conditions = models.JSONField(default=dict, help_text="Conditions that must be met for this rule to apply")
 
-    # Example conditions:
-    # {
-    #     "user_approved_count_gte": 10,  # User has 10+ approved items
-    #     "user_groups": ["trusted_contributors"],  # User in specific group
-    #     "field_checks": {
-    #         "has_image": True,  # Item has an image
-    #         "word_count_gte": 100  # Description >= 100 words
-    #     }
-    # }
-
     class Meta:
         db_table = "approval_rules"
         ordering = ["-priority", "name"]
 
     def __str__(self):
         return self.name
-
-    def evaluate(self, obj):
-        """
-        Evaluate if this rule applies to the given object.
-        Returns True if all conditions are met.
-        """
-        # This would contain logic to check conditions
-        # For now, just a placeholder
-        return False
 
 
 class ApprovalQueue(models.Model):

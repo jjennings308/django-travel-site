@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils import timezone
 
 from .models import ReportedContent
 
@@ -24,8 +25,6 @@ class ReportedContentAdmin(admin.ModelAdmin):
 
     def mark_investigating(self, request, queryset):
         """Mark reports as under investigation"""
-        from django.utils import timezone
-
         updated = queryset.filter(status="pending").update(
             status="investigating", reviewed_by=request.user, reviewed_at=timezone.now()
         )
@@ -35,8 +34,6 @@ class ReportedContentAdmin(admin.ModelAdmin):
 
     def mark_resolved(self, request, queryset):
         """Mark reports as resolved"""
-        from django.utils import timezone
-
         updated = queryset.exclude(status="resolved").update(
             status="resolved", reviewed_by=request.user, reviewed_at=timezone.now()
         )
@@ -46,8 +43,6 @@ class ReportedContentAdmin(admin.ModelAdmin):
 
     def mark_dismissed(self, request, queryset):
         """Dismiss reports"""
-        from django.utils import timezone
-
         updated = queryset.exclude(status="dismissed").update(
             status="dismissed",
             reviewed_by=request.user,

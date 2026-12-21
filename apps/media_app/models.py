@@ -175,14 +175,6 @@ class Media(TimeStampedModel):
         templates show it whole (contained on a plain background), never cropped like a photo."""
         return not self.is_user_generated and (self.title or "").startswith("Flag of ")
 
-    def is_attached(self):
-        return self.content_type_id is not None and self.object_id is not None
-
-    def attached_object_exists(self):
-        if not self.is_attached():
-            return False
-        return self.content_object is not None
-
     def save(self, *args, **kwargs):
         # Convert a HEIC upload first, so size/extension/type describe the stored JPEG
         # (core's pre_save signal would do it too, but only after these are set).

@@ -136,6 +136,7 @@ class MediaAlbumAdmin(admin.ModelAdmin):
 @admin.register(AlbumMedia)
 class AlbumMediaAdmin(admin.ModelAdmin):
     list_display = ["album", "media", "display_order", "created_at"]
+    list_select_related = ("album", "media__uploaded_by")  # str(media) reads its uploader
     list_filter = ["album__user", "created_at"]
     search_fields = ["album__title", "caption"]
     ordering = ["album", "display_order"]
