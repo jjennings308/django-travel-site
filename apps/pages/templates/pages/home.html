@@ -8,7 +8,7 @@
 
 <!-- Hero: what this is, how to get in, and one example day -->
 <section class="border-b border-warm-200 bg-warm-50">
-  <div class="mx-auto max-w-6xl px-4">
+  <div class="container mx-auto px-4">
     <div class="grid items-center gap-10 py-12 md:py-16 lg:grid-cols-2 lg:gap-16 lg:py-20">
 
       <div>
@@ -23,14 +23,14 @@
           {% if signup_open %}
             <a href="{% url 'register' %}" class="sbl-btn sbl-btn-outline sbl-btn-lg">Create an account</a>
           {% else %}
-            <a href="{% url 'register' %}" class="sbl-btn sbl-btn-outline sbl-btn-lg">Have an invite or sign-up code?</a>
+            <a href="{% url 'register' %}" class="sbl-btn sbl-btn-outline sbl-btn-lg">Enter sign-up code</a>
           {% endif %}
         </div>
         <p class="mt-4 max-w-lg text-sm text-warm-600">
           {% if signup_open %}
             Trips are private: only the people you invite can see them.
           {% else %}
-            Trips are private and open by invitation. The places, activities and events below are open to everyone.
+            Trips are private and open by invitation. No code? Ask whoever planned the trip, or <a href="{% url 'pages:contact' %}" class="underline hover:text-earth-clay">contact us</a>.
           {% endif %}
         </p>
       </div>
@@ -50,17 +50,17 @@
               <li class="flex gap-3 px-4 py-2.5">
                 <span class="w-12 shrink-0 tabular-nums text-warm-600">08:10</span>
                 <i class="bi bi-train-front mt-0.5 text-earth-clay" aria-hidden="true"></i>
-                <span class="text-warm-900">Train, Venice to Florence<span class="block text-xs text-warm-600">1 h 55 min · arrives 10:05</span></span>
+                <span class="text-warm-900">Train, Venice to Florence<span class="block text-sm text-warm-600">1 h 55 min · arrives 10:05</span></span>
               </li>
               <li class="flex gap-3 px-4 py-2.5">
                 <span class="w-12 shrink-0 tabular-nums text-warm-600">10:45</span>
                 <i class="bi bi-house-door mt-0.5 text-earth-clay" aria-hidden="true"></i>
-                <span class="text-warm-900">Check in at the hotel<span class="block text-xs text-warm-600">Confirmation and ticket attached</span></span>
+                <span class="text-warm-900">Check in at the hotel<span class="block text-sm text-warm-600">Confirmation and ticket attached</span></span>
               </li>
               <li class="flex gap-3 px-4 py-2.5">
                 <span class="w-12 shrink-0 tabular-nums text-warm-600">11:30</span>
                 <i class="bi bi-bank mt-0.5 text-earth-clay" aria-hidden="true"></i>
-                <span class="text-warm-900">Uffizi Gallery<span class="block text-xs text-warm-600">Timed entry, 3 tickets</span></span>
+                <span class="text-warm-900">Uffizi Gallery<span class="block text-sm text-warm-600">Timed entry, 3 tickets</span></span>
               </li>
               <li class="flex gap-3 px-4 py-2.5">
                 <span class="w-12 shrink-0 tabular-nums text-warm-600">13:30</span>
@@ -73,7 +73,7 @@
               <p class="mt-1 flex items-center gap-2 text-warm-900"><i class="bi bi-check2-square text-earth-olive" aria-hidden="true"></i>Book the Uffizi tickets</p>
               <p class="mt-1 flex items-center gap-2 text-warm-900"><i class="bi bi-square text-warm-500" aria-hidden="true"></i>Buy train tickets for Friday</p>
             </div>
-            <p class="border-t border-warm-200 px-4 py-2.5 text-xs text-warm-600">Dana moved lunch to 13:30 · <span class="font-medium text-earth-clay">Undo</span></p>
+            <p class="border-t border-warm-200 px-4 py-2.5 text-sm text-warm-600">Dana moved lunch to 13:30 · <span class="font-medium text-warm-700">Undo</span></p>
           </div>
         </div>
         <figcaption class="mt-3 text-center text-sm text-warm-600">An example day, not a real trip.</figcaption>
@@ -85,19 +85,14 @@
 
 <!-- The public catalogue: open to everyone -->
 <section class="bg-white py-12 md:py-16">
-  <div class="mx-auto max-w-6xl px-4">
+  <div class="container mx-auto px-4">
     <div class="mx-auto max-w-2xl">
       <h2 class="text-3xl font-bold tracking-tight text-warm-900">Browse places, activities and events</h2>
       <p class="mt-3 text-warm-700 [text-wrap:pretty]">
         The catalogue is open to everyone{% if catalogue.places and catalogue.activities %}: {{ catalogue.places }} place{{ catalogue.places|pluralize }} and {{ catalogue.activities }} activit{{ catalogue.activities|pluralize:"y,ies" }} so far{% endif %}.
-        Find somewhere to go, then add it to a bucket list or a trip once you're in.
+        Search from the top of the page, or start with one of these.
       </p>
-      <form method="get" action="{% url 'pages:search' %}" role="search" class="mt-6 flex flex-col gap-3 sm:flex-row">
-        <label for="home-search" class="sr-only">Search places, activities and events</label>
-        <input id="home-search" type="search" name="q" class="sbl-input min-h-11 sm:flex-1" placeholder="Search places, activities and events" autocomplete="off">
-        <button type="submit" class="sbl-btn sbl-btn-primary min-h-11">Search</button>
-      </form>
-      <p class="mt-4 flex flex-wrap gap-2">
+      <p class="mt-6 flex flex-wrap gap-2">
         <a href="{% url 'locations:dashboard' %}" class="sbl-btn sbl-btn-outline min-h-11">Places</a>
         <a href="{% url 'activities:activity_list' %}" class="sbl-btn sbl-btn-outline min-h-11">Activities</a>
         <a href="{% url 'events:event_list' %}" class="sbl-btn sbl-btn-outline min-h-11">Events</a>
@@ -108,7 +103,7 @@
 
 <!-- What a trip is made of -->
 <section class="border-t border-warm-200 bg-warm-50 py-12 md:py-16">
-  <div class="mx-auto max-w-6xl px-4">
+  <div class="container mx-auto px-4">
     <div class="mx-auto max-w-3xl">
       <h2 class="text-3xl font-bold tracking-tight text-warm-900">What a trip looks like</h2>
       <dl class="mt-6 divide-y divide-warm-200 border-y border-warm-200">
@@ -136,7 +131,7 @@
 
 <!-- Close -->
 <section class="bg-white py-12 md:py-16">
-  <div class="mx-auto max-w-6xl px-4">
+  <div class="container mx-auto px-4">
     <div class="mx-auto max-w-2xl text-center">
       <h2 class="text-3xl font-bold tracking-tight text-warm-900">
         {% if signup_open %}Ready to plan a trip?{% else %}Got an invite?{% endif %}
@@ -145,8 +140,8 @@
         {% if signup_open %}Create an account to start a bucket list or a trip.{% else %}Log in to open your trip, or enter the sign-up code you were sent.{% endif %}
       </p>
       <div class="mt-6 flex flex-wrap justify-center gap-3">
-        <a href="{% url 'login' %}" class="sbl-btn sbl-btn-primary sbl-btn-lg">Log in</a>
-        <a href="{% url 'register' %}" class="sbl-btn sbl-btn-outline sbl-btn-lg">{% if signup_open %}Create an account{% else %}Enter a sign-up code{% endif %}</a>
+        <a href="{% url 'register' %}" class="sbl-btn sbl-btn-primary sbl-btn-lg">{% if signup_open %}Create an account{% else %}Enter sign-up code{% endif %}</a>
+        <a href="{% url 'login' %}" class="sbl-btn sbl-btn-outline sbl-btn-lg">Log in</a>
       </div>
     </div>
   </div>

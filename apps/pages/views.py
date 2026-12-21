@@ -94,7 +94,7 @@ def home(request):
     context = {
         "catalogue": _catalogue_counts(),
         "seo": meta(jsonld=site_jsonld()),
-        # Open sign-up gets "Create an account"; invite-only gets "Have an invite or sign-up code?" (shape brief 2026-12-21).
+        # Open sign-up gets "Create an account"; invite-only gets "Enter sign-up code" (shape brief 2026-12-21).
         "signup_open": getattr(settings, "SIGNUP_MODE", "invite") == "open",
     }
     return render(request, "pages/home.html", context)
