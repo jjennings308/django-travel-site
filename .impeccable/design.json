@@ -1,0 +1,303 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T01:06:08+00:00",
+  "title": "Design System: ShareBucketList",
+  "extensions": {
+    "colorMeta": {
+      "clay": {
+        "role": "primary",
+        "displayName": "Clay Brown",
+        "canonical": "#7A4E2D",
+        "tonalRamp": [
+          "#311F12",
+          "#492F1B",
+          "#623E24",
+          "#7A4E2D",
+          "#9B7A62",
+          "#BCA696",
+          "#DED3CA",
+          "#F2EDEA"
+        ]
+      },
+      "clay-deep": {
+        "role": "primary",
+        "displayName": "Deep Clay",
+        "canonical": "#5A371F",
+        "tonalRamp": [
+          "#24160C",
+          "#362113",
+          "#482C19",
+          "#5A371F",
+          "#836957",
+          "#AC9B8F",
+          "#D6CDC7",
+          "#EEEBE9"
+        ]
+      },
+      "olive": {
+        "role": "secondary",
+        "displayName": "Trail Olive",
+        "canonical": "#556B2F",
+        "tonalRamp": [
+          "#222B13",
+          "#33401C",
+          "#445626",
+          "#556B2F",
+          "#809063",
+          "#AAB597",
+          "#D4DACB",
+          "#EEF0EA"
+        ]
+      },
+      "ochre-deep": {
+        "role": "secondary",
+        "displayName": "Deep Ochre",
+        "canonical": "#9A6A1E",
+        "tonalRamp": [
+          "#3E2A0C",
+          "#5C4012",
+          "#7B5518",
+          "#9A6A1E",
+          "#B38F56",
+          "#CCB48E",
+          "#E6DAC7",
+          "#F5F0E8"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Notebook Paper",
+        "canonical": "#FAF7F2",
+        "tonalRamp": [
+          "#646361",
+          "#969491",
+          "#C8C6C2",
+          "#FAF7F2",
+          "#FBF9F5",
+          "#FCFBF8",
+          "#FEFDFC",
+          "#FEFEFE"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Pencil Line",
+        "canonical": "#E7DED2",
+        "tonalRamp": [
+          "#5C5954",
+          "#8B857E",
+          "#B9B2A8",
+          "#E7DED2",
+          "#EDE6DD",
+          "#F3EEE8",
+          "#F9F7F4",
+          "#FDFCFA"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Warm Ink",
+        "canonical": "#2A231E",
+        "tonalRamp": [
+          "#110E0C",
+          "#191512",
+          "#221C18",
+          "#2A231E",
+          "#5F5A56",
+          "#94918E",
+          "#CAC8C7",
+          "#EAE9E8"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#786A5F",
+        "tonalRamp": [
+          "#302A26",
+          "#484039",
+          "#60554C",
+          "#786A5F",
+          "#9A8F87",
+          "#BCB4AF",
+          "#DDDAD7",
+          "#F2F0EF"
+        ]
+      },
+      "sand": {
+        "role": "neutral",
+        "displayName": "Sand",
+        "canonical": "#F3E7DB",
+        "tonalRamp": [
+          "#615C58",
+          "#928B83",
+          "#C2B9AF",
+          "#F3E7DB",
+          "#F6EDE4",
+          "#F9F3ED",
+          "#FCF9F6",
+          "#FEFDFB"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles on desktop."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles on phones and dialog titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Nearly all text, 14px."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels and table headers."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Help text, errors, badges, counts."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+        "purpose": "Resting cards, inputs, form sections."
+      },
+      {
+        "name": "hover-lift",
+        "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+        "purpose": "Linked cards on hover (with a 2px upward nudge)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "transition-default",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Buttons, cards and links (Tailwind `transition`)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action; clay with white text.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Save trip</button>",
+      "css": "\n.ds-btn{font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;font-weight:500;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;min-height:36px;transition:background .15s}\n.ds-btn-primary{background:#7A4E2D;color:#fff}.ds-btn-primary:hover{background:#5A371F}.ds-btn:focus-visible{outline:2px solid #7A4E2D;outline-offset:2px}\n.ds-btn-outline{background:#fff;color:#564B43;border:1px solid #D4C7B8}.ds-btn-outline:hover{background:#F3EEE6}\n.ds-card{font-family:ui-sans-serif, system-ui, sans-serif;background:#fff;color:#2A231E;border:1px solid #E7DED2;border-radius:12px;box-shadow:0 1px 3px 0 rgb(0 0 0/.1),0 1px 2px -1px rgb(0 0 0/.1);padding:16px;font-size:14px}\n.ds-card p{margin:4px 0 0;color:#786A5F}\n.ds-label{display:block;font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;font-weight:600;color:#564B43;margin-bottom:4px}\n.ds-input{display:block;width:100%;box-sizing:border-box;font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;color:#2A231E;background:#fff;border:1px solid #D4C7B8;border-radius:8px;padding:8px 12px;box-shadow:0 1px 2px 0 rgb(0 0 0/.05)}\n.ds-input:focus-visible{outline:none;border-color:#7A4E2D;box-shadow:0 0 0 2px rgba(122,78,45,.3)}\n.ds-badge{display:inline-flex;font-family:ui-sans-serif, system-ui, sans-serif;font-size:12px;font-weight:500;background:#F3E7DB;color:#5A371F;border-radius:9999px;padding:2px 10px}\n.ds-alert{font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px}\n"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Quiet secondary action.",
+      "html": "<button class=\"ds-btn ds-btn-outline\">Cancel</button>",
+      "css": "\n.ds-btn{font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;font-weight:500;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;min-height:36px;transition:background .15s}\n.ds-btn-primary{background:#7A4E2D;color:#fff}.ds-btn-primary:hover{background:#5A371F}.ds-btn:focus-visible{outline:2px solid #7A4E2D;outline-offset:2px}\n.ds-btn-outline{background:#fff;color:#564B43;border:1px solid #D4C7B8}.ds-btn-outline:hover{background:#F3EEE6}\n.ds-card{font-family:ui-sans-serif, system-ui, sans-serif;background:#fff;color:#2A231E;border:1px solid #E7DED2;border-radius:12px;box-shadow:0 1px 3px 0 rgb(0 0 0/.1),0 1px 2px -1px rgb(0 0 0/.1);padding:16px;font-size:14px}\n.ds-card p{margin:4px 0 0;color:#786A5F}\n.ds-label{display:block;font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;font-weight:600;color:#564B43;margin-bottom:4px}\n.ds-input{display:block;width:100%;box-sizing:border-box;font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;color:#2A231E;background:#fff;border:1px solid #D4C7B8;border-radius:8px;padding:8px 12px;box-shadow:0 1px 2px 0 rgb(0 0 0/.05)}\n.ds-input:focus-visible{outline:none;border-color:#7A4E2D;box-shadow:0 0 0 2px rgba(122,78,45,.3)}\n.ds-badge{display:inline-flex;font-family:ui-sans-serif, system-ui, sans-serif;font-size:12px;font-weight:500;background:#F3E7DB;color:#5A371F;border-radius:9999px;padding:2px 10px}\n.ds-alert{font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px}\n"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White surface with a hairline border.",
+      "html": "<div class=\"ds-card\"><strong>Day 3 · Florence</strong><p>Uffizi at 9:00, train to Rome at 17:20.</p></div>",
+      "css": "\n.ds-btn{font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;font-weight:500;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;min-height:36px;transition:background .15s}\n.ds-btn-primary{background:#7A4E2D;color:#fff}.ds-btn-primary:hover{background:#5A371F}.ds-btn:focus-visible{outline:2px solid #7A4E2D;outline-offset:2px}\n.ds-btn-outline{background:#fff;color:#564B43;border:1px solid #D4C7B8}.ds-btn-outline:hover{background:#F3EEE6}\n.ds-card{font-family:ui-sans-serif, system-ui, sans-serif;background:#fff;color:#2A231E;border:1px solid #E7DED2;border-radius:12px;box-shadow:0 1px 3px 0 rgb(0 0 0/.1),0 1px 2px -1px rgb(0 0 0/.1);padding:16px;font-size:14px}\n.ds-card p{margin:4px 0 0;color:#786A5F}\n.ds-label{display:block;font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;font-weight:600;color:#564B43;margin-bottom:4px}\n.ds-input{display:block;width:100%;box-sizing:border-box;font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;color:#2A231E;background:#fff;border:1px solid #D4C7B8;border-radius:8px;padding:8px 12px;box-shadow:0 1px 2px 0 rgb(0 0 0/.05)}\n.ds-input:focus-visible{outline:none;border-color:#7A4E2D;box-shadow:0 0 0 2px rgba(122,78,45,.3)}\n.ds-badge{display:inline-flex;font-family:ui-sans-serif, system-ui, sans-serif;font-size:12px;font-weight:500;background:#F3E7DB;color:#5A371F;border-radius:9999px;padding:2px 10px}\n.ds-alert{font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px}\n"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field with label.",
+      "html": "<label class=\"ds-label\">Trip name</label><input class=\"ds-input\" value=\"Italy 2027\">",
+      "css": "\n.ds-btn{font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;font-weight:500;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;min-height:36px;transition:background .15s}\n.ds-btn-primary{background:#7A4E2D;color:#fff}.ds-btn-primary:hover{background:#5A371F}.ds-btn:focus-visible{outline:2px solid #7A4E2D;outline-offset:2px}\n.ds-btn-outline{background:#fff;color:#564B43;border:1px solid #D4C7B8}.ds-btn-outline:hover{background:#F3EEE6}\n.ds-card{font-family:ui-sans-serif, system-ui, sans-serif;background:#fff;color:#2A231E;border:1px solid #E7DED2;border-radius:12px;box-shadow:0 1px 3px 0 rgb(0 0 0/.1),0 1px 2px -1px rgb(0 0 0/.1);padding:16px;font-size:14px}\n.ds-card p{margin:4px 0 0;color:#786A5F}\n.ds-label{display:block;font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;font-weight:600;color:#564B43;margin-bottom:4px}\n.ds-input{display:block;width:100%;box-sizing:border-box;font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;color:#2A231E;background:#fff;border:1px solid #D4C7B8;border-radius:8px;padding:8px 12px;box-shadow:0 1px 2px 0 rgb(0 0 0/.05)}\n.ds-input:focus-visible{outline:none;border-color:#7A4E2D;box-shadow:0 0 0 2px rgba(122,78,45,.3)}\n.ds-badge{display:inline-flex;font-family:ui-sans-serif, system-ui, sans-serif;font-size:12px;font-weight:500;background:#F3E7DB;color:#5A371F;border-radius:9999px;padding:2px 10px}\n.ds-alert{font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px}\n"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "badge-primary",
+      "description": "Status pill.",
+      "html": "<span class=\"ds-badge\">Planned</span>",
+      "css": "\n.ds-btn{font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;font-weight:500;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;min-height:36px;transition:background .15s}\n.ds-btn-primary{background:#7A4E2D;color:#fff}.ds-btn-primary:hover{background:#5A371F}.ds-btn:focus-visible{outline:2px solid #7A4E2D;outline-offset:2px}\n.ds-btn-outline{background:#fff;color:#564B43;border:1px solid #D4C7B8}.ds-btn-outline:hover{background:#F3EEE6}\n.ds-card{font-family:ui-sans-serif, system-ui, sans-serif;background:#fff;color:#2A231E;border:1px solid #E7DED2;border-radius:12px;box-shadow:0 1px 3px 0 rgb(0 0 0/.1),0 1px 2px -1px rgb(0 0 0/.1);padding:16px;font-size:14px}\n.ds-card p{margin:4px 0 0;color:#786A5F}\n.ds-label{display:block;font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;font-weight:600;color:#564B43;margin-bottom:4px}\n.ds-input{display:block;width:100%;box-sizing:border-box;font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;color:#2A231E;background:#fff;border:1px solid #D4C7B8;border-radius:8px;padding:8px 12px;box-shadow:0 1px 2px 0 rgb(0 0 0/.05)}\n.ds-input:focus-visible{outline:none;border-color:#7A4E2D;box-shadow:0 0 0 2px rgba(122,78,45,.3)}\n.ds-badge{display:inline-flex;font-family:ui-sans-serif, system-ui, sans-serif;font-size:12px;font-weight:500;background:#F3E7DB;color:#5A371F;border-radius:9999px;padding:2px 10px}\n.ds-alert{font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px}\n"
+    },
+    {
+      "name": "Alert",
+      "kind": "custom",
+      "description": "Tinted message box.",
+      "html": "<div class=\"ds-alert\">Invite sent to ada@example.com</div>",
+      "css": "\n.ds-btn{font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;font-weight:500;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;min-height:36px;transition:background .15s}\n.ds-btn-primary{background:#7A4E2D;color:#fff}.ds-btn-primary:hover{background:#5A371F}.ds-btn:focus-visible{outline:2px solid #7A4E2D;outline-offset:2px}\n.ds-btn-outline{background:#fff;color:#564B43;border:1px solid #D4C7B8}.ds-btn-outline:hover{background:#F3EEE6}\n.ds-card{font-family:ui-sans-serif, system-ui, sans-serif;background:#fff;color:#2A231E;border:1px solid #E7DED2;border-radius:12px;box-shadow:0 1px 3px 0 rgb(0 0 0/.1),0 1px 2px -1px rgb(0 0 0/.1);padding:16px;font-size:14px}\n.ds-card p{margin:4px 0 0;color:#786A5F}\n.ds-label{display:block;font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;font-weight:600;color:#564B43;margin-bottom:4px}\n.ds-input{display:block;width:100%;box-sizing:border-box;font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;color:#2A231E;background:#fff;border:1px solid #D4C7B8;border-radius:8px;padding:8px 12px;box-shadow:0 1px 2px 0 rgb(0 0 0/.05)}\n.ds-input:focus-visible{outline:none;border-color:#7A4E2D;box-shadow:0 0 0 2px rgba(122,78,45,.3)}\n.ds-badge{display:inline-flex;font-family:ui-sans-serif, system-ui, sans-serif;font-size:12px;font-weight:500;background:#F3E7DB;color:#5A371F;border-radius:9999px;padding:2px 10px}\n.ds-alert{font-family:ui-sans-serif, system-ui, sans-serif;font-size:14px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px}\n"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Field Notebook",
+    "overview": "ShareBucketList looks like a well-kept travel notebook: warm paper, earthy inks, plain readable pages. A cream page carries white cards with hairline warm borders; clay brown does the work of an accent and links; olive and ochre handle the few secondary actions. Type is the system sans-serif at small, practical sizes, because people use it one-handed on a train, often offline.",
+    "keyCharacteristics": [
+      "Warm neutral ground (cream page, white cards) with clay as the single dominant accent.",
+      "Hairline borders and small soft shadows instead of heavy elevation.",
+      "System sans-serif, small sizes (14px body), bold tracking-tight headings.",
+      "Sentence-case labels, buttons and titles everywhere.",
+      "Phone-first: 390 px with no sideways scroll, tap targets of at least 44 px below sm.",
+      "Status is never colour alone: badges add a dot or a tick, and statuses carry words."
+    ],
+    "rules": [
+      {
+        "name": "The One Warm Palette Rule",
+        "body": "Inside .trips-ui every zinc shade is re-pointed to the matching warm shade; never introduce a cool grey.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast Floor Rule",
+        "body": "warm-500 is the lightest text colour allowed; warm-400 is decoration only. White text goes only on clay, olive or deep ochre.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tokens Not Hex Rule",
+        "body": "Pages use token classes, never hex. The only stored hex are members' bucket-list category colours and staff-set approval-queue colours, which are data.",
+        "section": "colors"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "Separate with a 1px warm-200 border first, a small shadow second, never a heavy drop shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use the sbl-* component classes and token classes so pages hold no colour.",
+      "Do keep secondary text at warm-500 or darker (#786A5F); use warm-400 only for decoration.",
+      "Do put white text only on clay (#7A4E2D), olive (#556B2F) or deep ochre (#9A6A1E).",
+      "Do keep tap targets at least 44px below sm and every page free of sideways scroll at 390 px.",
+      "Do write labels, buttons and titles in sentence case, and confirm destructive actions inline.",
+      "Do pair status colour with a word, dot or tick.",
+      "Do target WCAG 2.2 AA for new and changed work (PRODUCT.md)."
+    ],
+    "donts": [
+      "Don't use hex values, style=\"color:…\", or var(--color-…) in page templates.",
+      "Don't introduce cool greys, blues or neon accents.",
+      "Don't put white text on ochre, sage or tan.",
+      "Don't add heavy shadows, gradients or glassy effects.",
+      "Don't use browser alert() or confirm(), or !important utilities.",
+      "Don't load unpinned third-party files, or add web fonts, without a decision."
+    ]
+  }
+}
