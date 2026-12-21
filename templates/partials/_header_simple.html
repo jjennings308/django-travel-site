@@ -9,7 +9,7 @@
         <a href="{% url 'pages:home' %}" class="flex min-h-11 items-center text-decoration-none">
           <img src="{% static 'core/branding/png/sbl-logo-navbar-600x120.png' %}"
                alt="{{ SITE_NAME }}"
-               class="h-12 w-auto"
+               class="h-9 w-auto sm:h-12"
                loading="eager">
           <span class="sr-only">{{ SITE_NAME }}</span>
         </a>
@@ -67,14 +67,14 @@
 
         {% else %}
           {# User is not logged in #}
-          <a href="{% url 'login' %}" 
-             class="text-warm-700 hover:text-earth-clay font-medium transition-colors">
+          {# Invite-only sign-up (the default): log in is the one button; the register page explains the code. #}
+          <a href="{% url 'login' %}"
+             class="{% if signup_open %}inline-flex min-h-11 items-center whitespace-nowrap px-3 font-medium text-warm-700 hover:text-earth-clay{% else %}sbl-btn sbl-btn-primary min-h-11 whitespace-nowrap{% endif %}">
             Log in
           </a>
-          <a href="{% url 'register' %}" 
-             class="inline-flex items-center gap-2 px-6 py-2.5 bg-earth-clay text-white font-semibold rounded-lg hover:bg-earth-clay-dark transition-all duration-200 shadow-sm hover:shadow-md">
-            Sign up
-          </a>
+          {% if signup_open %}
+          <a href="{% url 'register' %}" class="sbl-btn sbl-btn-primary min-h-11 whitespace-nowrap">Sign up</a>
+          {% endif %}
         {% endif %}
       </div>
 
