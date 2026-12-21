@@ -259,13 +259,3 @@ class ApprovableAdminMixin:
         self.message_user(request, f"{count} item(s) marked as needing changes.", level="INFO")
 
     request_changes_selected.short_description = "Request changes for selected items"
-
-
-# Example usage for your location models:
-#
-# from approval_system.admin import ApprovableAdminMixin
-#
-# @admin.register(City)
-# class CityAdmin(ApprovableAdminMixin, admin.ModelAdmin):
-#     # your existing admin config
-#     pass

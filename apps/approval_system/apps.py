@@ -6,8 +6,3 @@ class ApprovalSystemConfig(AppConfig):
     name = "apps.approval_system"
     label = "approval_system"
     verbose_name = "Approval System"
-
-    def ready(self):
-        # Import signals if any
-        # import approval_system.signals
-        pass
