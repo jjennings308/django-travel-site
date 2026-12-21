@@ -89,7 +89,7 @@
     <div class="mx-auto max-w-2xl">
       <h2 class="text-3xl font-bold tracking-tight text-warm-900">Browse places, activities and events</h2>
       <p class="mt-3 text-warm-700 [text-wrap:pretty]">
-        The catalogue is open to everyone{% if catalogue.places and catalogue.activities %}: {{ catalogue.places }} place{{ catalogue.places|pluralize }} and {{ catalogue.activities }} activit{{ catalogue.activities|pluralize:"y,ies" }} so far{% endif %}.
+        Places, activities and events are open to everyone{% if catalogue.places and catalogue.activities %}: {{ catalogue.places }} place{{ catalogue.places|pluralize }} and {{ catalogue.activities }} activit{{ catalogue.activities|pluralize:"y,ies" }} so far{% endif %}.
         Search from the top of the page, or start with one of these.
       </p>
       <p class="mt-6 flex flex-wrap gap-2">
@@ -109,19 +109,19 @@
       <dl class="mt-6 divide-y divide-warm-200 border-y border-warm-200">
         <div class="grid gap-1 py-5 md:grid-cols-[14rem_1fr] md:gap-6">
           <dt class="text-lg font-bold text-warm-900">By the day</dt>
-          <dd class="text-warm-700">Every leg, stay, activity, booking and to-do sits on its own day, so you open the plan at the day you are on.</dd>
+          <dd class="text-warm-700 [text-wrap:pretty]">Every leg, stay, activity, booking and to-do sits on its own day, so you open the plan at the day you are on.</dd>
         </div>
         <div class="grid gap-1 py-5 md:grid-cols-[14rem_1fr] md:gap-6">
           <dt class="text-lg font-bold text-warm-900">Shared with the people going</dt>
-          <dd class="text-warm-700">Invite companions as viewers or editors. Everyone reads the same plan, and nobody else can see it.</dd>
+          <dd class="text-warm-700 [text-wrap:pretty]">Invite companions as viewers or editors. Everyone reads the same plan, and nobody else can see it.</dd>
         </div>
         <div class="grid gap-1 py-5 md:grid-cols-[14rem_1fr] md:gap-6">
           <dt class="text-lg font-bold text-warm-900">Works without signal</dt>
-          <dd class="text-warm-700">Trip pages are saved on your phone, so they open on a train or abroad. Print the whole trip as a booklet.</dd>
+          <dd class="text-warm-700 [text-wrap:pretty]">Trip pages are saved on your phone, so they open on a train or abroad. Print the whole trip as a booklet.</dd>
         </div>
         <div class="grid gap-1 py-5 md:grid-cols-[14rem_1fr] md:gap-6">
           <dt class="text-lg font-bold text-warm-900">Remembers what changed</dt>
-          <dd class="text-warm-700">See who changed what, and undo a mistake.</dd>
+          <dd class="text-warm-700 [text-wrap:pretty]">See who changed what, and undo a mistake.</dd>
         </div>
       </dl>
       <p class="mt-6"><a href="{% url 'pages:features' %}" class="sbl-btn sbl-btn-outline min-h-11">See all features</a></p>
