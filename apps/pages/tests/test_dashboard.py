@@ -115,6 +115,15 @@ class FullHomeTests(Fixture):
         self.assertEqual(needs.count("Lisbon"), 1)  # the heading line, not on each to-do
         self.assertIn("Book the tram tour", needs)
 
+    def test_only_the_three_most_pressing_to_dos_show(self):
+        trip = Trip.objects.get(name="Lisbon")
+        for n in range(5):
+            BookingTask.objects.create(trip=trip, title=f"Extra task {n}", priority=BookingTask.Priority.LOW)
+        needs = card(self.page(), "needs-you")
+        self.assertEqual(needs.count('data-needs="todo"'), 3)
+        self.assertIn("Book the tram tour", needs)  # high priority beats the low ones
+        self.assertIn("See all 6 open to-dos", needs)
+
     def test_to_dos_from_several_trips_each_name_theirs(self):
         BookingTask.objects.create(trip=Trip.objects.get(name="Kyoto"), title="Book the ryokan")
         needs = card(self.page(), "needs-you")
