@@ -67,9 +67,9 @@
 
         {% else %}
           {# User is not logged in #}
-          {# Invite-only sign-up (the default): log in is the one button; the register page explains the code. #}
+          {# Log in is a quiet link; the page's own hero holds the one primary button (critique 2026-12-21). #}
           <a href="{% url 'login' %}"
-             class="{% if signup_open %}inline-flex min-h-11 items-center whitespace-nowrap px-3 font-medium text-warm-700 hover:text-earth-clay{% else %}sbl-btn sbl-btn-primary min-h-11 whitespace-nowrap{% endif %}">
+             class="inline-flex min-h-11 items-center whitespace-nowrap px-3 font-medium text-warm-700 hover:text-earth-clay">
             Log in
           </a>
           {% if signup_open %}
