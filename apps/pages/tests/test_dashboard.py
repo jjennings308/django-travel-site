@@ -110,6 +110,18 @@ class FullHomeTests(Fixture):
         self.assertIn("Fado night", needs)
         self.assertIn("Changes requested", needs)
 
+    def test_a_trip_with_every_shown_to_do_is_named_once(self):
+        needs = card(self.page(), "needs-you")
+        self.assertEqual(needs.count("Lisbon"), 1)  # the heading line, not on each to-do
+        self.assertIn("Book the tram tour", needs)
+
+    def test_to_dos_from_several_trips_each_name_theirs(self):
+        BookingTask.objects.create(trip=Trip.objects.get(name="Kyoto"), title="Book the ryokan")
+        needs = card(self.page(), "needs-you")
+        self.assertGreaterEqual(needs.count("Lisbon"), 1)
+        self.assertGreaterEqual(needs.count("Kyoto"), 1)
+        self.assertNotIn("To do on", needs)
+
     def test_answered_ratings_and_old_decisions_drop_off(self):
         TripRatingPrompt.objects.update(answered_at=timezone.now())
         Activity.objects.update(reviewed_at=timezone.now() - timedelta(days=200))

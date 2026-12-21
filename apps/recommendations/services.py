@@ -21,6 +21,7 @@ from django.utils import timezone
 from apps.activities.models import Activity
 from apps.approval_system.models import ApprovalStatus
 from apps.events.models import Event
+from apps.media_app.pictures import first_media
 
 POOL = 60  # candidates looked at per kind
 
@@ -36,6 +37,12 @@ class Goals:
     country_ids: set = field(default_factory=set)
 
 
+def _picture(obj):
+    """Its own picture or its place's, but not the country's: a country's picture is its flag, which makes a poor
+    photo on a card (dashboard review 2026-12-21). Without one the card shows an icon tile."""
+    return first_media(obj, *(path for path in obj.PICTURE_PATHS if not path.endswith("country.featured_media")))
+
+
 def _card(obj, kind, tag, description):
     url = reverse("activities:activity_detail" if kind == "activity" else "events:event_detail", args=[obj.slug])
     return {
@@ -45,7 +52,7 @@ def _card(obj, kind, tag, description):
         "url": url,
         "kind": kind,
         "obj": obj,
-        "image_url": media.file.url if (media := obj.display_media) else None,
+        "image_url": media.file.url if (media := _picture(obj)) else None,
     }
 
 

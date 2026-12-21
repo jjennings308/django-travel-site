@@ -235,6 +235,8 @@ def _needs_you(user, visible_trips, today):
     sent_back.sort(key=lambda row: row["at"], reverse=True)
     return {
         "todos": todos,
+        # When every shown to-do is on one trip, the card names the trip once instead of on each row.
+        "todos_trip": todos[0].trip if todos and all(task.trip_id == todos[0].trip_id for task in todos) else None,
         "todo_count": task_count,
         "ratings": ratings,
         "sent_back": sent_back[:5],

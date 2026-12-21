@@ -3,7 +3,7 @@
 from datetime import date, timedelta
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
 from apps.activities.models import Activity, ActivityCategory
 from apps.approval_system.models import ApprovalStatus
@@ -119,3 +119,26 @@ class RecommendationTests(TestCase):
             approval_status=ApprovalStatus.APPROVED,
         )
         self.assertEqual(for_user(Goals(category_ids={self.music.pk})), [])
+
+
+class PictureTests(SimpleTestCase):
+    """A country's picture is its flag: a card shows its own or its place's picture, else an icon tile."""
+
+    def test_the_country_picture_is_never_used(self):
+        from types import SimpleNamespace
+
+        from apps.recommendations.services import _picture
+
+        flag = SimpleNamespace(media_type="image")
+        photo = SimpleNamespace(media_type="image")
+        place = SimpleNamespace(
+            PICTURE_PATHS=("featured_media", "city.featured_media", "country.featured_media"),
+            featured_media_id=None,
+            city_id=1,
+            city=SimpleNamespace(featured_media_id=None),
+            country_id=2,
+            country=SimpleNamespace(featured_media_id=3, featured_media=flag),
+        )
+        self.assertIsNone(_picture(place))
+        place.city = SimpleNamespace(featured_media_id=4, featured_media=photo)
+        self.assertIs(_picture(place), photo)

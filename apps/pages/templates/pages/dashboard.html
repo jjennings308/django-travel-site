@@ -37,7 +37,7 @@ cards (next trip, bucket list, needs you), then recommendations and badges. Staf
   </section>
 {% endif %}
 
-<div class="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+<div class="mb-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
 
   {# Next trip #}
   <section class="{{ card }} flex flex-col" data-home-card="next-trip" aria-labelledby="home-next-trip">
@@ -49,7 +49,7 @@ cards (next trip, bucket list, needs you), then recommendations and badges. Staf
           <span class="text-2xl font-bold leading-none text-warm-900">{{ next_trip.start_date|date:"j" }}</span>
         </div>
         <div class="min-w-0">
-          <p class="truncate font-semibold text-warm-900"><a class="hover:underline" href="{% url 'trips:trip_detail' next_trip.pk %}">{{ next_trip.name }}</a></p>
+          <p class="line-clamp-2 font-semibold text-warm-900"><a class="hover:underline" title="{{ next_trip.name }}" href="{% url 'trips:trip_detail' next_trip.pk %}">{{ next_trip.name }}</a></p>
           <p class="text-sm text-warm-600">{% if next_trip.nights %}{{ next_trip.nights }} night{{ next_trip.nights|pluralize }}{% endif %}{% if next_trip.city_names %}{% if next_trip.nights %} · {% endif %}{{ next_trip.city_names|join:", " }}{% endif %}</p>
           <p class="mt-1 text-sm font-medium text-earth-clay" data-countdown>{% if next_trip.day_now %}Happening now · day {{ next_trip.day_now }}{% elif next_trip.days_until == 1 %}Tomorrow{% else %}In {{ next_trip.days_until }} days{% endif %}</p>
         </div>
@@ -94,11 +94,12 @@ cards (next trip, bucket list, needs you), then recommendations and badges. Staf
   <section class="{{ card }} flex flex-col" data-home-card="needs-you" aria-labelledby="home-needs-you">
     <h2 class="sbl-section-title" id="home-needs-you">Needs you</h2>
     {% if needs_you.any %}
+      {% if needs_you.todos_trip %}<p class="mb-1 text-xs text-warm-600">To do on <a class="sbl-link" href="{% url 'trips:trip_todo' needs_you.todos_trip.pk %}">{{ needs_you.todos_trip.name }}</a></p>{% endif %}
       <ul class="divide-y divide-warm-100 text-sm">
         {% for task in needs_you.todos %}
-          <li class="py-2" data-needs="todo"><a class="block hover:underline" href="{{ task.url }}"><span class="font-medium text-warm-900">{{ task.title }}</span></a><span class="text-xs text-warm-600">{{ task.trip.name }}{% if task.due %} · due {{ task.due|date:"M j" }}{% endif %}{% if task.priority <= 2 %} · <span class="font-medium text-amber-700">{{ task.get_priority_display }}</span>{% endif %}</span></li>
+          <li class="py-2" data-needs="todo"><a class="block hover:underline" href="{{ task.url }}"><span class="font-medium text-warm-900">{{ task.title }}</span></a><span class="text-xs text-warm-600">{% if not needs_you.todos_trip %}{{ task.trip.name }}{% endif %}{% if task.due %}{% if not needs_you.todos_trip %} · {% endif %}due {{ task.due|date:"M j" }}{% endif %}{% if task.priority <= 2 %}{% if task.due or not needs_you.todos_trip %} · {% endif %}<span class="font-medium text-amber-700">{{ task.get_priority_display }}</span>{% endif %}</span></li>
         {% endfor %}
-        {% if needs_you.todo_count > needs_you.todos|length %}<li class="py-2 text-xs text-warm-600">{{ needs_you.todo_count }} open to-dos in all, on your trips' To do pages</li>{% endif %}
+        {% if needs_you.todo_count > needs_you.todos|length %}<li class="py-2 text-xs text-warm-600">{% if needs_you.todos_trip %}<a class="sbl-link" href="{% url 'trips:trip_todo' needs_you.todos_trip.pk %}">See all {{ needs_you.todo_count }} open to-dos</a>{% else %}{{ needs_you.todo_count }} open to-dos in all, across your trips{% endif %}</li>{% endif %}
         {% for prompt in needs_you.ratings %}
           <li class="py-2" data-needs="rating"><a class="block hover:underline" href="{{ prompt.url }}"><span class="font-medium text-warm-900">Rate the places from {{ prompt.trip.name }}</span></a><span class="text-xs text-warm-600">Your trip ended {{ prompt.trip.end_date|date:"M j" }}</span></li>
         {% endfor %}
