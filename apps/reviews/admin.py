@@ -27,8 +27,6 @@ class ReviewAdmin(admin.ModelAdmin):
         "is_flagged",
         "is_verified_visit",
         "has_response",
-        "travel_type",
-        "site_feedback_category",
         "created_at",
         "visit_date",
     ]
@@ -56,10 +54,9 @@ class ReviewAdmin(admin.ModelAdmin):
                 "description": "Select ONE target based on review_type (or none for site feedback)",
             },
         ),
-        ("Rating", {"fields": ("rating", "value_rating", "service_rating", "cleanliness_rating", "difficulty_rating")}),
-        ("Review Content", {"fields": ("title", "comment", "pros", "cons", "tips")}),
-        ("Context", {"fields": ("visit_date", "travel_type", "is_verified_visit")}),
-        ("Site Feedback", {"fields": ("site_feedback_category",), "classes": ("collapse",)}),
+        ("Rating", {"fields": ("rating",)}),
+        ("Review Content", {"fields": ("title", "comment")}),
+        ("Context", {"fields": ("visit_date", "is_verified_visit")}),
         ("Moderation", {"fields": ("is_approved", "is_featured", "is_flagged", "flagged_reason")}),
         ("Engagement", {"fields": ("helpful_count", "report_count", "has_response"), "classes": ("collapse",)}),
         ("Timestamps", {"fields": ("created_at", "updated_at"), "classes": ("collapse",)}),
@@ -102,22 +99,7 @@ class ReviewAdmin(admin.ModelAdmin):
         stars = "⭐" * obj.rating
         color = "#059669" if obj.rating >= 4 else "#F59E0B" if obj.rating >= 3 else "#EF4444"
 
-        # Show detailed ratings if available
-        details = []
-        if obj.value_rating:
-            details.append(f"Value: {obj.value_rating}★")
-        if obj.service_rating:
-            details.append(f"Service: {obj.service_rating}★")
-        if obj.cleanliness_rating:
-            details.append(f"Clean: {obj.cleanliness_rating}★")
-        if obj.difficulty_rating:
-            details.append(f"Difficulty: {obj.difficulty_rating}★")
-
-        detail_html = '<br><small style="color: #6B7280;">' + " | ".join(details) + "</small>" if details else ""
-
-        return format_html(
-            '<div style="color: {}; font-size: 16px;" title="{}/5">{}</div>{}', color, obj.rating, stars, detail_html
-        )
+        return format_html('<div style="color: {}; font-size: 16px;" title="{}/5">{}</div>', color, obj.rating, stars)
 
     rating_display.short_description = "Rating"
     rating_display.admin_order_field = "rating"

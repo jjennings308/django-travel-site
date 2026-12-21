@@ -66,64 +66,8 @@ class Review(TimeStampedModel):
 
     comment = models.TextField(help_text="Detailed review")
 
-    # Additional ratings (optional, specific to review type)
-    # For vendors (hotels, restaurants)
-    value_rating = models.IntegerField(
-        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(5)], help_text="Value for money"
-    )
-    service_rating = models.IntegerField(
-        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(5)], help_text="Service quality"
-    )
-    cleanliness_rating = models.IntegerField(
-        null=True,
-        blank=True,
-        validators=[MinValueValidator(1), MaxValueValidator(5)],
-        help_text="Cleanliness (for accommodations)",
-    )
-
-    # For activities/events
-    difficulty_rating = models.IntegerField(
-        null=True,
-        blank=True,
-        validators=[MinValueValidator(1), MaxValueValidator(5)],
-        help_text="Difficulty level (1=easy, 5=very hard)",
-    )
-
     # Context
     visit_date = models.DateField(null=True, blank=True, help_text="When did you visit/experience this?")
-
-    travel_type = models.CharField(
-        max_length=20,
-        choices=[
-            ("solo", "Solo"),
-            ("couple", "Couple"),
-            ("family", "Family"),
-            ("friends", "Friends"),
-            ("business", "Business"),
-        ],
-        blank=True,
-    )
-
-    # Pros and cons
-    pros = models.TextField(blank=True, help_text="What you liked")
-
-    cons = models.TextField(blank=True, help_text="What could be improved")
-
-    # Tips
-    tips = models.TextField(blank=True, help_text="Tips for future visitors")
-
-    # Site feedback specific fields
-    site_feedback_category = models.CharField(
-        max_length=20,
-        choices=[
-            ("ui_ux", "User Interface/Design"),
-            ("feature", "Feature Request"),
-            ("bug", "Bug Report"),
-            ("performance", "Speed/Performance"),
-            ("general", "General Feedback"),
-        ],
-        blank=True,
-    )
 
     # Verification
     is_verified_visit = models.BooleanField(
