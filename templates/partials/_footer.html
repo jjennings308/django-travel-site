@@ -6,44 +6,44 @@
             
             {# Brand Column #}
             <div class="lg:col-span-2">
-                <h5 class="font-bold text-xl mb-4 flex items-center gap-2">
+                <h2 class="font-bold text-xl mb-4 flex items-center gap-2">
                     <i class="bi bi-airplane-engines"></i>ShareBucketList
-                </h5>
+                </h2>
                 <p class="text-warm-400 leading-relaxed">
                     Trip planning for groups who travel together.
                 </p>
             </div>
             
             {# Product Column #}
-            <div>
-                <h6 class="font-bold mb-4">Product</h6>
-                <ul class="space-y-2">
-                    <li><a href="{% url 'pages:features' %}" class="text-warm-400 hover:text-white transition-colors">Features</a></li>
-                    <li><a href="{% url 'activities:activity_list' %}" class="text-warm-400 hover:text-white transition-colors">Activities</a></li>
-                    <li><a href="{% url 'events:event_list' %}" class="text-warm-400 hover:text-white transition-colors">Events</a></li>
-                    <li><a href="{% url 'locations:dashboard' %}" class="text-warm-400 hover:text-white transition-colors">Places</a></li>
+            <nav aria-label="Product">
+                <h3 class="font-bold mb-4">Product</h3>
+                <ul>
+                    <li><a href="{% url 'pages:features' %}" class="inline-flex min-h-11 items-center text-warm-400 hover:text-white transition-colors">Features</a></li>
+                    <li><a href="{% url 'activities:activity_list' %}" class="inline-flex min-h-11 items-center text-warm-400 hover:text-white transition-colors">Activities</a></li>
+                    <li><a href="{% url 'events:event_list' %}" class="inline-flex min-h-11 items-center text-warm-400 hover:text-white transition-colors">Events</a></li>
+                    <li><a href="{% url 'locations:dashboard' %}" class="inline-flex min-h-11 items-center text-warm-400 hover:text-white transition-colors">Places</a></li>
                 </ul>
-            </div>
+            </nav>
             
             {# Company Column #}
-            <div>
-                <h6 class="font-bold mb-4">Company</h6>
-                <ul class="space-y-2">
-                    <li><a href="{% url 'pages:about' %}" class="text-warm-400 hover:text-white transition-colors">About us</a></li>
-                    <li><a href="{% url 'pages:contact' %}" class="text-warm-400 hover:text-white transition-colors">Contact</a></li>
+            <nav aria-label="Company">
+                <h3 class="font-bold mb-4">Company</h3>
+                <ul>
+                    <li><a href="{% url 'pages:about' %}" class="inline-flex min-h-11 items-center text-warm-400 hover:text-white transition-colors">About us</a></li>
+                    <li><a href="{% url 'pages:contact' %}" class="inline-flex min-h-11 items-center text-warm-400 hover:text-white transition-colors">Contact</a></li>
                 </ul>
-            </div>
+            </nav>
             
             {# Support & Social Column #}
-            <div>
-                <h6 class="font-bold mb-4">Support</h6>
-                <ul class="space-y-2">
-                    <li><a href="{% url 'pages:help' %}" class="text-warm-400 hover:text-white transition-colors">Help</a></li>
-                    <li><a href="{% url 'pages:privacy' %}" class="text-warm-400 hover:text-white transition-colors">Privacy</a></li>
-                    <li><a href="{% url 'pages:terms' %}" class="text-warm-400 hover:text-white transition-colors">Terms</a></li>
-                    <li><a href="{% url 'pages:safety' %}" class="text-warm-400 hover:text-white transition-colors">Safety</a></li>
+            <nav aria-label="Support">
+                <h3 class="font-bold mb-4">Support</h3>
+                <ul>
+                    <li><a href="{% url 'pages:help' %}" class="inline-flex min-h-11 items-center text-warm-400 hover:text-white transition-colors">Help</a></li>
+                    <li><a href="{% url 'pages:privacy' %}" class="inline-flex min-h-11 items-center text-warm-400 hover:text-white transition-colors">Privacy</a></li>
+                    <li><a href="{% url 'pages:terms' %}" class="inline-flex min-h-11 items-center text-warm-400 hover:text-white transition-colors">Terms</a></li>
+                    <li><a href="{% url 'pages:safety' %}" class="inline-flex min-h-11 items-center text-warm-400 hover:text-white transition-colors">Safety</a></li>
                 </ul>
-            </div>
+            </nav>
         </div>
         
         <hr class="border-warm-700 my-8">
@@ -52,7 +52,7 @@
             <div class="text-warm-400 text-center md:text-left">
                 © {% now "Y" %} {{ SITE_NAME }}. All rights reserved.
                 {# Who built and owns the site (James, 2026-12-12); the same facts as apps/pages/seo.py. #}
-                <p class="mt-1">Built by <a href="https://tazcomputer.com" class="underline hover:text-white transition-colors">TAZ Computer</a>. Part of TAZ Holdings.</p>
+                <p class="mt-1">Built by <a href="https://tazcomputer.com" class="inline-flex min-h-11 items-center underline hover:text-white transition-colors">TAZ Computer</a>. Part of TAZ Holdings.</p>
             </div>
         </div>
     </div>
