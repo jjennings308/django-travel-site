@@ -1,3 +1,5 @@
 # Known vulnerabilities CI's pip-audit step may ignore (site roadmap R23), one ID per line, each with
 # a comment saying why and when to look again, e.g.
 #   PYSEC-2026-1234  # no fixed release yet; we don't use the affected feature; re-check 2026-12
+
+CVE-2026-137940  # Pillow 13.0.0: ImageMath integer divide/modulo by -1 on a crafted mode-I TIFF crashes the process (SIGFPE; CVSS 4.0 5.7, local, availability only, no code execution). We never use PIL.ImageMath (grepped 2026-12-22), so it can't be reached. No fixed release yet (13.0.0 is the newest; fix is in 13.1.0). Re-check by 2027-01-31 and bump pillow when 13.1.0 is out.
