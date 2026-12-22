@@ -14,6 +14,7 @@ from django.urls import reverse
 from apps.trips.models import (
     BookingTask,
     Confirmation,
+    Contact,
     Day,
     Lodging,
     TransportLeg,
@@ -213,6 +214,16 @@ class TidyLinkTests(Fixture):
 
 
 class ReferenceTests(Fixture):
+    def test_contacts_fold_away_with_their_count_and_still_open_from_a_link(self):
+        Contact.objects.create(trip=self.trip, name="Hotel desk", phone="+49 1")
+        Contact.objects.create(trip=self.trip, name="Taxi", phone="+49 2")
+        html = self.page().content.decode()
+        self.assertRegex(
+            html,
+            r'<details class="about-fold mt-8" id="contacts">\s*<summary[^>]*>.*?Contacts</span> <span[^>]*>2</span>',
+        )
+        self.assertNotIn('<details class="about-fold mt-8" id="contacts" open', html)  # closed until asked for
+
     def test_confirmation_row_once_with_chips_linking_to_it(self):
         leg = TransportLeg.objects.create(
             trip=self.trip, mode="train", origin="A", destination="B", date=self.days[2].date
