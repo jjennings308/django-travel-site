@@ -75,7 +75,7 @@
   {% if route_runs %}
     <nav class="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" aria-label="Route" data-route-strip>
       {% for run in route_runs %}<span class="whitespace-nowrap">{% if not forloop.first %}<span class="text-zinc-500" aria-hidden="true">→ </span>{% endif %}<a class="link-quiet font-medium" href="#day-{{ run.first.day_number }}">{{ run.city.name }} <span class="text-zinc-500">({{ run.days|length }})</span></a></span>{% endfor %}
-      {% if can_edit %}<a class="link-quiet ml-2 text-xs" href="{% url 'trips:trip_route' trip.pk %}">Edit route</a>{% endif %}
+      {% if can_edit %}<a class="link-quiet ml-2 text-sm sm:text-xs" href="{% url 'trips:trip_route' trip.pk %}">Edit route</a>{% endif %}
     </nav>
   {% elif can_edit %}
     <p class="mb-4 text-sm" data-route-strip><a class="link-quiet font-medium" href="{% url 'trips:trip_route' trip.pk %}">Set the route</a> <span class="text-zinc-500">— the cities and nights, in order; the days fill themselves in.</span></p>
@@ -112,7 +112,8 @@
   <section id="days" class="scroll-mt-32">
     <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
       <h2 class="day-heading">Days {% include "partials/_help_link.html" with slug="reading-your-trip" anchor="days-at-a-glance" label="the days" %}</h2>
-      {% if days %}<p class="flex gap-3 text-sm">{% if can_edit and days|length > 1 %}<a class="link-quiet font-medium" href="{% url 'trips:trip_reorder' trip.pk %}" data-reorder-link>Reorder</a>{% endif %}<button type="button" class="link-quiet font-medium" data-days-toggle="open">Expand all</button><button type="button" class="link-quiet font-medium" data-days-toggle="close">Collapse all</button></p>{% endif %}
+      {% if days|length > 3 %}<p class="w-full sm:w-auto"><label class="sr-only" for="jump-day">Jump to a day</label><select id="jump-day" class="w-full sm:w-auto" data-jump-day><option value="">Jump to a day…</option>{% for day in days %}<option value="day-{{ day.day_number }}">Day {{ day.day_number }}{% if day.date %} · {{ day.date|date:"D M j" }}{% endif %}{% if day.city %} · {{ day.city.name }}{% endif %}</option>{% endfor %}</select></p>{% endif %}
+      {% if days %}<p class="flex items-center gap-3 text-sm">{% if can_edit and days|length > 1 %}<a class="link-quiet font-medium" href="{% url 'trips:trip_reorder' trip.pk %}" data-reorder-link>Reorder</a>{% endif %}<button type="button" class="link-quiet font-medium" data-days-toggle="open">Expand all</button><button type="button" class="link-quiet font-medium" data-days-toggle="close">Collapse all</button></p>{% endif %}
     </div>
     {# About this trip: what the old Overview held besides its table. Closed by default; open while there are no days. #}
     <details class="about-fold" id="about"{% if not days %} open{% endif %}>
@@ -173,6 +174,27 @@
         }
         if (target) target.scrollIntoView();
       }
+      // Which days are open is remembered for this tab (sessionStorage), so saving something and coming
+      // back, or a reload, leaves the page as it was; a #link still opens its own day on top (F15).
+      var openKey = "sbl-days-open-{{ trip.pk }}";
+      try {
+        var remembered = JSON.parse(sessionStorage.getItem(openKey));
+        if (Array.isArray(remembered)) {
+          document.querySelectorAll("details.day-fold").forEach(function (d) { d.open = remembered.indexOf(d.id) !== -1; });
+        }
+      } catch (e) {}
+      document.addEventListener("toggle", function (event) {
+        if (!event.target.matches || !event.target.matches("details.day-fold")) return;
+        var ids = Array.prototype.map.call(document.querySelectorAll("details.day-fold[open]"), function (d) { return d.id; });
+        try { sessionStorage.setItem(openKey, JSON.stringify(ids)); } catch (e) {}
+      }, true);  // toggle does not bubble
+      document.addEventListener("change", function (event) {
+        var jump = event.target.closest && event.target.closest("[data-jump-day]");
+        if (!jump || !jump.value) return;
+        var id = jump.value;
+        jump.value = "";
+        if (location.hash === "#" + id) openFor("#" + id); else location.hash = id;  // same hash: no hashchange
+      });
       window.addEventListener("hashchange", function () { openFor(location.hash); });
       document.addEventListener("DOMContentLoaded", function () { openFor(location.hash); });
       document.addEventListener("click", function (event) {
@@ -232,7 +254,7 @@
               {% if person.phone %}<a class="link-quiet" href="tel:{{ person.tel }}">{{ person.phone }}</a>{% endif %}
               {% if person.email %}<a class="link-quiet" href="mailto:{{ person.email }}">{{ person.email }}</a>{% endif %}
               {% if person.url %}<a class="link-quiet" href="{{ person.url }}" target="_blank" rel="noopener noreferrer">Website ↗</a>{% endif %}
-              {% if can_edit %}<a class="link-quiet text-xs font-medium" href="{% url 'trips:contact_edit' trip.pk person.pk %}?next={{ request.path|urlencode }}%23contact-{{ person.pk }}">Edit</a>{% endif %}
+              {% if can_edit %}<a class="link-quiet text-sm sm:text-xs font-medium" href="{% url 'trips:contact_edit' trip.pk person.pk %}?next={{ request.path|urlencode }}%23contact-{{ person.pk }}">Edit</a>{% endif %}
             </div>
             {% if person.address %}<p class="text-zinc-500">{{ person.address|linebreaksbr }}</p>{% endif %}
             {% if person.notes %}<p class="text-zinc-500">{{ person.notes|linebreaksbr }}</p>{% endif %}
@@ -253,7 +275,7 @@
           <div class="card scroll-mt-32 text-sm" id="info-{{ info.pk }}">
             <div class="flex flex-wrap items-baseline justify-between gap-x-3">
               <p class="card-title">{{ info.title }}</p>
-              {% if can_edit %}<a class="link-quiet text-xs font-medium" href="{% url 'trips:info_edit' trip.pk info.pk %}?next={{ request.path|urlencode }}%23info-{{ info.pk }}">Edit</a>{% endif %}
+              {% if can_edit %}<a class="link-quiet text-sm sm:text-xs font-medium" href="{% url 'trips:info_edit' trip.pk info.pk %}?next={{ request.path|urlencode }}%23info-{{ info.pk }}">Edit</a>{% endif %}
             </div>
             {% for paragraph in info.paragraphs %}<p class="mt-1 text-zinc-700">{{ paragraph|linebreaksbr }}</p>{% endfor %}
             {% if info.url %}<p class="mt-1"><a class="link-quiet font-medium" href="{{ info.url }}" target="_blank" rel="noopener noreferrer">Link ↗</a></p>{% endif %}

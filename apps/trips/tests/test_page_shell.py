@@ -318,3 +318,26 @@ class SettingsPageTests(Fixture):
         self.client.force_login(self.editor)
         html = self.client.get(reverse("trips:trip_create")).content.decode()
         self.assertNotIn("data-own-pages-note", html)
+
+
+class AdaptTests(Fixture):
+    """Phone and return-visit behaviour of the trip page (trip-adapt branch)."""
+
+    def test_a_jump_to_day_control_lists_every_day(self):
+        html = self.page().content.decode()
+        self.assertIn('<select id="jump-day"', html)
+        for number in range(1, 5):
+            self.assertIn(f'<option value="day-{number}">Day {number}', html)
+
+    def test_a_short_trip_has_no_jump_control(self):
+        self.days[3].delete()
+        self.assertNotIn('<select id="jump-day"', self.page().content.decode())
+
+    def test_open_days_are_remembered_per_trip_for_the_tab(self):
+        html = self.page().content.decode()
+        self.assertIn(f'"sbl-days-open-{self.trip.pk}"', html)
+        self.assertIn("sessionStorage", html)
+
+    def test_small_action_links_are_not_twelve_pixels_on_a_phone(self):
+        html = self.page(self.editor).content.decode()
+        self.assertNotRegex(html, r'<a class="[^"]*\blink-quiet\b[^"]*(?<!:)\btext-xs\b')

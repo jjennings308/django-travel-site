@@ -31,7 +31,7 @@ Usage:
                 <span class="text-zinc-400">(edited)</span>
               {% endif %}
               {% if comment.can_edit %}
-                <a class="no-print link-quiet ml-auto text-xs" href="{% url 'trips:comment_edit' comment.pk %}">Edit</a>
+                <a class="no-print link-quiet ml-auto text-sm sm:text-xs" href="{% url 'trips:comment_edit' comment.pk %}">Edit</a>
               {% endif %}
             </p>
             <p class="mt-1.5 text-sm whitespace-pre-line text-zinc-700">{{ comment.body }}</p>

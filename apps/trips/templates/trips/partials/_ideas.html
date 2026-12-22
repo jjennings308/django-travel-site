@@ -11,7 +11,7 @@ The Ideas shelf (day-first plan P6; apps/trips/ideas.py): ideas with no day yet,
         <div class="rounded-lg border border-zinc-200 p-3 scroll-mt-32" id="idea-{{ idea.pk }}" data-idea>
           <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <p class="font-medium text-zinc-900">💡 {{ idea.title }}{% if idea.kind_hint %} <span class="chip">{{ idea.get_kind_hint_display }}</span>{% endif %}</p>
-            {% if can_edit or can_comment and idea.added_by_id == request.user.pk %}<a class="link-quiet text-xs font-medium" href="{% url 'trips:idea_edit' trip.pk idea.pk %}?next={{ request.path|urlencode }}%23idea-{{ idea.pk }}">Edit</a>{% endif %}
+            {% if can_edit or can_comment and idea.added_by_id == request.user.pk %}<a class="link-quiet text-sm sm:text-xs font-medium" href="{% url 'trips:idea_edit' trip.pk idea.pk %}?next={{ request.path|urlencode }}%23idea-{{ idea.pk }}">Edit</a>{% endif %}
           </div>
           {% if idea.target %}<p class="mt-1 text-sm"><a class="link-quiet" href="{{ idea.target_url }}">{{ idea.target.name }}</a>{% if idea.target_kind != "city" and idea.target.city %} <span class="text-zinc-500">· {{ idea.target.city.name }}</span>{% endif %}</p>{% endif %}
           {% if idea.notes %}<p class="mt-1 text-sm text-zinc-600">{{ idea.notes|linebreaksbr }}</p>{% endif %}
