@@ -31,7 +31,7 @@ Fill in **The trip** and click **Create trip**:
 | Cities | The catalogue cities the trip visits, as chips: type to add one, × to remove it. You rarely need to: every city a day, stay or journey uses is added by itself, and a city something uses can't be removed ("Munich is used by Day 3, Hotel Laimer Hof"). |
 | Start date, End date | The first and last day. |
 | Travelers | Who's going. Use **Add a traveler** below if a name is missing. |
-| Budget, Structure, Status | The budget level, the kind of trip, and how far planning has got (Starting → Fleshing out → Confirming → Ready to go). |
+| Budget, Structure, Status | The budget level, the kind of trip, and how far planning has got (Starting → Planning → Confirming → Ready to go). |
 | Notes | Anything for the whole trip. |
 
 ## The route

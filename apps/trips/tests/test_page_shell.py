@@ -144,7 +144,7 @@ class DaySummaryTests(Fixture):
         self.assertIn("✈ PIT → FRA", one)
         self.assertNotIn("🛏", one)  # no stay that night: left out, no empty separator
         self.assertIn(f'🛏 <a class="link-quiet" href="#stay-{self.hof.pk}">Hessischer Hof</a> (check in)', two)
-        self.assertIn('href="#needs-attention" title="Not booked or still to do">⚠1</a>', two)
+        self.assertIn('href="#needs-attention" title="Not booked or still to do">⚠1 to sort out</a>', two)
         self.assertIn(f'href="#stay-{self.hof.pk}">Hessischer Hof</a> (check out)', three)
         self.assertIn("🚆 2 legs · ~1 h 30 min", three)
         self.assertIn("Student guide", three)
@@ -213,6 +213,28 @@ class TidyLinkTests(Fixture):
         self.assertNotIn(tidy, self.page(self.viewer).content.decode())
 
 
+class ClarifyTests(Fixture):
+    def test_the_stage_badge_says_planning_not_fleshing_out(self):
+        self.trip.status = Trip.Status.FLESHING_OUT
+        self.trip.save()
+        html = self.page().content.decode()
+        self.assertIn("Planning</span>", html)
+        self.assertNotIn("Fleshing out", html)
+
+    def test_the_header_carries_an_offline_status_line(self):
+        html = self.page().content.decode()
+        self.assertIn("data-offline-line", html)
+        self.assertIn("Not saved for offline use.", html)  # until this device has saved it
+
+    def test_a_single_item_to_book_is_singular(self):
+        leg = TransportLeg.objects.create(
+            trip=self.trip, mode="train", origin="A", destination="B", date=self.days[2].date
+        )
+        make_task(self.trip, "Book the train", leg)
+        html = self.page(self.editor).content.decode()
+        self.assertIn("data-to-book-count>1 item to book</a>", html)
+
+
 class ReferenceTests(Fixture):
     def test_a_stays_booking_number_shows_on_its_day_line_without_opening_the_day(self):
         stay = Lodging.objects.create(
@@ -254,3 +276,19 @@ class ReferenceTests(Fixture):
         row = html[html.index(f'id="confirmation-{conf.pk}"') :]
         self.assertIn(f'href="#leg-{leg.pk}"', row[:2000])  # what it covers links back to the leg
         self.assertNotIn("Quick reference", html)
+
+
+class SettingsStatusTests(Fixture):
+    """Settings opens on the trip's own stage; only a new trip defaults to Starting."""
+
+    def test_settings_shows_the_saved_status(self):
+        self.trip.status = Trip.Status.FLESHING_OUT
+        self.trip.save()
+        self.client.force_login(self.editor)
+        html = self.client.get(reverse("trips:trip_settings", args=[self.trip.pk])).content.decode()
+        self.assertRegex(html, r'<option value="fleshing_out" selected>')
+
+    def test_a_new_trip_defaults_to_starting(self):
+        from apps.trips.forms import TripForm
+
+        self.assertEqual(TripForm(user=self.editor).initial["status"], Trip.Status.STARTING)

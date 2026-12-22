@@ -23,6 +23,12 @@
           {% if trip.start_date and trip.end_date %}<span>{{ trip.start_date|date:"M j" }} &ndash; {{ trip.end_date|date:"M j, Y" }} · {{ trip.nights }} night{{ trip.nights|pluralize }}</span>{% endif %}
           {% include "trips/partials/_status_badge.html" %}
         </p>
+        {# Whether this device can read the trip with no signal (trip-page critique 2026-12-22, F5); the worker's copy decides, not a guess. #}
+        <p class="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-zinc-600" x-data="offlineSave" x-show="supported" x-cloak data-offline-line>
+          <span x-show="savedLabel" x-text="'Trip page saved on this device ' + savedLabel" aria-live="polite"></span>
+          <span x-show="!savedLabel">Not saved for offline use.</span>
+          <button type="button" class="link-quiet font-medium" @click="save()" :disabled="busy" x-text="savedLabel ? 'Save again' : 'Save for offline'">Save for offline</button>
+        </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         {% if can_edit %}<a class="btn-quiet" href="{% url 'trips:trip_settings' trip.pk %}" data-settings-link><i class="bi bi-gear" aria-hidden="true"></i>Settings</a>{% endif %}
@@ -79,7 +85,7 @@
     {# Needs attention (days-as-overview plan): one banner under the header, each count linking to its list. #}
     <p class="callout-warning mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm scroll-mt-32" id="needs-attention">
       <span class="card-kicker">Needs attention</span>
-      {% if to_book.rows %}<a class="link-quiet font-medium text-amber-700" href="#to-book" data-to-book-count>{{ to_book.count }} to book</a>{% endif %}
+      {% if to_book.rows %}<a class="link-quiet font-medium text-amber-700" href="#to-book" data-to-book-count>{{ to_book.count }} item{{ to_book.count|pluralize }} to book</a>{% endif %}
       {% if to_book.other_live %}<a class="link-quiet font-medium text-amber-700" href="#other-todos">{{ to_book.other_live|length }} other to-do{{ to_book.other_live|length|pluralize }}</a>{% endif %}
       {% if decision_count %}<a class="link-quiet font-medium text-amber-700" data-decisions href="#group-{{ open_groups.0.pk }}">{{ decision_count }} decision{{ decision_count|pluralize }}</a>{% endif %}
       {% if checklist_attention %}<a class="link-quiet font-medium text-amber-700" href="#checklists">{{ checklist_attention }} document{{ checklist_attention|pluralize }} not ticked</a>{% endif %}

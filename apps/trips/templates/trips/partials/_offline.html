@@ -14,6 +14,22 @@ The trip page offline (site roadmap R6): register the worker (core/sw.js, served
         supported: "caches" in window && "serviceWorker" in navigator,
         busy: false,
         message: "",
+        savedLabel: "",  // when this device last saved the page, or "" if the copy isn't there
+        init: function () {
+          var self = this;
+          this.refresh();
+          window.addEventListener("sbl-offline-saved", function () { self.refresh(); });
+        },
+        stamp: "sbl-offline-saved-{{ offline_key }}-{{ trip.pk }}",
+        refresh: async function () {
+          // The saved copy itself is the truth: signing out or clearing site data empties the cache.
+          try {
+            var at = localStorage.getItem(this.stamp);
+            var cache = await caches.open(CACHE);
+            var copy = at ? await cache.match(location.pathname) : null;
+            this.savedLabel = copy ? new Date(at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+          } catch (e) { this.savedLabel = ""; }
+        },
         urls: function () {
           var urls = [location.pathname, "{{ booklet_url }}"];
           document.querySelectorAll('a[href]').forEach(function (a) {
@@ -39,9 +55,15 @@ The trip page offline (site roadmap R6): register the worker (core/sw.js, served
             } catch (e) { if (new URL(url, location.href).origin === location.origin) failed.push(url); }
           }
           this.busy = false;
+          var pageSaved = failed.indexOf(location.pathname) === -1; // the header line is about the page; the message below names any files that failed
           if (!failed.length) this.message = "Saved. This page, the PDF booklet and the tickets open without a signal on this device.";
           else if (failed.length === 1 && failed[0] === "{{ booklet_url }}") this.message = "Saved, except the PDF booklet (it can't be made right now).";
+          else if (pageSaved) this.message = "This page is saved, but " + failed.length + " file(s) couldn't be saved. Try again with a signal.";
           else this.message = "Saved, but " + failed.length + " item(s) couldn't be saved. Try again with a signal.";
+          if (pageSaved) {
+            try { localStorage.setItem(this.stamp, new Date().toISOString()); } catch (e) {}
+            window.dispatchEvent(new CustomEvent("sbl-offline-saved"));
+          }
         },
       };
     });

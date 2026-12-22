@@ -13,6 +13,6 @@
     {% if day.overnight %}<span>✈ overnight</span>{% endif %}
     {% if day.travel_summary %}<span class="whitespace-nowrap">{{ day.travel_icons }} {{ day.travel_summary }}</span>{% endif %}
     {% if day.ordered_activities %}<span class="min-w-0 truncate">{{ day.highlights|join:" · " }}</span>{% endif %}
-    {% if day.attention %}{% if plain %}<span class="font-medium text-amber-700">⚠{{ day.attention }}</span>{% else %}<a class="font-medium text-amber-700" href="#needs-attention" title="Not booked or still to do">⚠{{ day.attention }}</a>{% endif %}{% endif %}
+    {% if day.attention %}{% if plain %}<span class="font-medium text-amber-700">⚠{{ day.attention }} to sort out</span>{% else %}<a class="font-medium text-amber-700" href="#needs-attention" title="Not booked or still to do">⚠{{ day.attention }} to sort out</a>{% endif %}{% endif %}
   </span>
 {% endif %}
