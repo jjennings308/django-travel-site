@@ -92,11 +92,21 @@ class PageTests(ChecklistFixture):
         self.assertIn("data-tick", html)
         self.assertIn("0/2 done", html)
 
+    def test_a_tick_that_fails_says_so_and_offers_a_retry(self):
+        # F12: the page carries the script that reports a failed tick, and the message and Retry slots.
+        self.client.force_login(self.co)
+        html = self.client.get(self.page).content.decode()
+        self.assertIn("trips/checklist", html)
+        self.assertIn("checklistTick(", html)
+        self.assertIn("data-tick-problem", html)
+        self.assertIn("data-tick-retry", html)
+
     def test_viewers_see_ticks_without_buttons(self):
         self.client.force_login(self.vi)
         html = self.client.get(self.page).content.decode()
         self.assertIn("Passport", html)
         self.assertNotIn("data-tick", html)
+        self.assertNotIn("checklistTick(", html)
         self.assertNotIn(reverse("trips:checklist_edit", args=[self.trip.pk, self.docs.pk]), html)
 
     def test_needs_attention_only_in_the_two_weeks_before(self):
