@@ -434,7 +434,7 @@ class Trip(models.Model):
 
     class Status(models.TextChoices):
         STARTING = "starting", "Starting"
-        FLESHING_OUT = "fleshing_out", "Fleshing out"
+        FLESHING_OUT = "fleshing_out", "Planning"
         CONFIRMING = "confirming", "Confirming"
         READY_TO_GO = "ready_to_go", "Ready to go"
 

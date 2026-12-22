@@ -144,7 +144,7 @@ class PageTests(Fixture):
     def test_the_banner_counts_rows_and_other_todos(self):
         BookingTask.objects.create(trip=self.trip, title="Travel insurance")
         html = self.page()
-        self.assertIn('href="#to-book" data-to-book-count>3 to book</a>', html)
+        self.assertIn('href="#to-book" data-to-book-count>3 items to book</a>', html)
         self.assertIn('href="#other-todos">1 other to-do</a>', html)
 
     def test_the_fragment_is_the_list_at_the_day_fragments_cost(self):

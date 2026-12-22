@@ -6,7 +6,7 @@
 {% with here=request.resolver_match.url_name %}
 <nav class="trip-tabs" aria-label="Trip sections" data-trip-tabs>
   <a href="{% url 'trips:trip_detail' trip.pk %}"{% if here == "trip_detail" %} aria-current="page"{% endif %}>Overview</a>
-  <a href="{% url 'trips:trip_bookings' trip.pk %}"{% if here == "trip_bookings" %} aria-current="page"{% endif %} data-bookings-link>Bookings{% if to_book.rows %} <span class="trip-tab-count" title="To book">{{ to_book.count }}</span>{% endif %}</a>
+  <a href="{% url 'trips:trip_bookings' trip.pk %}"{% if here == "trip_bookings" %} aria-current="page"{% endif %} data-bookings-link>Bookings{% if to_book.rows %} <span class="trip-tab-count" title="Items still to book">{{ to_book.count }}</span>{% endif %}</a>
   <a href="{% url 'trips:trip_todo' trip.pk %}"{% if here == "trip_todo" %} aria-current="page"{% endif %}>To do{% if trip.outstanding_task_count %} <span class="trip-tab-count" title="Open to-dos">{{ trip.outstanding_task_count }}</span>{% elif open_tasks %} <span class="trip-tab-count" title="Open to-dos">{{ open_tasks|length }}</span>{% endif %}</a>
   <a href="{% url 'trips:trip_map' trip.pk %}"{% if here == "trip_map" %} aria-current="page"{% endif %}>Map</a>
   <a href="{% url 'trips:trip_budget' trip.pk %}"{% if here == "trip_budget" %} aria-current="page"{% endif %}>Budget</a>
