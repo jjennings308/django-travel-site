@@ -385,6 +385,32 @@
   .trips-ui .formset-row-delete {
     @apply mb-4 flex! w-fit cursor-pointer items-center gap-0.5 rounded-md px-2 py-1 font-normal text-red-700 hover:bg-red-50;
   }
+  /* The Days list on Settings. A table from sm up; on a phone each row is a small card (number beside
+     date, theme, roster, content, then Edit / Delete as 44 px targets) so nothing sits past the edge. */
+  @media (width < 40rem) {
+    .trips-ui .days-grid thead {
+      @apply sr-only;
+    }
+    .trips-ui .days-grid,
+    .trips-ui .days-grid tbody {
+      @apply block;
+    }
+    .trips-ui .days-grid tr {
+      @apply grid grid-cols-[2rem_1fr] gap-x-3 border-b border-zinc-100 py-3 last:border-b-0;
+    }
+    .trips-ui .days-grid td {
+      @apply col-start-2 border-b-0 px-0 py-0.5 text-left whitespace-normal;
+    }
+    .trips-ui .days-grid td:first-child {
+      @apply col-start-1 row-span-5;
+    }
+    .trips-ui .days-grid .row-actions {
+      @apply flex gap-2 pt-1;
+    }
+    .trips-ui .days-grid .row-actions a {
+      @apply inline-flex min-h-11 min-w-11 items-center justify-center px-2;
+    }
+  }
   .trips-ui .scroll-x {
     /* Bleeds into the page gutter (16 px on a phone, so -mx-4 there; R11 phone pass). Relative,
        so absolutely positioned bits inside (stretched links) are clipped by it, not the page. */

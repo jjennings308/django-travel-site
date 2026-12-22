@@ -3,9 +3,9 @@
 <div class="city-search relative" x-data="citySearch('{{ widget.search.config_id }}')" x-cloak @click.outside="open = false" @keydown.escape="open = false" data-city-search>
   <input type="hidden" x-bind:name="multiple ? null : name" x-bind:value="value" x-bind:data-tz="timezone" x-ref="value">
   <template x-if="multiple"><div><template x-for="city in selected" :key="city.id"><input type="hidden" :name="name" :value="city.id"></template></div></template>
-  <div class="mb-1 flex flex-wrap gap-1" x-show="multiple && selected.length">
+  <div class="mb-1 flex flex-wrap gap-1 max-sm:gap-y-3" x-show="multiple && selected.length">
     <template x-for="city in selected" :key="city.id">
-      <span class="chip inline-flex items-center gap-1 rounded-full border border-warm-300 bg-warm-50 px-2 py-0.5 text-sm"><span x-text="city.label"></span><button type="button" class="text-warm-500 hover:text-red-700" @click="remove(city)" :aria-label="'Remove ' + city.label">×</button></span>
+      <span class="chip inline-flex items-center gap-1 rounded-full border border-warm-300 bg-warm-50 px-2 py-0.5 text-sm"><span x-text="city.label"></span><button type="button" class="text-warm-500 hover:text-red-700 max-sm:-mx-3.5 max-sm:-my-2.5 max-sm:min-h-11 max-sm:min-w-11" @click="remove(city)" :aria-label="'Remove ' + city.label">×</button></span>
     </template>
   </div>
   <p class="mb-1 flex flex-wrap items-center gap-2 text-sm" x-show="!multiple && selected.length">

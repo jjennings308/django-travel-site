@@ -810,6 +810,10 @@ class TripForm(forms.ModelForm):
             "food_allowance_currency",
             "notes",
         )
+        help_texts = {
+            "status": "A label for how far along planning is. It doesn't change who can see the trip; "
+            "the trip page shows Completed on its own once the dates have passed.",
+        }
         widgets = {
             "notes": forms.Textarea(attrs={"rows": 5}),
             # A plain multi-select is a worse control than a checkbox list but
