@@ -292,3 +292,29 @@ class SettingsStatusTests(Fixture):
         from apps.trips.forms import TripForm
 
         self.assertEqual(TripForm(user=self.editor).initial["status"], Trip.Status.STARTING)
+
+
+class SettingsPageTests(Fixture):
+    """Phone-first pieces of the Settings page (trip-settings branch)."""
+
+    def html(self):
+        self.client.force_login(self.editor)
+        return self.client.get(reverse("trips:trip_settings", args=[self.trip.pk])).content.decode()
+
+    def test_status_explains_itself(self):
+        self.assertIn("A label for how far along planning is", self.html())
+
+    def test_save_says_what_it_covers_and_what_saves_itself(self):
+        html = self.html()
+        self.assertIn("data-own-pages-note", html)
+        self.assertLess(html.index("data-own-pages-note"), html.index('id="days"'))
+
+    def test_days_table_has_the_phone_layout_hooks(self):
+        html = self.html()
+        self.assertIn('class="data-grid days-grid"', html)
+        self.assertIn('class="row-actions', html)
+
+    def test_a_new_trip_has_no_own_pages_note(self):
+        self.client.force_login(self.editor)
+        html = self.client.get(reverse("trips:trip_create")).content.decode()
+        self.assertNotIn("data-own-pages-note", html)

@@ -28,8 +28,8 @@ would mean two places to fix the next time a field is added.
     <p class="form-section-lede">Name, dates and who is going.{% if not is_create %} If new dates leave days outside the trip or dates without a day, you're offered which to add or remove next.{% endif %}{% if not is_create %} Who can open the trip is on <a class="link-quiet font-medium" href="{% url 'trips:trip_people' trip.pk %}">People</a>.{% endif %}</p>
     <div class="field-grid">{{ form.as_p }}</div>
     {% if not is_create and trip.start_date %}
-      <p class="note mb-1" data-extend-link>Adding days at the start or end without moving anything already on the trip? <a class="link-quiet font-medium" href="{% url 'trips:trip_extend' trip.pk %}">Add days…</a></p>
-      <p class="note mb-4" data-shift-link>Moving the whole trip, days, journeys and stays together? <a class="link-quiet font-medium" href="{% url 'trips:trip_shift' trip.pk %}">Move the whole trip…</a></p>
+      <p class="note mb-1" data-extend-link>Adding days at the start or end without moving anything already on the trip? <a class="link-quiet inline-flex font-medium max-sm:flex max-sm:min-h-11 max-sm:items-center" href="{% url 'trips:trip_extend' trip.pk %}">Add days…</a></p>
+      <p class="note mb-4" data-shift-link>Moving the whole trip, days, journeys and stays together? <a class="link-quiet inline-flex font-medium max-sm:flex max-sm:min-h-11 max-sm:items-center" href="{% url 'trips:trip_shift' trip.pk %}">Move the whole trip…</a></p>
     {% endif %}
 
     <fieldset class="mt-2 border-t border-zinc-100 pt-5">
@@ -89,7 +89,9 @@ would mean two places to fix the next time a field is added.
   or, worse, quietly post this trip's data and navigate somewhere else.
 {% endcomment %}
 {% if not is_create %}
-  <section class="form-section mt-10 scroll-mt-32" id="days">
+  <p class="note mt-10" data-own-pages-note>Save changes above saves the trip, a traveler you add and the booklet cover. Everything below opens its own page and saves there.</p>
+
+  <section class="form-section mt-4 scroll-mt-32" id="days">
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
         <h2 class="form-section-title">Days</h2>
@@ -100,7 +102,7 @@ would mean two places to fix the next time a field is added.
 
     {% if days %}
       <div class="scroll-x">
-        <table class="data-grid">
+        <table class="data-grid days-grid">
           <thead>
             <tr>
               <th>Day</th>
@@ -124,7 +126,7 @@ would mean two places to fix the next time a field is added.
                   {{ d.meals_count }} meal{{ d.meals_count|pluralize }},
                   {{ d.sections_count }} section{{ d.sections_count|pluralize }}
                 </td>
-                <td class="text-right whitespace-nowrap">
+                <td class="row-actions text-right whitespace-nowrap">
                   <a class="link-quiet font-medium" href="{% url 'trips:day_edit' trip.pk d.pk %}?next={% url 'trips:trip_settings' trip.pk %}%23day-{{ d.pk }}">Edit</a>
                   <a class="link-quiet ml-3 font-medium hover:text-red-700" href="{% url 'trips:day_delete' trip.pk d.pk %}">Delete</a>
                 </td>
@@ -155,7 +157,7 @@ would mean two places to fix the next time a field is added.
       <a class="btn-quiet" href="{% url 'trips:confirmation_new' trip.pk %}?next={{ edit_url|urlencode }}%23loose-confirmations">Add a loose confirmation</a>
     </div>
     {% if loose_confirmations %}
-      <ul class="text-sm">{% for c in loose_confirmations %}<li class="py-1"><span class="chip">{{ c.confirmation_number }}</span> {{ c.label|default:c.provider }} <a class="link-quiet ml-2 font-medium" href="{% url 'trips:confirmation_edit' trip.pk c.pk %}?next={{ edit_url|urlencode }}%23loose-confirmations">Edit</a></li>{% endfor %}</ul>
+      <ul class="text-sm">{% for c in loose_confirmations %}<li class="py-1"><span class="chip">{{ c.confirmation_number }}</span> {{ c.label|default:c.provider }} <a class="link-quiet ml-2 font-medium max-sm:inline-flex max-sm:min-h-11 max-sm:min-w-11 max-sm:items-center max-sm:justify-center" href="{% url 'trips:confirmation_edit' trip.pk c.pk %}?next={{ edit_url|urlencode }}%23loose-confirmations">Edit</a></li>{% endfor %}</ul>
     {% endif %}
   </section>
 
@@ -170,8 +172,8 @@ would mean two places to fix the next time a field is added.
     </div>
     {% if edit_contacts or edit_infos %}
       <ul class="divide-y divide-zinc-100 rounded-lg border border-zinc-200 text-sm">
-        {% for c in edit_contacts %}<li class="flex flex-wrap items-center gap-3 px-4 py-2"><span>☎</span><span class="font-medium">{{ c.name }}</span><span class="text-zinc-500">{{ c.role }} {{ c.phone }}</span><span class="ml-auto text-zinc-500">{{ c.link_count }} link{{ c.link_count|pluralize }}</span><a class="link-quiet font-medium" href="{% url 'trips:contact_edit' trip.pk c.pk %}?next={{ edit_url|urlencode }}%23contacts-info">Edit</a></li>{% endfor %}
-        {% for i in edit_infos %}<li class="flex flex-wrap items-center gap-3 px-4 py-2"><span>ⓘ</span><span class="font-medium">{{ i.title }}</span><span class="ml-auto text-zinc-500">{{ i.link_count }} link{{ i.link_count|pluralize }}</span><a class="link-quiet font-medium" href="{% url 'trips:info_edit' trip.pk i.pk %}?next={{ edit_url|urlencode }}%23contacts-info">Edit</a></li>{% endfor %}
+        {% for c in edit_contacts %}<li class="flex flex-wrap items-center gap-3 px-4 py-2"><span>☎</span><span class="font-medium">{{ c.name }}</span><span class="text-zinc-500">{{ c.role }} {{ c.phone }}</span><span class="ml-auto text-zinc-500">{{ c.link_count }} link{{ c.link_count|pluralize }}</span><a class="link-quiet font-medium max-sm:inline-flex max-sm:min-h-11 max-sm:min-w-11 max-sm:items-center max-sm:justify-center" href="{% url 'trips:contact_edit' trip.pk c.pk %}?next={{ edit_url|urlencode }}%23contacts-info">Edit</a></li>{% endfor %}
+        {% for i in edit_infos %}<li class="flex flex-wrap items-center gap-3 px-4 py-2"><span>ⓘ</span><span class="font-medium">{{ i.title }}</span><span class="ml-auto text-zinc-500">{{ i.link_count }} link{{ i.link_count|pluralize }}</span><a class="link-quiet font-medium max-sm:inline-flex max-sm:min-h-11 max-sm:min-w-11 max-sm:items-center max-sm:justify-center" href="{% url 'trips:info_edit' trip.pk i.pk %}?next={{ edit_url|urlencode }}%23contacts-info">Edit</a></li>{% endfor %}
       </ul>
     {% else %}
       <p class="empty-state py-6">None yet.</p>
@@ -189,7 +191,7 @@ would mean two places to fix the next time a field is added.
     </div>
     {% if edit_checklists %}
       <ul class="mb-4 divide-y divide-zinc-100 rounded-lg border border-zinc-200 text-sm">
-        {% for c in edit_checklists %}<li class="flex flex-wrap items-center gap-3 px-4 py-2"><span class="font-medium">{{ c.title }}</span><span class="text-zinc-500">{{ c.get_kind_display }} · {{ c.item_count }} item{{ c.item_count|pluralize }}</span><a class="link-quiet ml-auto font-medium" href="{% url 'trips:checklist_edit' trip.pk c.pk %}">Edit</a></li>{% endfor %}
+        {% for c in edit_checklists %}<li class="flex flex-wrap items-center gap-3 px-4 py-2"><span class="font-medium">{{ c.title }}</span><span class="text-zinc-500">{{ c.get_kind_display }} · {{ c.item_count }} item{{ c.item_count|pluralize }}</span><a class="link-quiet ml-auto font-medium max-sm:inline-flex max-sm:min-h-11 max-sm:min-w-11 max-sm:items-center max-sm:justify-center" href="{% url 'trips:checklist_edit' trip.pk c.pk %}">Edit</a></li>{% endfor %}
       </ul>
     {% endif %}
     {% if checklist_templates %}
