@@ -28,7 +28,7 @@ Usage:
               <span class="text-sm font-semibold text-zinc-900">{{ comment.author_name }}</span>
               <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:"j M Y, H:i" }}</time>
               {% if comment.edited_at %}
-                <span class="text-zinc-400">(edited)</span>
+                <span class="text-zinc-500">(edited)</span>
               {% endif %}
               {% if comment.can_edit %}
                 <a class="no-print link-quiet ml-auto text-sm sm:text-xs" href="{% url 'trips:comment_edit' comment.pk %}">Edit</a>

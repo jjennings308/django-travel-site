@@ -26,7 +26,7 @@ rather than written as a row of NULLs.
 <fieldset class="form-section">
   <legend class="form-section-title float-left mb-4 w-full">
     {{ label }}
-    {% if formset.initial_form_count %}<span class="ml-1 font-normal text-zinc-400">{{ formset.initial_form_count }}</span>{% endif %}
+    {% if formset.initial_form_count %}<span class="ml-1 font-normal text-zinc-500">{{ formset.initial_form_count }}</span>{% endif %}
   </legend>
 
   {{ formset.management_form }}
@@ -40,7 +40,7 @@ rather than written as a row of NULLs.
     {% for row in formset %}
       <details class="formset-row group" {% if row.errors %}open{% endif %}>
         <summary class="formset-row-summary">
-          <svg class="size-4 shrink-0 text-zinc-400 transition group-open:rotate-90" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.17 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd"/></svg>
+          <svg class="size-4 shrink-0 text-zinc-500 transition group-open:rotate-90" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.17 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd"/></svg>
           {% if row.instance.pk %}
             <span class="min-w-0 flex-1 truncate font-medium text-zinc-900">{{ row.instance }}</span>
           {% else %}

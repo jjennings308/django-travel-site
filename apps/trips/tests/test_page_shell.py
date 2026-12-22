@@ -5,6 +5,7 @@ Reference as the home of confirmations."""
 import re
 from datetime import date, datetime, time, timedelta
 from datetime import timezone as dt_timezone
+from pathlib import Path
 from unittest import mock
 
 from django.contrib.auth import get_user_model
@@ -341,3 +342,20 @@ class AdaptTests(Fixture):
     def test_small_action_links_are_not_twelve_pixels_on_a_phone(self):
         html = self.page(self.editor).content.decode()
         self.assertNotRegex(html, r'<a class="[^"]*\blink-quiet\b[^"]*(?<!:)\btext-xs\b')
+
+
+class ColorizeTests(Fixture):
+    """Trip-page critique F7: nothing is dimmed with opacity, because that drops its text under 4.5:1."""
+
+    def test_a_planned_leg_is_not_dimmed(self):
+        TransportLeg.objects.create(trip=self.trip, mode="train", origin="A", destination="B", date=self.days[1].date)
+        html = self.page(self.editor).content.decode()
+        self.assertIn('id="leg-', html)
+        row = re.search(r'<div class="timeline-row[^"]*" id="leg-', html)
+        self.assertIsNotNone(row)
+        self.assertNotIn("opacity", row.group(0))
+
+    def test_placeholder_marks_and_notes_use_the_readable_grey(self):
+        for name in ("_comments.html", "trip_bookings.html", "trip_budget.html", "trip_map.html"):
+            path = Path(__file__).resolve().parent.parent / "templates" / "trips" / name
+            self.assertNotIn("text-zinc-400", path.read_text(encoding="utf-8"), name)

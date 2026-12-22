@@ -7,7 +7,7 @@ zone filter.
 {% endcomment %}
 {% if compact %}
 {# Compact: one timeline row on its day (U3); pass time=. Same record, same anchor. #}
-<div class="timeline-row{% if leg.is_planned %} opacity-80{% endif %}" id="leg-{{ leg.pk }}" data-panel="{% if can_edit %}{% url 'trips:leg_edit' trip.pk leg.pk %}{% else %}{% url 'trips:item_panel' trip.pk 'leg' leg.pk %}{% endif %}">
+<div class="timeline-row" id="leg-{{ leg.pk }}" data-panel="{% if can_edit %}{% url 'trips:leg_edit' trip.pk leg.pk %}{% else %}{% url 'trips:item_panel' trip.pk 'leg' leg.pk %}{% endif %}">
   <div class="timeline-time">{{ time }}</div>
   <div class="min-w-0">
     <p><span aria-hidden="true">{{ leg.icon }}</span> <span class="font-medium text-zinc-900">{{ leg.origin }} → {{ leg.destination }}</span>
@@ -24,7 +24,7 @@ zone filter.
   </div>
 </div>
 {% else %}
-<div class="card leg-row{% if leg.is_planned %} opacity-75{% endif %}" id="leg-{{ leg.pk }}" data-panel="{% if can_edit %}{% url 'trips:leg_edit' trip.pk leg.pk %}{% else %}{% url 'trips:item_panel' trip.pk 'leg' leg.pk %}{% endif %}">
+<div class="card leg-row{% if leg.is_planned %} border-dashed{% endif %}" id="leg-{{ leg.pk }}" data-panel="{% if can_edit %}{% url 'trips:leg_edit' trip.pk leg.pk %}{% else %}{% url 'trips:item_panel' trip.pk 'leg' leg.pk %}{% endif %}">
   <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
     <p class="card-title">
       {{ leg.origin }} &rarr; {{ leg.destination }}
