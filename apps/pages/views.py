@@ -178,7 +178,7 @@ SENT_BACK_DAYS = 90
 
 
 def _needs_you(user, visible_trips, today):
-    """Open to-dos on trips that haven't ended (most pressing first), finished trips waiting for a rating and the
+    """Open to-dos on trips that haven't ended (the three most pressing), finished trips waiting for a rating and the
     member's submissions sent back in the last 90 days."""
     from datetime import timedelta
 
@@ -194,7 +194,7 @@ def _needs_you(user, visible_trips, today):
         "trip"
     )
     task_count = tasks.count()
-    todos = list(tasks.order_by("priority", F("due").asc(nulls_last=True), "trip__start_date", "pk")[:5])
+    todos = list(tasks.order_by("priority", F("due").asc(nulls_last=True), "trip__start_date", "pk")[:3])
     for task in todos:
         task.url = reverse("trips:trip_todo", args=[task.trip_id])
 
