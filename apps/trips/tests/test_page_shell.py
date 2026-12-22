@@ -214,6 +214,25 @@ class TidyLinkTests(Fixture):
 
 
 class ReferenceTests(Fixture):
+    def test_a_stays_booking_number_shows_on_its_day_line_without_opening_the_day(self):
+        stay = Lodging.objects.create(
+            trip=self.trip, name="Hessischer Hof", check_in=self.days[1].date, check_out=self.days[2].date
+        )
+        Confirmation.attach_number(self.trip, "HOF-4471", stay, provider="Hessischer Hof")
+        html = self.page().content.decode()
+        self.assertIn("data-glance-booking>HOF-4471</span>", html)
+
+    def test_each_days_title_is_a_heading(self):
+        html = self.page().content.decode()
+        self.assertEqual(html.count('<h3 class="contents">'), len(self.days))
+
+    def test_confirmation_description_wraps_instead_of_collapsing(self):
+        leg = TransportLeg.objects.create(
+            trip=self.trip, mode="train", origin="A", destination="B", date=self.days[2].date
+        )
+        Confirmation.attach_number(self.trip, "DB-9", leg, provider="DB")
+        self.assertIn('class="min-w-[14rem] flex-1 text-zinc-600"', self.page().content.decode())
+
     def test_contacts_fold_away_with_their_count_and_still_open_from_a_link(self):
         Contact.objects.create(trip=self.trip, name="Hotel desk", phone="+49 1")
         Contact.objects.create(trip=self.trip, name="Taxi", phone="+49 2")
