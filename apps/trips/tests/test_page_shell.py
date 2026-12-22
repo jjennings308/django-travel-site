@@ -276,3 +276,19 @@ class ReferenceTests(Fixture):
         row = html[html.index(f'id="confirmation-{conf.pk}"') :]
         self.assertIn(f'href="#leg-{leg.pk}"', row[:2000])  # what it covers links back to the leg
         self.assertNotIn("Quick reference", html)
+
+
+class SettingsStatusTests(Fixture):
+    """Settings opens on the trip's own stage; only a new trip defaults to Starting."""
+
+    def test_settings_shows_the_saved_status(self):
+        self.trip.status = Trip.Status.FLESHING_OUT
+        self.trip.save()
+        self.client.force_login(self.editor)
+        html = self.client.get(reverse("trips:trip_settings", args=[self.trip.pk])).content.decode()
+        self.assertRegex(html, r'<option value="fleshing_out" selected>')
+
+    def test_a_new_trip_defaults_to_starting(self):
+        from apps.trips.forms import TripForm
+
+        self.assertEqual(TripForm(user=self.editor).initial["status"], Trip.Status.STARTING)

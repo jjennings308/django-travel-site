@@ -749,10 +749,13 @@ class TripForm(forms.ModelForm):
         # its first blank choice and the reader has to choose a planning stage
         # before a new trip can be saved.
         user = kwargs.pop("user", None)
-        initial = {"status": Trip.Status.STARTING}
+        initial = {}
         settings_obj = getattr(user, "settings", None) if user is not None else None
         preferred = (getattr(settings_obj, "preferred_currency", "") or "USD").upper()
         if not (kwargs.get("instance") and kwargs["instance"].pk):
+            # New trips only: `initial` beats the instance's value, so setting the status here for an
+            # existing trip made Settings open on Starting and a save reset it.
+            initial["status"] = Trip.Status.STARTING
             initial["home_currency"] = preferred  # a new trip starts in its creator's currency (E4)
         initial.update(kwargs.get("initial") or {})
         kwargs["initial"] = initial

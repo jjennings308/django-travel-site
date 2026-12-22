@@ -55,9 +55,10 @@ The trip page offline (site roadmap R6): register the worker (core/sw.js, served
             } catch (e) { if (new URL(url, location.href).origin === location.origin) failed.push(url); }
           }
           this.busy = false;
-          var pageSaved = !failed.length || (failed.length === 1 && failed[0] === "{{ booklet_url }}");
+          var pageSaved = failed.indexOf(location.pathname) === -1; // the header line is about the page; the message below names any files that failed
           if (!failed.length) this.message = "Saved. This page, the PDF booklet and the tickets open without a signal on this device.";
-          else if (pageSaved) this.message = "Saved, except the PDF booklet (it can't be made right now).";
+          else if (failed.length === 1 && failed[0] === "{{ booklet_url }}") this.message = "Saved, except the PDF booklet (it can't be made right now).";
+          else if (pageSaved) this.message = "This page is saved, but " + failed.length + " file(s) couldn't be saved. Try again with a signal.";
           else this.message = "Saved, but " + failed.length + " item(s) couldn't be saved. Try again with a signal.";
           if (pageSaved) {
             try { localStorage.setItem(this.stamp, new Date().toISOString()); } catch (e) {}
