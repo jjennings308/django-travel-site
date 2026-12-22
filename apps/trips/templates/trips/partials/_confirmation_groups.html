@@ -18,7 +18,7 @@ The trip's confirmations by kind (views.confirmation_groups), each once: Referen
               </span>
               {% if item.url %}<a class="link-quiet font-medium" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Manage booking ↗</a>{% endif %}
               {% for f in item.files.all %}<a class="link-quiet font-medium" href="{% url 'trips:confirmation_file' trip.pk f.pk %}" target="_blank" rel="noopener" title="{{ f.size_display }}">📎 {{ f.original_name }}</a>{% endfor %}
-              {% if can_edit %}<a class="link-quiet text-xs font-medium" href="{% url 'trips:confirmation_edit' trip.pk item.pk %}?next={{ request.path|urlencode }}%23confirmation-{{ item.pk }}">Edit</a>{% endif %}
+              {% if can_edit %}<a class="link-quiet text-sm sm:text-xs font-medium" href="{% url 'trips:confirmation_edit' trip.pk item.pk %}?next={{ request.path|urlencode }}%23confirmation-{{ item.pk }}">Edit</a>{% endif %}
               {% if item.notes %}<p class="w-full text-zinc-500">{{ item.notes|linebreaksbr }}</p>{% endif %}
             </li>
           {% endfor %}

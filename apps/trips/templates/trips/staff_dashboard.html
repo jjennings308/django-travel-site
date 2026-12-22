@@ -155,7 +155,7 @@
     <section class="card">
       <div class="panel-head">
         <h2 class="panel-title">People</h2>
-        <a class="link-quiet text-xs" href="{% url 'admin:accounts_user_changelist' %}">Manage</a>
+        <a class="link-quiet text-sm sm:text-xs" href="{% url 'admin:accounts_user_changelist' %}">Manage</a>
       </div>
       <dl class="stat-list">
         <div><dt>Active accounts</dt><dd>{{ stats.accounts.active }}</dd></div>
@@ -177,7 +177,7 @@
     <section class="card">
       <div class="panel-head">
         <h2 class="panel-title">Access &amp; sharing</h2>
-        <a class="link-quiet text-xs" href="{% url 'admin:trips_tripgrant_changelist' %}">Grants</a>
+        <a class="link-quiet text-sm sm:text-xs" href="{% url 'admin:trips_tripgrant_changelist' %}">Grants</a>
       </div>
       <dl class="stat-list">
         <div><dt>Trip grants</dt><dd>{{ stats.access.grants }}</dd></div>

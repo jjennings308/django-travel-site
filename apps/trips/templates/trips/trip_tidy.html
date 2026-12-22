@@ -32,7 +32,7 @@ Content clean-up review (trips:trip_tidy, U7; apps/trips/tidy.py detects, tidyin
                 {% else %}<label class="flex items-center gap-2 font-medium"><input type="checkbox" name="pick-{{ s.key }}"> Apply</label>{% endif %}
                 <span class="text-zinc-500">{{ s.where }}</span>
                 {% if s.confidence == "high" %}<span class="badge badge-mode">Exact match</span>{% endif %}
-                <button type="submit" form="dismiss-{{ s.key }}" class="link-quiet ml-auto text-xs">Not this</button>
+                <button type="submit" form="dismiss-{{ s.key }}" class="link-quiet ml-auto text-sm sm:text-xs">Not this</button>
               </div>
               <p class="mt-1 whitespace-pre-line text-zinc-500 line-through decoration-zinc-300">{{ s.before }}</p>
               <p class="mt-0.5 text-zinc-800">→ {{ s.after }}</p>

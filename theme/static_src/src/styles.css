@@ -811,5 +811,12 @@
     /* The round "?" stays small to look at; its tap area is 44 px. */
     .help-link-icon { position: relative; }
     .help-link-icon::after { content: ""; position: absolute; inset: -12px; }
+    /* Quiet links the min-height rule above skips (inside a sentence or a list row, or without
+       font-medium) and the amber "sort out" links: small to look at, 44 px to tap. The area is invisible,
+       so rows keep their height; where two links sit close, the later one takes the overlap. */
+    .trips-ui a.link-quiet:not(.font-medium), .trips-ui :is(p, li, span, .stay-line) a.link-quiet.font-medium,
+    .trips-ui a.text-amber-700 { position: relative; }
+    .trips-ui a.link-quiet:not(.font-medium)::after, .trips-ui :is(p, li, span, .stay-line) a.link-quiet.font-medium::after,
+    .trips-ui a.text-amber-700::after { content: ""; position: absolute; inset: -14px -8px; }
   }
 }

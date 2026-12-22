@@ -4,7 +4,7 @@ A split "choose one" on its day (day-first plan P5; apps/trips/options.py): each
 <div class="split-group section card border-sky-200 scroll-mt-32" id="group-{{ group.pk }}" data-split-group>
   <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
     <p class="card-title"><span aria-hidden="true">🔀</span> {{ group.prompt }} <span class="badge badge-mode">Split</span></p>
-    {% if can_edit %}<a class="link-quiet text-xs font-medium" href="{% url 'trips:group_split' trip.pk group.pk %}?next={{ request.path|urlencode }}%23group-{{ group.pk }}" data-panel-link>Change who goes</a>{% endif %}
+    {% if can_edit %}<a class="link-quiet text-sm sm:text-xs font-medium" href="{% url 'trips:group_split' trip.pk group.pk %}?next={{ request.path|urlencode }}%23group-{{ group.pk }}" data-panel-link>Change who goes</a>{% endif %}
   </div>
   {% if group.notes %}<p class="mt-1 text-sm text-zinc-600">{{ group.notes|linebreaksbr }}</p>{% endif %}
   <div class="mt-3 grid gap-3 {% if group.tracks|length == 2 %}sm:grid-cols-2{% else %}lg:grid-cols-3 sm:grid-cols-2{% endif %}">

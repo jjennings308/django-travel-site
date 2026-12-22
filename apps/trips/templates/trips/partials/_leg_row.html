@@ -15,7 +15,7 @@ zone filter.
       {% if leg.no_booking and leg.stage != "booked" %}<span class="text-xs text-zinc-500" data-no-booking-needed>no booking needed</span>{% else %}<span class="badge badge-mode">{% if leg.stage == "booked" %}Booked{% elif leg.stage == "planned" %}Planned{% else %}Scheduled{% endif %}</span>{% endif %}
       {% for c in leg.confirmation_list %}<a class="chip hover:border-zinc-400" href="#confirmation-{{ c.pk }}">{{ c.confirmation_number }}{% if c.provider %} · {{ c.provider }}{% endif %}{% if c.files.all %} · 📎{{ c.files.all|length }}{% endif %}</a> {% endfor %}
       {% if leg.cost_note %}<span class="text-xs text-zinc-500" data-cost-note>{{ leg.cost_note }}</span>{% endif %}
-      {% if can_edit %}<a class="link-quiet text-xs font-medium" href="{% url 'trips:leg_edit' trip.pk leg.pk %}?next={{ request.path|urlencode }}%23leg-{{ leg.pk }}" data-panel-link>Edit</a>{% endif %}
+      {% if can_edit %}<a class="link-quiet text-sm sm:text-xs font-medium" href="{% url 'trips:leg_edit' trip.pk leg.pk %}?next={{ request.path|urlencode }}%23leg-{{ leg.pk }}" data-panel-link>Edit</a>{% endif %}
     </p>
     {% if leg.cost is not None %}<p class="text-sm text-zinc-500">{{ leg.cost }} {{ leg.currency }}</p>{% endif %}
     {% if leg.notes %}<p class="text-sm text-zinc-500">{{ leg.notes|linebreaksbr }}</p>{% endif %}
