@@ -292,6 +292,7 @@
       <summary class="day-summary"><span class="font-semibold text-zinc-900">Checklists</span> <span class="text-sm text-zinc-600">{{ checklists|length }}</span></summary>
       <div class="day-body">
         <p class="mb-3 text-sm">{% include "partials/_help_link.html" with slug="checklists" label="checklists" text="About checklists" %}</p>
+        {% if can_comment and checklists %}<script src="{% static 'trips/checklist.js' %}"></script>{# plain, not deferred: Alpine reads checklistTick() when it starts #}{% endif %}
         <div class="space-y-3">
           {% for c in checklists %}{% include "trips/partials/_checklist.html" %}{% endfor %}
         </div>

@@ -1,5 +1,5 @@
 {% comment %}
-One checklist on the trip page (Reference, site roadmap R9). Pass trip, c (from checklists.attach: item.boxes, item.is_done, c.done / c.total), can_comment, can_edit. A tick is a form POST to trips:checklist_tick (works without JavaScript); with Alpine it flips at once and posts in the background (204).
+One checklist on the trip page (Reference, site roadmap R9). Pass trip, c (from checklists.attach: item.boxes, item.is_done, c.done / c.total), can_comment, can_edit. A tick is a form POST to trips:checklist_tick (works without JavaScript); with Alpine (trips/checklist.js) it flips at once, posts in the background and says so if it didn't save (204).
 {% endcomment %}
 <div class="card scroll-mt-32 text-sm" id="checklist-{{ c.pk }}" data-checklist>
   <div class="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
@@ -12,15 +12,18 @@ One checklist on the trip page (Reference, site roadmap R9). Pass trip, c (from 
         <span class="{% if item.is_done %}text-zinc-400 line-through{% endif %}">{{ item.text }}</span>
         {% for traveler, ticked in item.boxes %}
           {% if can_comment %}
-            <form method="post" action="{% url 'trips:checklist_tick' trip.pk item.pk %}" class="inline"
-                  x-data="{ on: {{ ticked|yesno:'true,false' }} }"
-                  @submit.prevent="const data = new FormData($el); on = !on; fetch($el.action, { method: 'POST', body: data, headers: { 'X-Requested-With': 'fetch' } }).then(r => { if (!r.ok) on = !on }).catch(() => { on = !on })">
+            <form method="post" action="{% url 'trips:checklist_tick' trip.pk item.pk %}" class="inline-flex flex-wrap items-center"
+                  x-data="checklistTick({{ ticked|yesno:'true,false' }})" @submit.prevent="save($el)">
               {% csrf_token %}
               {% if traveler %}<input type="hidden" name="traveler" value="{{ traveler.pk }}">{% endif %}
-              <input type="hidden" name="done" value="{{ ticked|yesno:'0,1' }}" :value="on ? '0' : '1'">
-              <button type="submit" class="chip" :aria-pressed="on.toString()" aria-pressed="{{ ticked|yesno:'true,false' }}" data-tick>
+              <input type="hidden" name="done" value="{{ ticked|yesno:'0,1' }}">
+              <button type="submit" class="chip" :aria-pressed="on.toString()" aria-pressed="{{ ticked|yesno:'true,false' }}" :disabled="busy" data-tick>
                 <span x-text="on ? '☑' : '☐'">{{ ticked|yesno:"☑,☐" }}</span>{% if traveler %} {{ traveler.name }}{% endif %}
               </button>
+              <span class="flex basis-full flex-wrap items-baseline gap-x-2" x-show="problem" x-cloak>
+                <span class="sbl-error mt-0 text-sm" x-text="problem" role="alert" data-tick-problem></span>
+                <button type="button" class="link-quiet text-sm font-medium sm:text-xs" @click="save($el.form)" data-tick-retry>Retry</button>
+              </span>
             </form>
           {% else %}
             <span class="chip">{{ ticked|yesno:"☑,☐" }}{% if traveler %} {{ traveler.name }}{% endif %}</span>
