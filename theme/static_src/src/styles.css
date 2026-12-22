@@ -264,6 +264,13 @@
   /* The trip's sections (ux-consistency V3, trips/partials/_trip_tabs.html): one row, scrolling sideways on a phone. */
   .trips-ui .trip-tabs {
     @apply mb-6 flex gap-1 overflow-x-auto border-b border-zinc-200 text-sm whitespace-nowrap;
+    /* A soft edge on the side with more tabs to scroll to (trip-page critique 2026-12-21, F16): the page-coloured
+       covers ride with the content and hide the edge shadows once that end is reached. */
+    background:
+      linear-gradient(to right, var(--color-warm-50) 30%, transparent) left center / 2rem 100% no-repeat local,
+      linear-gradient(to left, var(--color-warm-50) 30%, transparent) right center / 2rem 100% no-repeat local,
+      linear-gradient(to right, rgb(0 0 0 / 0.14), transparent) left center / 0.75rem 100% no-repeat scroll,
+      linear-gradient(to left, rgb(0 0 0 / 0.14), transparent) right center / 0.75rem 100% no-repeat scroll;
   }
   .trips-ui .trip-tabs a {
     @apply -mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 border-transparent px-3 py-2 font-medium text-zinc-600 transition hover:border-zinc-300 hover:text-zinc-900;

@@ -26,15 +26,13 @@
       </div>
       <div class="flex flex-wrap items-center gap-2">
         {% if can_edit %}<a class="btn-quiet" href="{% url 'trips:trip_settings' trip.pk %}" data-settings-link><i class="bi bi-gear" aria-hidden="true"></i>Settings</a>{% endif %}
-        {# Download PDF (booklet-budget BB1): the plain booklet, or with a budget page; without JavaScript both links show. #}
-        <div class="relative flex flex-wrap items-center gap-2" x-data="{ pdf: false }" @keydown.escape.window="pdf = false" @click.outside="pdf = false" data-pdf-menu>
-          <span class="btn-split"><a class="btn-quiet" href="{% url 'trips:trip_pdf' trip.pk %}" title="A printable booklet: days, confirmations, stays and contacts" data-pdf-plain><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Download PDF</a><button type="button" class="btn-quiet hidden" x-init="$el.classList.remove('hidden')" aria-label="More PDF choices" :aria-expanded="pdf" @click="pdf = !pdf"><i class="bi bi-chevron-down" aria-hidden="true"></i></button></span>
-          <a class="btn-quiet" x-show="pdf" :class="'absolute right-0 top-full z-30 mt-1 whitespace-nowrap rounded-lg border border-zinc-200 bg-white shadow-lg'" href="{% url 'trips:trip_pdf' trip.pk %}?budget=1" title="The booklet plus a page of totals and what's still to pay on each item, as of today" data-pdf-budget>PDF with budget</a>
-        </div>{% include "partials/_help_link.html" with slug="reading-your-trip" anchor="booklet" label="the PDF booklet" %}
         {# More actions menu: calendar, sharing and delete, kept out of the way (Alpine). #}
           <div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
             <button type="button" class="btn-quiet" aria-label="More actions" :aria-expanded="open" @click="open = !open" data-trip-menu><i class="bi bi-three-dots" aria-hidden="true"></i></button>
             <div class="absolute right-0 z-30 mt-1 w-72 rounded-lg border border-zinc-200 bg-white p-3 text-sm shadow-lg" x-show="open" x-cloak>
+              {# Download PDF (booklet-budget BB1) moved here from the header (trip-page critique 2026-12-21, F1): the plain booklet, or with a budget page. #}
+              <a class="link-quiet mb-2 block font-medium" href="{% url 'trips:trip_pdf' trip.pk %}" title="A printable booklet: days, confirmations, stays and contacts" data-pdf-plain><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Download PDF</a>
+              <a class="link-quiet mb-2 block font-medium" href="{% url 'trips:trip_pdf' trip.pk %}?budget=1" title="The booklet plus a page of totals and what's still to pay on each item, as of today" data-pdf-budget>PDF with budget</a>
               <a class="link-quiet mb-2 block font-medium" href="{% url 'trips:trip_calendar' trip.pk %}" title="Subscribe to this trip in Google, Apple or Outlook calendar">Add to calendar</a>
               {% if can_edit %}<a class="link-quiet mb-2 block font-medium" href="{% url 'trips:trip_tidy' trip.pk %}" title="Text that repeats a leg, stay, booking or contact recorded elsewhere" data-tidy-link>Tidy suggestions</a>{% endif %}
               {% if my_grant %}
@@ -58,6 +56,7 @@
               {% elif can_edit %}
                 <form method="post" action="{% url 'trips:trip_share' trip.pk %}">{% csrf_token %}<button type="submit" class="link-quiet font-medium" title="Make a read-only link with the trip's name, dates and outline">Share a read-only link</button></form>
               {% endif %}
+              <p class="mt-2 text-xs text-zinc-500">{% include "partials/_help_link.html" with slug="reading-your-trip" anchor="booklet" label="the PDF booklet" text="About the PDF booklet" %}</p>
               {% if can_delete %}<a class="link-quiet mt-2 block font-medium hover:text-red-700" href="{% url 'trips:trip_delete' trip.pk %}">Delete trip</a>{% endif %}
             </div>
           </div>
@@ -69,7 +68,7 @@
   {# The route strip (day-first plan, P1): the days' cities as runs, from route.runs — no queries. #}
   {% if route_runs %}
     <nav class="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" aria-label="Route" data-route-strip>
-      {% for run in route_runs %}{% if not forloop.first %}<span class="text-zinc-400" aria-hidden="true">→</span>{% endif %}<a class="link-quiet font-medium" href="#day-{{ run.first.day_number }}">{{ run.city.name }} <span class="text-zinc-500">({{ run.days|length }})</span></a>{% endfor %}
+      {% for run in route_runs %}<span class="whitespace-nowrap">{% if not forloop.first %}<span class="text-zinc-500" aria-hidden="true">→ </span>{% endif %}<a class="link-quiet font-medium" href="#day-{{ run.first.day_number }}">{{ run.city.name }} <span class="text-zinc-500">({{ run.days|length }})</span></a></span>{% endfor %}
       {% if can_edit %}<a class="link-quiet ml-2 text-xs" href="{% url 'trips:trip_route' trip.pk %}">Edit route</a>{% endif %}
     </nav>
   {% elif can_edit %}
@@ -215,7 +214,9 @@
 
     {% if trip.contacts.all %}
       {# The home of each contact (U4); items it's linked to show a one-line ☎ that links here. #}
-      <h3 class="grid-label mt-8" id="contacts">Contacts</h3>
+      <details class="about-fold mt-8" id="contacts">
+      <summary class="day-summary"><span class="font-semibold text-zinc-900">Contacts</span> <span class="text-sm text-zinc-600">{{ trip.contacts.all|length }}</span></summary>
+      <div class="day-body">
       <ul class="card divide-y divide-zinc-100 p-0 text-sm">
         {% for person in trip.contacts.all %}
           <li class="px-4 py-2.5 scroll-mt-32" id="contact-{{ person.pk }}">
@@ -233,12 +234,15 @@
           </li>
         {% endfor %}
       </ul>
+      </div>
+      </details>
     {% endif %}
 
     {% if trip.infos.all %}
       {# The home of each info note (U4): trip-wide know-how, shown in full here. #}
-      <h3 class="grid-label mt-8" id="info">Info</h3>
-      <div class="space-y-3">
+      <details class="about-fold mt-8" id="info">
+      <summary class="day-summary"><span class="font-semibold text-zinc-900">Info</span> <span class="text-sm text-zinc-600">{{ trip.infos.all|length }}</span></summary>
+      <div class="day-body space-y-3">
         {% for info in trip.infos.all %}
           <div class="card scroll-mt-32 text-sm" id="info-{{ info.pk }}">
             <div class="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -251,14 +255,20 @@
           </div>
         {% endfor %}
       </div>
+      </details>
     {% endif %}
 
     {% if checklists %}
       {# Checklists (R9): ticked here by anyone who can comment; made and edited on Edit trip. #}
-      <h3 class="grid-label mt-8" id="checklists">Checklists {% include "partials/_help_link.html" with slug="checklists" label="checklists" %}</h3>
-      <div class="space-y-3">
-        {% for c in checklists %}{% include "trips/partials/_checklist.html" %}{% endfor %}
+      <details class="about-fold mt-8" id="checklists">
+      <summary class="day-summary"><span class="font-semibold text-zinc-900">Checklists</span> <span class="text-sm text-zinc-600">{{ checklists|length }}</span></summary>
+      <div class="day-body">
+        <p class="mb-3 text-sm">{% include "partials/_help_link.html" with slug="checklists" label="checklists" text="About checklists" %}</p>
+        <div class="space-y-3">
+          {% for c in checklists %}{% include "trips/partials/_checklist.html" %}{% endfor %}
+        </div>
       </div>
+      </details>
     {% endif %}
 
     {% if not confirmation_groups and not to_book.rows and not to_book.other and not trip.contacts.all and not trip.infos.all and not checklists %}

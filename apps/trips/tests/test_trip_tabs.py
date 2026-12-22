@@ -64,8 +64,8 @@ class HeaderActionTests(Fixture):
         html = self.page(self.editor).content.decode()
         self.assertRegex(html, r'<a class="btn-quiet" href="[^"]*/settings/" data-settings-link><i class="bi bi-gear"')
         self.assertNotIn('class="btn" href="' + reverse("trips:trip_settings", args=[self.trip.pk]), html)
-        self.assertIn('aria-label="More PDF choices"', html)
-        self.assertIn('<i class="bi bi-chevron-down" aria-hidden="true"></i>', html)
+        self.assertIn("data-pdf-plain", html)  # the PDF choices live in the ⋯ menu now (critique F1)
+        self.assertNotIn("More PDF choices", html)  # and the header's split button is gone
         self.assertRegex(html, r'aria-label="More actions"[^>]*data-trip-menu><i class="bi bi-three-dots"')
         for old in ("▾</button>", "⋯</button>"):
             self.assertNotIn(old, html)
