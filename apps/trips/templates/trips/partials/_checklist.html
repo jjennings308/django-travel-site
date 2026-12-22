@@ -9,7 +9,7 @@ One checklist on the trip page (Reference, site roadmap R9). Pass trip, c (from 
   <ul class="space-y-1.5">
     {% for item in c.items.all %}
       <li class="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span class="{% if item.is_done %}text-zinc-400 line-through{% endif %}">{{ item.text }}</span>
+        <span class="{% if item.is_done %}text-zinc-500 line-through{% endif %}">{{ item.text }}</span>
         {% for traveler, ticked in item.boxes %}
           {% if can_comment %}
             <form method="post" action="{% url 'trips:checklist_tick' trip.pk item.pk %}" class="inline-flex flex-wrap items-center"

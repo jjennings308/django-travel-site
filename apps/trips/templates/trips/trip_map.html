@@ -65,7 +65,7 @@ Trip map: the days' cities in date order (numbered, joined by a line or by the t
             <i class="bi bi-house-door-fill text-violet-600"></i>
             <a class="link-quiet font-medium" href="{% url 'trips:trip_detail' trip.pk %}?item=stay-{{ stay.pk }}#stay-{{ stay.pk }}">{{ stay.name }}</a>
             {% if stay.city %}<span class="text-zinc-500">{{ stay.city.name }}</span>{% endif %}
-            {% if stay.latitude is None %}<span class="text-xs text-zinc-400" title="The address wasn't found; the pin sits on the city, or isn't shown without one">{% if stay.city %}pin on the city{% else %}not on the map{% endif %}</span>{% endif %}
+            {% if stay.latitude is None %}<span class="text-xs text-zinc-500" title="The address wasn't found; the pin sits on the city, or isn't shown without one">{% if stay.city %}pin on the city{% else %}not on the map{% endif %}</span>{% endif %}
             <span class="ml-auto text-zinc-500">{{ stay.check_in|date:"M j" }} – {{ stay.check_out|date:"M j" }}</span>
           </li>
         {% endfor %}

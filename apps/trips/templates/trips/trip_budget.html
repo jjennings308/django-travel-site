@@ -49,7 +49,7 @@ Trip budget. First the Plan (budget-estimates B2; budget_plan.plan over the trip
               <tbody>
                 {% for row in category.rows %}
                   <tr class="border-t border-zinc-100{% if row.range %} text-zinc-500{% endif %}" data-plan-row>
-                    <td class="px-4 py-2">{% if row.anchor %}<a class="link-quiet" href="{% url 'trips:trip_detail' trip.pk %}?item={{ row.anchor }}#{{ row.anchor }}">{{ row.label }}</a>{% else %}{{ row.label }}{% endif %}{% if row.line %} <span class="cursor-help text-zinc-400" title="{{ row.line }}" aria-label="{{ row.line }}" data-plan-line>ⓘ</span>{% endif %}</td>
+                    <td class="px-4 py-2">{% if row.anchor %}<a class="link-quiet" href="{% url 'trips:trip_detail' trip.pk %}?item={{ row.anchor }}#{{ row.anchor }}">{{ row.label }}</a>{% else %}{{ row.label }}{% endif %}{% if row.line %} <span class="cursor-help text-zinc-500" title="{{ row.line }}" aria-label="{{ row.line }}" data-plan-line>ⓘ</span>{% endif %}</td>
                     <td class="px-4 py-2 whitespace-nowrap text-zinc-500">{% if row.day %}Day {{ row.day.day_number }}{% endif %}</td>
                     <td class="px-4 py-2 text-right tabular-nums whitespace-nowrap">{% if row.range %}{{ row.range.0|floatformat:"2g" }}–{{ row.range.1|floatformat:"2g" }}{% elif row.estimated is not None %}{{ row.estimated|floatformat:"2g" }}{% else %}—{% endif %}</td>
                     <td class="px-4 py-2 text-right tabular-nums whitespace-nowrap">{% if row.booked is not None %}{{ row.booked|floatformat:"2g" }}{% else %}—{% endif %}</td>

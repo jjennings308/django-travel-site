@@ -42,7 +42,7 @@ Bookings (trips:trip_bookings, day-first plan P7): the trip's confirmations, wha
                 <td class="whitespace-nowrap">{% if row.day %}<a class="link-quiet" href="{{ trip_url }}#day-{{ row.day.day_number }}">Day {{ row.day.day_number }}</a>{% else %}<span class="text-amber-700" data-not-on-a-day>{% if row.kind == "stay" %}Outside the trip's days{% else %}Not on any day{% endif %}</span>{% endif %}</td>
                 <td class="text-zinc-500">{{ row.what }}</td>
                 <td><a class="link-quiet font-medium text-zinc-900" href="{{ trip_url }}?item={{ row.anchor }}#{{ row.anchor }}" data-item-link>{{ row.label }}</a> <span class="text-zinc-500">{{ row.detail }}</span></td>
-                <td>{% for c in row.confirmations %}<a class="chip" href="#confirmation-{{ c.pk }}">{{ c.confirmation_number }}{% if c.provider %} · {{ c.provider }}{% endif %}</a> {% empty %}<span class="text-zinc-400">—</span>{% endfor %}</td>
+                <td>{% for c in row.confirmations %}<a class="chip" href="#confirmation-{{ c.pk }}">{{ c.confirmation_number }}{% if c.provider %} · {{ c.provider }}{% endif %}</a> {% empty %}<span class="text-zinc-500">—</span>{% endfor %}</td>
               </tr>
             {% endfor %}
           </tbody>
