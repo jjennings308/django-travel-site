@@ -77,7 +77,7 @@ def load(trip):
     return days, legs, activities, meals, stays
 
 
-def build(trip, viewer=None, mine=False):
+def build(trip, viewer=None, mine=False):  # noqa: C901  # revisit
     """The trip's calendar as bytes."""
     days, legs, activities, meals, stays = load(trip)
     by_id = {day.pk: day for day in days}

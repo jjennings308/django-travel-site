@@ -79,7 +79,7 @@ class Plan:
         return " → ".join(f"{city.name} ({nights})" for city, nights in self.stops)
 
 
-def plan(trip, stops, days, legs, stays, extend=False):
+def plan(trip, stops, days, legs, stays, extend=False):  # noqa: C901  # revisit
     """Lay ``stops`` [(city, nights)] over ``trip``'s dates. ``days``, ``legs`` and ``stays`` are
     the trip's current rows (lists); nothing is saved."""
     result = Plan(stops=stops, dates=[])
@@ -134,7 +134,7 @@ def plan(trip, stops, days, legs, stays, extend=False):
     return result
 
 
-def apply(trip, route, replace=False, make_legs=True, make_stays=True):
+def apply(trip, route, replace=False, make_legs=True, make_stays=True):  # noqa: C901
     """Save ``route`` (a ``Plan``). Returns counts: days set, days made, legs, stays."""
     from . import currencies, trip_cities
     from .changes import batch

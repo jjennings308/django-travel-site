@@ -474,7 +474,7 @@ class Importer:
             raise ValueError("matches several cities; add the country or region")
         return cities.first()
 
-    def _convert(self, how, form_field, value, cells):
+    def _convert(self, how, form_field, value, cells):  # noqa: C901  # revisit
         if how == "text":
             return value
         if how == "number":
@@ -574,7 +574,7 @@ class Importer:
         return tags
 
     # ---- matching an existing item --------------------------------------
-    def _existing(self, cells, data):
+    def _existing(self, cells, data):  # noqa: C901
         model = self.spec.model
         if self.kind == "country":
             matches = (
@@ -653,7 +653,7 @@ class Importer:
         return {k: v for k, v in data.items() if v is not None and v != []}
 
     # ---- main ------------------------------------------------------------
-    def parse(self):
+    def parse(self):  # noqa: C901  # revisit
         reader = csv.DictReader(io.StringIO(self.text.lstrip("﻿")))
         if not reader.fieldnames:
             self.file_errors.append("The file is empty.")

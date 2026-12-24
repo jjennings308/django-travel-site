@@ -401,7 +401,7 @@ class LocalLegTimeMixin:
                 return arrival
         return None
 
-    def clean_local_leg_times(self):
+    def clean_local_leg_times(self):  # noqa: C901
         """Derive the UTC fields and check the leg does not run backwards."""
         form_date = self.cleaned_data.get("date")
         dep_raw = self.cleaned_data.get("departure_local")
@@ -1271,7 +1271,7 @@ class TransportLegForm(CostFieldsMixin, SyncsTripCitiesMixin, LocalLegTimeMixin,
             self.add_error(field, "Give this leg's time zones so the return time can be converted.")
         return converted
 
-    def _clean_return(self, cleaned_data):
+    def _clean_return(self, cleaned_data):  # noqa: C901
         """The return leaves from this leg's destination zone and arrives in its origin zone.
         With no return times it is a planned return on ``return_date``."""
         dep_raw = cleaned_data.get("return_departure_local")

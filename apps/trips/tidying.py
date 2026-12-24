@@ -224,7 +224,7 @@ def _to_catalogue(trip, c, user):
     section.delete()
 
 
-def _apply_one(trip, s, action, user=None):
+def _apply_one(trip, s, action, user=None):  # noqa: C901  # revisit
     c = s.change
     op = c["op"]
     if op == "remove_line":

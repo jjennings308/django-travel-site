@@ -48,7 +48,7 @@ class Command(BaseCommand):
 
         return None
 
-    def handle(self, *args, **options):
+    def handle(self, *args, **options):  # noqa: C901
         if options.get("skip_detailed", False):
             self.stdout.write(self.style.WARNING("Skipped (per --skip-detailed)."))
             return

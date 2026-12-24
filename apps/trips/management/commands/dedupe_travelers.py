@@ -47,7 +47,7 @@ class Command(BaseCommand):
             help="Actually write to the database. Without this, nothing is saved.",
         )
 
-    def handle(self, *args, **options):
+    def handle(self, *args, **options):  # noqa: C901
         pairs, skipped = self._plan()
 
         for donor, keeper, info in pairs:

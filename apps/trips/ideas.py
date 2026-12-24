@@ -114,7 +114,7 @@ def fits(idea, group):
     return group.kind in ("any", choice_kind(idea))
 
 
-def fill_option(idea, option):
+def fill_option(idea, option):  # noqa: C901
     """Copy an idea into an option of a typed choice (T3): its notes, and its catalogue link in the field the
     choice's kind asks for — a stay its place or city, a meal its place, an activity its place, activity or
     event, a journey its place's name as where to — else the place's name typed. Pick then makes the item

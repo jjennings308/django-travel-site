@@ -24,7 +24,7 @@ class Command(BaseCommand):
             help="Also set the city on days a stay covers that have none (no lookups needed)",
         )
 
-    def handle(self, *args, trip=None, retry=False, fill_days=False, **options):
+    def handle(self, *args, trip=None, retry=False, fill_days=False, **options):  # noqa: C901
         stays = Lodging.objects.filter(latitude__isnull=True).exclude(address="")
         if trip:
             stays = stays.filter(trip_id=trip)

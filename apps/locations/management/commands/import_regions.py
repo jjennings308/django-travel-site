@@ -82,7 +82,7 @@ class Command(BaseCommand):
 
         return None
 
-    def handle(self, *args, **options):
+    def handle(self, *args, **options):  # noqa: C901  # revisit
         only_missing = options.get("only_missing", False)
         ensure_national = options.get("ensure_national", False)
         continents = options.get("include_continents")

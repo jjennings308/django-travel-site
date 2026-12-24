@@ -58,7 +58,7 @@ def _people_context(request, trip, actor_role, can_invite, form=None):
 
 
 @login_required
-def trip_people(request, pk):
+def trip_people(request, pk):  # noqa: C901  # revisit
     trip = get_object_or_404(Trip.objects.visible_to(request.user), pk=pk)
     caps = trip.capabilities_for(request.user)
     if "view" not in caps:

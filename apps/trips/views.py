@@ -688,7 +688,7 @@ def _closable_offer(trip, item, back):
 PANEL_KINDS = ("leg", "stay", "activity", "meal", "section", "day", "task")
 
 
-def _find_on_days(context, kind, item_pk):
+def _find_on_days(context, kind, item_pk):  # noqa: C901
     """(item, its day) from the trip page context, or (None, None)."""
     trip, days = context["trip"], context["days"]
     if kind == "task":
@@ -1258,7 +1258,7 @@ def _date_param(value):
 
 
 @login_required
-def trip_shift(request, pk):
+def trip_shift(request, pk):  # noqa: C901
     """Move the whole trip by N days (editors; shift-and-reorder DR1, ``apps/trips/reschedule.py``): a new start
     date → Preview (nothing saved) → Apply. With ``?moved_from=`` (from the fit-the-days page, after Settings saved a
     new start date) only the contents move, by the difference."""
@@ -3418,7 +3418,7 @@ def _item_links_context(trip, kind, item):
 
 
 @login_required
-def item_links(request, pk, kind, item_pk):
+def item_links(request, pk, kind, item_pk):  # noqa: C901
     """The contacts and info notes on one item — a leg, stay, activity, meal, section or day —
     added and removed here like its confirmations (editors). Unlinking never deletes."""
     from .forms import QuickContactForm, QuickInfoForm

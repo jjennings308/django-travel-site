@@ -154,7 +154,7 @@ class Filters:
         return [k for k in kinds if not self.kind or k == self.kind]
 
 
-def _published(kind, user, filters):
+def _published(kind, user, filters):  # noqa: C901  # revisit
     approved = {"approval_status": ApprovalStatus.APPROVED}
     country = filters.country
     if kind == "country":

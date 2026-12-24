@@ -15,9 +15,12 @@ extend-exclude = [
 
 [tool.ruff.lint]
 # E/W: pycodestyle, F: pyflakes, I: import sorting.
-select = ["E", "F", "I", "W"]
+select = ["E", "F", "I", "W", "C901"]
 # Long prose, URLs and template strings that cannot be split; the formatter owns code width.
 ignore = ["E501"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
 
 [tool.ruff.lint.isort]
 known-first-party = ["apps", "config"]
@@ -28,3 +31,6 @@ known-first-party = ["apps", "config"]
 "**/__init__.py" = ["F401"]
 # Split settings deliberately re-export everything from base with `import *`.
 "config/settings/*.py" = ["F403", "F405"]
+# Optional: allow slightly more branching in test helpers/fixtures.
+"**/tests/**/*.py" = ["C901"]
+"**/test_*.py" = ["C901"]

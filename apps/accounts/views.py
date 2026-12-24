@@ -78,7 +78,7 @@ def _signup_allowed(request):
     return bool(request.session.get(SIGNUP_SESSION_KEY, 0) > time.time()), None
 
 
-def register(request):
+def register(request):  # noqa: C901
     """Handle user registration. ``?next=`` survives the verification email (back to the page
     that sent the person here, e.g. a trip invite); ``?email=`` pre-fills the address.
     While ``SIGNUP_MODE`` is "invite" only a trip invite or a sign-up code lets someone in."""

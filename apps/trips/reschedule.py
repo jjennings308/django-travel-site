@@ -97,7 +97,7 @@ def _label(item):
 # ------------------------------------------------------------------------------------------------ preview
 
 
-def shift_plan(trip, n, move_trip=True, new_end=None, keep_booked=False):
+def shift_plan(trip, n, move_trip=True, new_end=None, keep_booked=False):  # noqa: C901  # revisit
     """What moving the trip by ``n`` days would do (nothing saved). See the module docstring. ``new_end``: the
     trip's end date would become this too (``shift``'s keep-the-length case). ``keep_booked``: leave the journey
     and stay items a confirmation covers on their booked dates (the rest of the trip still moves)."""
@@ -286,7 +286,7 @@ def _urgent_days():
 # ------------------------------------------------------------------------------------------------- apply
 
 
-def shift(trip, n, user=None, move_due=False, booking_todos=True, move_trip=True, new_end=None, keep_booked=False):
+def shift(trip, n, user=None, move_due=False, booking_todos=True, move_trip=True, new_end=None, keep_booked=False):  # noqa: C901  # revisit
     """Move the trip by ``n`` days (see the module docstring). ``new_end`` (with ``move_trip=False``): also set the
     trip's end date — the fit page's "keep the length" after Settings moved only the start (DR3); undo puts it back.
     ``keep_booked``: leave the journeys and stays a confirmation covers on their booked dates (DR4); the rest of
@@ -531,7 +531,7 @@ def is_move(change):
     return bool(change.before) and any(key in change.before for key in ("shift", "reorder", "extend"))
 
 
-def undo_move(change, user=None):
+def undo_move(change, user=None):  # noqa: C901
     """Put back what ``shift``, ``reorder`` or ``extend`` did. Returns the to-dos kept (edited or done since)."""
     from . import changes, day_fit
     from .models import Trip
@@ -741,7 +741,7 @@ def _stay_suggestion(stay, night_days, new):
     }
 
 
-def _moves(trip, all_days, new):
+def _moves(trip, all_days, new):  # noqa: C901
     """What giving each day its ``new`` date (pk → date) moves: the journeys on a moved day's date (wall clock kept),
     the stays whose nights' days all moved together, still next to each other and in order, the stays left behind
     (``kept``, each with what it now covers and a suggestion) and the bookings linked to anything that moved."""
@@ -826,7 +826,7 @@ def _listed(names):
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
-def reorder_plan(trip, order, days=None):
+def reorder_plan(trip, order, days=None):  # noqa: C901
     """What putting the days in ``order`` would do (nothing saved). ``days``: the trip page's days (from
     ``views._trip_page_context``) for the event and closed-day warnings; the moves themselves come from the
     database, so undecided choices' journeys move too."""
