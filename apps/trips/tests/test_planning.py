@@ -9,15 +9,10 @@ trip back to "starting" every time the parser was fixed.
 """
 
 import importlib
-import io
-import tempfile
-from contextlib import redirect_stdout
 from datetime import date, datetime
 
 from django.contrib.admin.sites import AdminSite
 from django.contrib.auth import get_user_model
-from django.core.management import call_command
-from django.core.management.base import CommandError
 from django.db import connection
 from django.db.models import Count, Q
 from django.test import RequestFactory, TestCase
@@ -38,7 +33,6 @@ from apps.trips.models import (
     Traveler,
     Trip,
 )
-from apps.trips.tests.test_docx_import import build_document, run_import
 
 User = get_user_model()
 
@@ -214,54 +208,6 @@ class StatusDataMigrationTests(TestCase):
         self.module.mark_ready(self.apps, None)
         self.module.unmark_ready(self.apps, None)
         self.assertEqual(Trip.objects.get().status, Trip.Status.STARTING)
-
-
-class ImportStatusFlagTests(TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.path = build_document(self._tmp.name)
-
-    def test_defaults_to_starting(self):
-        run_import(self.path, apply=True)
-        self.assertEqual(Trip.objects.get().status, Trip.Status.STARTING)
-
-    def test_explicit_status_is_saved(self):
-        run_import(self.path, apply=True, status=Trip.Status.CONFIRMING)
-        self.assertEqual(Trip.objects.get().status, Trip.Status.CONFIRMING)
-
-    def test_dry_run_reports_the_status_it_would_save(self):
-        out = io.StringIO()
-        with redirect_stdout(out):
-            call_command(
-                "import_itinerary",
-                str(self.path),
-                status=Trip.Status.FLESHING_OUT,
-            )
-        self.assertIn("fleshing_out", out.getvalue())
-        self.assertIn("from --status", out.getvalue())
-        self.assertEqual(Trip.objects.count(), 0)
-
-    def test_replace_inherits_the_previous_status(self):
-        run_import(self.path, apply=True, status=Trip.Status.READY_TO_GO)
-        run_import(self.path, apply=True, replace=True)
-        self.assertEqual(Trip.objects.get().status, Trip.Status.READY_TO_GO)
-
-    def test_explicit_status_overrides_on_replace(self):
-        run_import(self.path, apply=True, status=Trip.Status.READY_TO_GO)
-        run_import(self.path, apply=True, replace=True, status=Trip.Status.STARTING)
-        self.assertEqual(Trip.objects.get().status, Trip.Status.STARTING)
-
-    def test_dry_run_does_not_inherit_without_replace(self):
-        run_import(self.path, apply=True, status=Trip.Status.READY_TO_GO)
-        out = io.StringIO()
-        with redirect_stdout(out):
-            call_command("import_itinerary", str(self.path))
-        self.assertIn("default", out.getvalue())
-
-    def test_unknown_status_is_rejected(self):
-        with self.assertRaises(CommandError):
-            run_import(self.path, apply=True, status="nonsense")
 
 
 class TripAdminTests(TestCase):

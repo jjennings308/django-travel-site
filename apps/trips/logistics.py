@@ -1,7 +1,6 @@
 """Read the travel rows of a day's logistics table (``Section`` type ``logistics_table``).
 
-Pure, like ``docx_import``: no Django, no database. Itineraries written by hand (and the
-Europe draft, see ``docx_europe``) describe hops as table rows such as::
+Pure: no Django, no database. Itineraries written by hand describe hops as table rows such as::
 
     Transport Leg              | Train                      | Time     | Notes
     Butzbach → Frankfurt Hbf   | RE30 / Mittelhessen-Express| ~45 min  | Frequent service...

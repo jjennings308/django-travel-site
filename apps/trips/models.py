@@ -885,7 +885,7 @@ class TransportLeg(models.Model):
     # The day it happens. Set from the local departure when there is one; on its own for a
     # *planned* leg whose times aren't known yet (an itinerary that only says "~45 min").
     date = models.DateField(null=True, blank=True)
-    # Blank while planned (``is_planned``); never invented -- see docx_europe's docstring.
+    # Blank while planned (``is_planned``); never invented : no invented times.
     departure_at = models.DateTimeField(null=True, blank=True)
     arrival_at = models.DateTimeField(null=True, blank=True)
     # Confirmations attached to this leg (``ConfirmationLink``, like comments); the relation

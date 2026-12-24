@@ -7,8 +7,7 @@ count: a trip is 17 days and ~70 sections, so an unprefetched page is a hundred
 queries, and that is exactly the kind of thing that looks fine locally and
 falls over on the box.
 
-The section payloads are built by hand rather than imported, so a change to
-``docx_import`` cannot quietly move these expectations.
+The section payloads are built by hand, so these expectations don't move with other code.
 """
 
 import re

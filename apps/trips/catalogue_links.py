@@ -13,8 +13,6 @@ suggestion — offered, never linked automatically; "Not this one" stores a ``Ti
 import re
 import unicodedata
 
-from django.db.models import Q
-
 from .forms import catalogue_activities, catalogue_events, catalogue_places
 from .models import Meal, Section, TidyDismissal
 
@@ -130,35 +128,3 @@ def link(trip, item, target_kind, target_pk):
     setattr(item, target_kind, target)
     item.save(update_fields=[target_kind])
     return True
-
-
-def import_matches(parsed_days):
-    """For ``import_itinerary``'s dry run: meal names and section titles that exactly match an approved
-    catalogue place or published activity anywhere (the new trip has no cities yet). Yields
-    (day_number, what, name, label) — never links anything."""
-    from apps.activities.models import Activity
-    from apps.approval_system.models import ApprovalStatus
-    from apps.locations.models import POI
-
-    wanted = {}
-    for day in parsed_days:
-        number = day.get("day_number")
-        for meal in day.get("meals") or []:
-            wanted.setdefault(normalise(meal.get("name")), []).append((number, "meal", meal.get("name")))
-        for section in day.get("sections") or []:
-            content = section.get("content") or {}
-            title = content.get("heading") or section.get("title")
-            wanted.setdefault(normalise(title), []).append((number, "section", title))
-    wanted.pop("", None)
-    if not wanted:
-        return []
-    names = {name for rows in wanted.values() for _, _, name in rows}
-    exact = Q()
-    for name in names:
-        exact |= Q(name__iexact=name.strip())
-    found = {}
-    for poi in POI.objects.filter(exact, approval_status=ApprovalStatus.APPROVED).select_related("city"):
-        found.setdefault(normalise(poi.name), []).append(f"place {poi.name}, {poi.city.name}")
-    for activity in Activity.get_public_activities().filter(exact):
-        found.setdefault(normalise(activity.name), []).append(f"activity {activity.name}")
-    return [(number, what, name, " / ".join(found[key])) for key in found for number, what, name in wanted.get(key, [])]
