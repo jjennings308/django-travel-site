@@ -30,7 +30,7 @@ Fill in **The trip** and click **Create trip**:
 | Destination | Where it is, such as "Taos / Angel Fire, New Mexico". A shared link uses this, never the name. |
 | Cities | The catalogue cities the trip visits, as chips: type to add one, × to remove it. You rarely need to: every city a day, stay or journey uses is added by itself, and a city something uses can't be removed ("Munich is used by Day 3, Hotel Laimer Hof"). |
 | Start date, End date | The first and last day. |
-| Travelers | Who's going. Use **Add a traveler** below if a name is missing. |
+| Travelers | Who's going. Tick them. The list is you and the people on trips you can open; use **Add someone who isn't listed** below for anyone else. |
 | Budget, Structure, Status | The budget level, the kind of trip, and how far planning has got (Starting → Planning → Confirming → Ready to go). |
 | Notes | Anything for the whole trip. |
 

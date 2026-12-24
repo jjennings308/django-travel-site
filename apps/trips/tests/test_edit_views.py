@@ -139,7 +139,8 @@ class TripCreateTests(TripEditingFixture):
     def test_a_repeated_traveler_name_is_reused_not_duplicated(self):
         # Two rows called "Ada" would put one person on the roster twice and
         # make a split day naming one of them look like a split from the group.
-        Traveler.objects.create(name="Ada Lovelace")
+        self.trip.travelers.add(Traveler.objects.create(name="Ada Lovelace"))
+        TripGrant.objects.create(trip=self.trip, user=self.alice, role=TripRole.EDITOR)
         self.give(self.alice, Role.CREATOR)
         self.client.force_login(self.alice)
         self.client.post(

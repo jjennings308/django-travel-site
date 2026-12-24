@@ -313,9 +313,16 @@
   /* as_p puts the errorlist before the field it is about. */
   .trips-ui ul.errorlist + p input,
   .trips-ui ul.errorlist + p select,
-  .trips-ui ul.errorlist + p textarea {
+  .trips-ui ul.errorlist + p textarea,
+  .trips-ui [data-field]:has(.errorlist) :is(input, select, textarea) {
     @apply border-red-400;
   }
+
+  /* A group of tick boxes (who's going) is named by a legend, styled as a label. */
+  .trips-ui form fieldset > legend { @apply mb-1 text-sm font-semibold text-warm-700; }
+
+  .trips-ui form [data-field] fieldset label { @apply font-normal; }
+  .trips-ui form [data-field] .helptext { @apply mt-0 mb-1.5; }
 
   /* Short fields sit two to a row; anything multi-line takes the full width.
      Works on as_p's <p>s and on _form_fields.html's <div>s alike. */
