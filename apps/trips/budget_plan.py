@@ -136,7 +136,7 @@ class _Money:
         return conversion.amount
 
 
-def plan(context, target, expenses=()):
+def plan(context, target, expenses=()):  # noqa: C901  # revisit
     """The Budget page's Plan (B2) from the trip page's context (``views._trip_page_context``: only what counts,
     each item's ``confirmation_list``, the option groups), in ``target``.
 
@@ -415,7 +415,7 @@ def allowance_row(trip, days, cash):
     }
 
 
-def _totals(rows, expenses, cash, everyone, target):
+def _totals(rows, expenses, cash, everyone, target):  # noqa: C901
     """Categories with their rows and totals, the overall totals and each traveller's share against what they paid."""
     zero = Decimal("0.00")
     categories = []

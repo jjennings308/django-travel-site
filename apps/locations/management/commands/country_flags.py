@@ -23,7 +23,7 @@ class Command(BaseCommand):
         parser.add_argument("--dry-run", action="store_true", help="Print what would change; save nothing.")
         parser.add_argument("--country", help="One country's two-letter code.")
 
-    def handle(self, *args, dry_run=False, country=None, **options):
+    def handle(self, *args, dry_run=False, country=None, **options):  # noqa: C901
         from django.conf import settings
 
         if not getattr(settings, "COUNTRY_FLAGS_ENABLED", True):

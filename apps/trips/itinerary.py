@@ -123,7 +123,7 @@ MODE_ICONS = {
 ACTIVITY_ICONS = {"tour": "🧭", "entry": "🎟", "ticket": "🎫", "table": "🍽", "car_hire": "🚙", "other": "•"}
 
 
-def overview(days, not_booked=(), tasks=()):
+def overview(days, not_booked=(), tasks=()):  # noqa: C901
     """Each day at a glance — its summary line on the web (see the module docstring). ``not_booked`` is
     ``booking_tasks.not_booked``'s list and ``tasks`` the trip's tasks after
     ``booking_tasks.attach`` (``task.item_day``)."""
@@ -274,7 +274,7 @@ def _day_of(item, days_by_date):
     return getattr(item, "day", None)
 
 
-def attach_links(trip, days):
+def attach_links(trip, days):  # noqa: C901
     """Resolve the trip's prefetched ``item_links`` against the rows already loaded (see the
     module docstring); no queries."""
     days_by_date = {day.date: day for day in days if day.date}

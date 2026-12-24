@@ -110,7 +110,7 @@ class EventForm(PictureFormMixin, forms.ModelForm):
             if isinstance(widget, forms.Select) and not isinstance(widget, forms.CheckboxInput):
                 widget.attrs.setdefault("class", "sbl-input")
 
-    def clean(self):
+    def clean(self):  # noqa: C901
         cleaned = super().clean()
         if not cleaned.get("category"):
             activity = cleaned.get("related_activity")

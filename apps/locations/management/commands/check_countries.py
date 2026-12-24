@@ -43,7 +43,7 @@ class Command(BaseCommand):
             "--email", action="store_true", help="Also email the differences to DJANGO_ADMINS (then exit 0)."
         )
 
-    def handle(self, *args, country=None, email=False, **options):
+    def handle(self, *args, country=None, email=False, **options):  # noqa: C901
         try:
             theirs = restcountries.fetch(getattr(settings, "RESTCOUNTRIES_API_KEY", ""), alpha_2=country)
         except restcountries.ApiError as error:

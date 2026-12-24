@@ -580,7 +580,7 @@ def undo(change):
     return item
 
 
-def restore(change, actor=None):
+def restore(change, actor=None):  # noqa: C901  # revisit
     """Bring a removed leg, stay, activity, meal or section back with its links. A section of a type
     retired since (a phase, callout, free text or choose your adventure) comes back as a note."""
     from django.contrib.contenttypes.models import ContentType

@@ -130,7 +130,7 @@ def plan(trip, sections, city_for=None):
     return plans
 
 
-def apply(trip, plans, chosen):
+def apply(trip, plans, chosen):  # noqa: C901
     """Carry out ``plans``. ``chosen`` maps ``(section_pk, row)`` to the reviewed values for
     each ticked row (``date``, ``mode``, ``origin``, ``destination``, ``origin_city``,
     ``destination_city``, ``operator``, ``notes``, ``duration``); rows not in it are left as

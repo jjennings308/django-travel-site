@@ -11,7 +11,7 @@ the leg quick add, the table conversion, the stays' day fill and the route build
 from .models import Day, Lodging, Meal, Section, TransportLeg, TripActivity
 
 
-def _uses(trip):
+def _uses(trip):  # noqa: C901
     """(city id, what uses it) pairs, a handful of queries whatever the trip's size."""
     for number, city_id in Day.objects.filter(trip=trip, city__isnull=False).values_list("day_number", "city_id"):
         yield city_id, f"Day {number}"

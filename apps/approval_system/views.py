@@ -123,7 +123,7 @@ def queue_detail(request, queue_slug):
 
 
 @staff_only
-def review_item(request, content_type_id, object_id):
+def review_item(request, content_type_id, object_id):  # noqa: C901
     """
     Review a specific item (works for any approvable model).
     """

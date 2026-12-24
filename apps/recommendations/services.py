@@ -56,7 +56,7 @@ def _card(obj, kind, tag, description):
     }
 
 
-def for_user(goals, limit=3):
+def for_user(goals, limit=3):  # noqa: C901
     """Up to ``limit`` suggestion dicts (tag, title, description, image_url, url, kind, obj)."""
     today = timezone.localdate()
     scored = []

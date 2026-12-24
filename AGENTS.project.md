@@ -171,3 +171,25 @@ patterns into new code.
 - Staff privileges inside member pages (auto-approving their own submissions, seeing pending catalogue items, the
   header's staff links) still check the `is_staff` flag, not the Staff group. Accounts 0020 put every active
   `is_staff` user in the group, so today they match; move a check to `User.can_access_staff` when you touch it.
+- **Complex functions** (ruff `C901`, limit 10; decided by James 2026-12-24): these scored over 15 and are marked
+  `# noqa: C901  # revisit` to be simplified. Functions scoring 11–15 carry a plain `# noqa: C901`. Don't add
+  either mark to new code.
+  - 32: `_convert` (`apps/admin_tools/importers.py`)
+  - 30: `_apply_one` (`apps/trips/tidying.py`)
+  - 23: `handle` (`apps/locations/management/commands/import_regions.py`)
+  - 22: `parse` (`apps/admin_tools/importers.py`)
+  - 20: `plan` (`apps/trips/budget_plan.py`)
+  - 19: `shift` (`apps/trips/reschedule.py`)
+  - 18: `shift_plan` (`apps/trips/reschedule.py`)
+  - 18: `attach` (`apps/trips/options.py`)
+  - 18: `build` (`apps/trips/calendar.py`)
+  - 17: `plan` (`apps/trips/route.py`)
+  - 17: `trip_people` (`apps/trips/people_views.py`)
+  - 16: `restore` (`apps/trips/changes.py`)
+  - 16: `_published` (`apps/pages/search.py`)
+
+## Visual UI Review
+- Do not use `curl` for authenticated staging or public UI checks.
+- Run `~/.claude-browser/ui-shot.sh <staging|public> <route> [out_file]` to capture screenshots.
+- Open the resulting PNG with the `Read` tool before reporting layout, contrast, overflow, or login-redirect issues.
+- Re-run `~/.claude-browser/ui-shot.sh` after CSS/template fixes to verify.

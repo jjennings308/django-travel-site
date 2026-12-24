@@ -179,7 +179,7 @@ def _per_person(groups):
             group.cheapest = min(priced, key=lambda p: (p[0].per_person, p[0].order, p[0].pk))[0]
 
 
-def attach(trip, days, viewer=None, groups=None):
+def attach(trip, days, viewer=None, groups=None):  # noqa: C901  # revisit
     """See the module docstring. ``days`` are the trip page's days (with their prefetched lists)."""
     from .costs import people_for
 
@@ -297,7 +297,7 @@ def _city_of(option):
     return None
 
 
-def make_item(option):
+def make_item(option):  # noqa: C901
     """Copy a typed option into the real item on its choice's day (once: decision 1, no sync), saved inside
     the option so it counts exactly while the option does, and remember it in ``option.made``. Returns
     the item, or None for an "Anything" choice. ``Option.made`` set already → that item (picking again reuses

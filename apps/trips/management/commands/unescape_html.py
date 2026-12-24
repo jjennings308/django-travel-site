@@ -97,7 +97,7 @@ class Command(BaseCommand):
             help=("Only inspect models whose database table starts with this. Repeatable. Defaults to 'trips_'."),
         )
 
-    def handle(self, *args, **options):
+    def handle(self, *args, **options):  # noqa: C901
         prefixes = options["table_prefix"] or ["trips_"]
         apply = options["apply"]
 

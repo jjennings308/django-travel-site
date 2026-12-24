@@ -38,7 +38,7 @@ class Command(BaseCommand):
             help="Show what would be updated without making changes",
         )
 
-    def handle(self, *args, **options):
+    def handle(self, *args, **options):  # noqa: C901
         overwrite = options["overwrite"]
         dry_run = options["dry_run"]
 

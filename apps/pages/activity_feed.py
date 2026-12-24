@@ -62,7 +62,7 @@ def _at(day):
     return timezone.make_aware(datetime.combine(day, time(12)))
 
 
-def feed(owner, viewer, limit=SHOWN):
+def feed(owner, viewer, limit=SHOWN):  # noqa: C901
     own = viewer.is_authenticated and viewer.pk == owner.pk
     entries = []
     goals = (

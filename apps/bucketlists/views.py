@@ -526,7 +526,7 @@ def suggest(request):
 
 @login_required
 @require_POST
-def link_item(request, pk):
+def link_item(request, pk):  # noqa: C901
     """Turn a custom goal into a linked one (activity / event / city / POI), keeping
     its notes, dates, status and categories. The free-text description moves into
     the personal notes so nothing typed is lost."""
