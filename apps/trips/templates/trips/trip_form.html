@@ -20,37 +20,49 @@ would mean two places to fix the next time a field is added.
   {% include "partials/_help_link.html" with slug="starting-a-trip" label="starting and editing a trip" text="How this works" %}
 </div>
 
+{% if not is_create %}
+  <nav class="mb-4 flex flex-wrap gap-2" aria-label="Sections of Settings" data-settings-jump>
+    <a class="chip" href="#the-trip">The trip</a><a class="chip" href="#cover">Cover</a><a class="chip" href="#days">Days</a><a class="chip" href="#loose-confirmations">Confirmations</a><a class="chip" href="#contacts-info">Contacts</a><a class="chip" href="#checklists">Checklists</a>
+  </nav>
+{% endif %}
+
 <form method="post" data-unsaved-warning enctype="multipart/form-data">
   {% csrf_token %}
 
-  <section class="form-section">
+  {% if form.errors or traveler_form.errors or cover_form.errors %}
+    <div class="sbl-alert sbl-alert-danger mb-4" role="alert" tabindex="-1" autofocus data-error-summary>
+      <p class="mb-1 font-semibold">Nothing was saved. Check these:</p>
+      <ul class="list-disc pl-5">
+        {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        {% for field in form %}{% for error in field.errors %}<li><a class="underline" href="#{{ field.auto_id }}">{{ field.label }}: {{ error }}</a></li>{% endfor %}{% endfor %}
+        {% for error in traveler_form.new_traveler_name.errors %}<li><a class="underline" href="#id_new_traveler_name">{{ error }}</a></li>{% endfor %}
+        {% for field in cover_form %}{% for error in field.errors %}<li><a class="underline" href="#cover">{{ field.label }}: {{ error }}</a></li>{% endfor %}{% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <section class="form-section scroll-mt-32" id="the-trip">
     <h2 class="form-section-title">The trip</h2>
-    <p class="form-section-lede">Name, dates and who is going.{% if not is_create %} If new dates leave days outside the trip or dates without a day, you're offered which to add or remove next.{% endif %}{% if not is_create %} Who can open the trip is on <a class="link-quiet font-medium" href="{% url 'trips:trip_people' trip.pk %}">People</a>.{% endif %}</p>
-    <div class="field-grid">{{ form.as_p }}</div>
+    <p class="form-section-lede">Name, dates and who is going.{% if not is_create %} If new dates leave days outside the trip or dates without a day, you're offered which to add or remove next. Who can open the trip is on <a class="link-quiet font-medium" href="{% url 'trips:trip_people' trip.pk %}">People</a>.{% endif %}</p>
+    {# One wrapper per field: as_p let block widgets (cities, tick boxes) break out of their <p> and split across the grid (F5). #}
+    <div class="field-grid">
+      {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+      {% for field in form.visible_fields %}
+        <div class="mb-4{% if field.name == "cities" or field.name == "travelers" or field.name == "notes" %} sm:col-span-2{% endif %}" data-field="{{ field.name }}">{{ field.as_field_group }}</div>
+        {% if field.name == "travelers" %}
+          <div class="mb-4 max-w-sm sm:col-span-2">
+            <label for="id_new_traveler_name">{{ traveler_form.new_traveler_name.label }}</label>
+            <input type="text" name="new_traveler_name" id="id_new_traveler_name" value="{{ traveler_form.new_traveler_name.value|default_if_none:'' }}" maxlength="120" placeholder="Name" autocomplete="off">
+            {% for error in traveler_form.new_traveler_name.errors %}<p class="sbl-error">{{ error }}</p>{% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
     {% if not is_create and trip.start_date %}
       <p class="note mb-1" data-extend-link>Adding days at the start or end without moving anything already on the trip? <a class="link-quiet inline-flex font-medium max-sm:flex max-sm:min-h-11 max-sm:items-center" href="{% url 'trips:trip_extend' trip.pk %}">Add days…</a></p>
       <p class="note mb-4" data-shift-link>Moving the whole trip, days, journeys and stays together? <a class="link-quiet inline-flex font-medium max-sm:flex max-sm:min-h-11 max-sm:items-center" href="{% url 'trips:trip_shift' trip.pk %}">Move the whole trip…</a></p>
     {% endif %}
 
-    <fieldset class="mt-2 border-t border-zinc-100 pt-5">
-      <legend class="form-section-title float-left mb-1 w-full">Add a traveler</legend>
-      <p class="form-section-lede clear-left">
-        Optional. A traveler can be on several trips, so this adds a name to the
-        shared roster rather than to this trip alone. Leave it blank to keep
-        whoever is already on the roster.
-      </p>
-      <div class="max-w-sm">
-        <label for="id_new_traveler_name">Name</label>
-        <input
-          type="text"
-          name="new_traveler_name"
-          id="id_new_traveler_name"
-          value="{{ traveler_form.new_traveler_name.value|default_if_none:'' }}"
-          placeholder="Name"
-          autocomplete="off"
-        >
-      </div>
-    </fieldset>
   </section>
 
   <section class="form-section mt-10 scroll-mt-32" id="cover" data-cover>
@@ -63,8 +75,8 @@ would mean two places to fix the next time a field is added.
         <div class="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {% for media in cover_form.photos %}
             <label class="relative block cursor-pointer">
-              <input type="radio" name="{{ cover_form.choose.html_name }}" value="{{ media.pk }}" class="peer sr-only"{% if media.pk|stringformat:"s" == cover_form.choose.value|stringformat:"s" %} checked{% endif %}>
-              <img src="{{ media.file.url }}" alt="{{ media.alt_text|default:'Trip photo' }}" loading="lazy" class="aspect-[4/3] w-full rounded-lg object-cover opacity-80 ring-2 ring-transparent ring-offset-2 peer-checked:opacity-100 peer-checked:ring-accent-600 peer-focus-visible:ring-accent-400 hover:opacity-100">
+              <input type="radio" name="{{ cover_form.choose.html_name }}" value="{{ media.pk }}" class="peer sr-only"{% if media.pk|stringformat:"s" == cover_form.choose.value|stringformat:"s" %} checked{% endif %} aria-label="Photo {{ forloop.counter }} of {{ cover_form.photos|length }}{% if media.alt_text %}: {{ media.alt_text }}{% endif %}">
+              <img src="{{ media.file.url }}" alt="" loading="lazy" class="aspect-[4/3] w-full rounded-lg object-cover opacity-80 ring-2 ring-transparent ring-offset-2 peer-checked:opacity-100 peer-checked:ring-accent-600 peer-focus-visible:ring-accent-400 hover:opacity-100">
               <span class="absolute right-1.5 top-1.5 hidden rounded-full bg-accent-600 px-1.5 text-xs font-bold text-white shadow peer-checked:block">✓</span>
             </label>
           {% endfor %}
@@ -101,6 +113,9 @@ would mean two places to fix the next time a field is added.
     </div>
 
     {% if days %}
+      {# Folded on a phone by the script below, where 18 cards made most of the page's length (F8). #}
+      <details open data-days-fold>
+        <summary class="link-quiet mb-2 cursor-pointer py-3 font-medium underline sm:py-1">{{ days|length }} day{{ days|length|pluralize }}</summary>
       <div class="scroll-x">
         <table class="data-grid days-grid">
           <thead>
@@ -135,6 +150,17 @@ would mean two places to fix the next time a field is added.
           </tbody>
         </table>
       </div>
+      </details>
+      <script>
+        (function () {
+          var fold = document.querySelector("[data-days-fold]");
+          function openForHash() { if (/^#day/.test(location.hash)) fold.open = true; }
+          if (window.matchMedia("(max-width: 639.98px)").matches) fold.open = false;
+          openForHash();
+          window.addEventListener("hashchange", openForHash);
+          if (/^#day-/.test(location.hash)) { var row = document.querySelector(location.hash); if (row) row.scrollIntoView(); }
+        })();
+      </script>
     {% else %}
       <p class="empty-state py-8">No days yet.</p>
     {% endif %}

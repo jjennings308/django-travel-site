@@ -55,6 +55,7 @@ from .models import (
     localize,
     validate_timezone_name,
 )
+from .services import traveller_circle, traveller_label
 
 # Ordered: first match wins. The two 12-hour forms come last so a European
 # 24-hour reading is never mistaken for one.
@@ -759,7 +760,11 @@ class TripForm(forms.ModelForm):
             initial["home_currency"] = preferred  # a new trip starts in its creator's currency (E4)
         initial.update(kwargs.get("initial") or {})
         kwargs["initial"] = initial
+        kwargs.setdefault("label_suffix", "")
         super().__init__(*args, **kwargs)
+        travellers = self.fields["travelers"]
+        travellers.queryset = traveller_circle(user, self.instance)
+        travellers.label_from_instance = traveller_label
         # Home currency (E4): no lookups, so Edit trip's query count holds. The current one, the
         # creator's, the common ones, and Other… for the rest.
         self.fields["home_currency"] = currencies.CurrencyField(
@@ -811,15 +816,15 @@ class TripForm(forms.ModelForm):
             "notes",
         )
         help_texts = {
+            "budget": "Shown on your trip list and the public view. It doesn't change the budget plan.",
+            "structure": "How planned the trip is. Shown on your trip list and the public view.",
             "status": "A label for how far along planning is. It doesn't change who can see the trip; "
             "the trip page shows Completed on its own once the dates have passed.",
         }
         widgets = {
             "notes": forms.Textarea(attrs={"rows": 5}),
-            # A plain multi-select is a worse control than a checkbox list but
-            # it is the one that works without JavaScript, and the traveler
-            # count is small enough that it stays readable.
-            "travelers": forms.SelectMultiple(attrs={"size": 6}),
+            # Tick boxes: in a multi-select one plain click drops everyone else (F3).
+            "travelers": forms.CheckboxSelectMultiple,
             "start_date": DateInput(styled=False),
             "end_date": DateInput(styled=False),
         }
@@ -874,15 +879,35 @@ class AddTravelerForm(forms.Form):
 
     new_traveler_name = forms.CharField(
         required=False,
-        label="Name",
-        widget=forms.TextInput(attrs={"autofocus": True, "autocomplete": "off"}),
+        label="Add someone who isn't listed",
+        max_length=120,
+        widget=forms.TextInput(attrs={"autocomplete": "off"}),
     )
+
+    def __init__(self, *args, trip=None, circle=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.trip = trip
+        self.circle = circle if circle is not None else Traveler.objects.none()
+        self.match = None  # the person in the circle the typed name means, if any
 
     def clean_new_traveler_name(self):
         # Normalise before it is used as a key. "Ada " and "Ada" are the same
         # person, and a trailing space is exactly how a duplicate roster row
         # gets created by accident.
-        return self.cleaned_data["new_traveler_name"].strip()
+        name = self.cleaned_data["new_traveler_name"].strip()
+        if not name:
+            return name
+        matches = list(self.circle.filter(name__iexact=name))
+        if len(matches) > 1:
+            on_trip = set()
+            if self.trip is not None and self.trip.pk:
+                on_trip = set(self.trip.travelers.values_list("pk", flat=True))
+            matches_on_trip = [person for person in matches if person.pk in on_trip]
+            if len(matches_on_trip) != 1:
+                raise forms.ValidationError(f"More than one person is called {name}. Tick the right one in Travelers.")
+            matches = matches_on_trip
+        self.match = matches[0] if matches else None
+        return name
 
 
 # ---------------------------------------------------------------------------

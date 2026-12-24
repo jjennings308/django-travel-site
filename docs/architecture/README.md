@@ -555,6 +555,7 @@ that matter most:
   the action is refused. `Trip.status`, `Trip.travelers` and booking-task names are never access
   checks. Staff/superusers get everything without grants. Trips are soft-deleted (`deleted_at`);
   `visible_to` hides deleted trips from everyone, recovery is an admin action.
+- **Who can be picked as a traveller** (decided by James 2026-12-24): `apps/trips/services.traveller_circle`, meaning yourself, the travellers and access holders of trips you can open, and whoever is already on the trip; never the whole roster (staff can open every trip, so theirs is everyone on any trip). A typed name is matched only inside that circle: one match is reused, two or more ask you to tick the right one (unless exactly one is already on the trip), and none creates a new `Traveler`, even if someone outside the circle has that name.
 - **Every account is a traveler.** `apps/trips/signals.py` links or creates a `Traveler` on every
   user save (unique exact-name match only). Travel-profile data (passport, loyalty numbers) is on
   `Traveler` and visible only to that person and staff (`Traveler.is_private_to`).

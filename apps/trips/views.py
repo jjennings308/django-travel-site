@@ -93,6 +93,7 @@ from .models import (
     role_capabilities,
 )
 from .public import public_trip
+from .services import add_traveller
 
 
 def _visible_capabilities(user, trips):
@@ -908,23 +909,10 @@ def _readable_trip(request, pk, action):
 
 
 def _add_new_traveler(trip, traveler_form):
-    """Attach a newly named traveler to ``trip``, if the form was filled in.
-
-    The traveler form sits on the trip form but is optional, so a blank name is
-    the normal case and must stay silent rather than complain.
-
-    Traveler rows are a shared roster, so this reuses an existing row instead of
-    creating a second one. Two rows both called "James" would put the same person
-    on a trip's roster as two people, and a split day naming one of them would
-    then render as a split the rest of the group is not on.
-    """
-    if not traveler_form.is_valid():
-        return
+    """Attach the person typed in "Add someone who isn't listed"; a blank name is the normal case."""
     name = traveler_form.cleaned_data["new_traveler_name"]
-    if not name:
-        return
-    traveler, _ = Traveler.objects.get_or_create(name=name)
-    trip.travelers.add(traveler)
+    if name:
+        add_traveller(trip, name, traveler_form.match)
 
 
 def _warn_if_ready_with_open_tasks(request, trip):
@@ -956,10 +944,10 @@ def trip_create(request):
         raise PermissionDenied
 
     form = TripForm(request.POST or None, user=request.user)
-    traveler_form = AddTravelerForm(request.POST or None)
+    traveler_form = AddTravelerForm(request.POST or None, circle=form.fields["travelers"].queryset)
     cover_form = CoverPhotoForm(request.POST or None, request.FILES or None)
 
-    if request.method == "POST" and form.is_valid() and cover_form.is_valid():
+    if request.method == "POST" and all([form.is_valid(), traveler_form.is_valid(), cover_form.is_valid()]):
         trip = form.save(commit=False)
         # Ownership is set here rather than being a form field, so it cannot be
         # set or overwritten by anything a user submits.
@@ -1056,10 +1044,10 @@ def trip_settings(request, pk):
     trip = _readable_trip(request, pk, "edit")
     before = (trip.start_date, trip.end_date)
     form = TripForm(request.POST or None, instance=trip, user=request.user)
-    traveler_form = AddTravelerForm(request.POST or None)
+    traveler_form = AddTravelerForm(request.POST or None, trip=trip, circle=form.fields["travelers"].queryset)
     cover_form = CoverPhotoForm(request.POST or None, request.FILES or None, trip=trip)
 
-    if request.method == "POST" and form.is_valid() and cover_form.is_valid():
+    if request.method == "POST" and all([form.is_valid(), traveler_form.is_valid(), cover_form.is_valid()]):
         with transaction.atomic():
             # commit=True, so the travelers m2m is saved with it — save_m2m() only exists on a
             # commit=False form.
