@@ -457,8 +457,7 @@ User-submitted content inherits the `apps.approval_system.models.Approvable` mix
   ö/ä/ü = oe/ae/ue) gets "Looks like …
   — Link / Not this one" (`trips:catalogue_link`, editors; a dismissal is a `TidyDismissal` keyed `catalogue:…`);
   never automatic. The trip page shows the links (`partials/_catalogue_link.html`, select_related in the
-  prefetch, so the pin holds), the booklet plain text (`pdf/_catalogue.html`). `import_itinerary`'s dry run lists
-  exact matches (`import_matches`), never links. **Counts:** `POI.trip_count` / `Activity.trip_count` /
+  prefetch, so the pin holds), the booklet plain text (`pdf/_catalogue.html`). **Counts:** `POI.trip_count` / `Activity.trip_count` /
   `Event.trip_count` (events 0008) = distinct live trips using it (a trip linked to an event also counts for the event's
   activity and venue) (`apps/trips/catalogue_counts.recount()`, run by the nightly `recount_visitors`); pages show
   "On trips" only via `shown_trip_count` (≥ `locations.models.TRIP_COUNT_MIN` = 2), never which trips. The
@@ -523,7 +522,7 @@ User-submitted content inherits the `apps.approval_system.models.Approvable` mix
 
 The itinerary project's `trips` app replaced ours in Phase 1. Its own CLAUDE.md
 (`~/projects/itinerary/code/CLAUDE.md`) is the long-form reference; read the relevant section
-there before changing the docx importers, section payloads, formsets or the dashboard. (That
+there before changing section payloads, formsets or the dashboard. (That
 project also kept its apps under `apps/`, so its paths line up with ours again.) The rules
 that matter most:
 
@@ -612,7 +611,7 @@ that matter most:
   via `apps.core.current` (set by `apps.core.middleware.CurrentUserMiddleware`; None in scripts). Removals
   only for the object deleted on purpose (the signal's `origin`), so cascades (a day's meals, a whole trip)
   aren't listed. `changes.batch(summary, trip=None)` writes one "… (N changes)" line per trip: wraps
-  `import_itinerary`, `travel_tables.apply`, `tidying.apply`. A leg's time/date change departing within
+  `travel_tables.apply`, `tidying.apply`. A leg's time/date change departing within
   `URGENT_DAYS` (7) notifies everyone at once (on commit). `manage.py send_trip_digests [--dry-run]` (daily
   cron on production) sends each person with a grant and `TripGrant.notify_changes` one `trip_changed`
   notification per trip, without their own changes, then marks the changes sent. ⋯ → Stop emails / Email
@@ -688,12 +687,8 @@ that matter most:
   planned leg is created (`est_duration`, `order` = row order, cities matched by name, trip's
   first). Each table with a ticked row becomes a `travel` section: converted rows and "Total…" rows
   go (their non-time text joins the last leg's notes, `logistics.total_notes`), other rows stay as
-  reference rows. Nothing is saved before confirming; times are never guessed (see `docx_europe`'s
-  docstring). **New itineraries start as legs** (Phase D): `import_itinerary --apply` runs
-  `travel_tables.convert_automatically` on the new trip in the same transaction (arrow rows only;
-  a row naming one of the document's own flights links to it), `--keep-tables` skips it, and the dry
-  run lists the hops. The parsers stay pure and still emit `logistics_table` sections (the day page no longer offers
-  the type, E6; a table's page offers "Turn into legs" and "Make it travel notes"). The section
+  reference rows. Nothing is saved before confirming; times are never guessed. A table's page offers "Turn into legs" and
+  "Make it travel notes" (the day page no longer offers the logistics table type, E6). The section
   editor lists a travel section's legs ("Legs shown here", Edit links that come back to it) with the
   quick add (`leg_quick_add` honours `next`), and a logistics table with arrow rows links to "Turn
   into legs".
@@ -734,8 +729,7 @@ that matter most:
   be linked many times (GCH7JS on four legs). Adding happens **on the item**, on edit pages only:
   `trips:item_confirmations` (`/trips/<pk>/confirmations/<kind>/<id>/`, editors; the leg edit page shows
   the same block, `partials/_item_confirmations.html`): type a number (`Confirmation.attach_number`: a
-  number the trip already has, trimmed and case-insensitive, links to that record; else creates it —
-  also what `import_itinerary` does), pick an existing one, or remove it from the item (never deletes
+  number the trip already has, trimmed and case-insensitive, links to that record; else creates it), pick an existing one, or remove it from the item (never deletes
   it). `confirmation_edit` edits a confirmation's own details and lists what it covers;
   `confirmation_new` is for loose ones (insurance). The trip page prefetches the links (with content
   type) and `views._attach_confirmations` resolves them against the legs, stays, sections and meals it
@@ -931,9 +925,8 @@ that matter most:
   and refuses to run while a choose-your-adventure is left). The Word parsers still emit them as dicts;
   `apps/trips/day_first.py` holds the one mapping, on plain `(section_type, title, content)`: `note_from` (a phase's
   heading → title, summary and highlights as "• " paragraphs; a callout's tone kept, info → tip, text → paragraphs; free
-  text's paragraphs; other payload keys kept), `adventure_group` / `make_group` and `adventure_note` (prompt as heading,
-  summary, "• title — description (duration · cost)"). `import_itinerary`'s `_save_section` saves notes and "choose one"
-  groups from the parsed dicts (never a retired type; its dry run says "note" / "choose one"); `changes.restore` brings a
+  text's paragraphs; other payload keys kept), `make_group` and `adventure_note` (prompt as heading,
+  summary, "• title — description (duration · cost)"). `changes.restore` brings a
   pre-S2 snapshot of a retired type back as a note (`as_note`). **Tidy** reads notes directly (`tidy._is_callout`: a toned
   one-paragraph note reads as a callout; `_is_heading_only`: a heading with no paragraphs as a phase; other notes'
   paragraphs as narrative lines; kind names and keys unchanged, so old dismissals still match). The booklet snapshot's
@@ -1140,7 +1133,7 @@ that matter most:
 - **URLs:** `trips:` at `/trips/` (list, `<pk>/`, `new/`, `profile/`, days, sections, comments);
   `trips_staff:dashboard` at `/staff/trips/`, gated by `User.can_access_staff`. The user admin
   with role and trip-access inlines is registered from `apps/trips/admin.py`.
-- Management commands: `import_itinerary` (docx, dry run unless `--apply`), `dedupe_travelers`,
+- Management commands: `dedupe_travelers`,
   `audit_public_leak`, `unescape_html`. Tests: `python manage.py test apps.trips` (the whole suite, in parallel, takes
   about 70 seconds).
 

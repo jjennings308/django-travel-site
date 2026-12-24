@@ -12,7 +12,6 @@ setuptools==84.2.1
 sqlparse==0.6.1
 wheel==0.48.0
 lxml==6.2.1
-python-docx==1.2.0
 # Help center guides (apps/pages/help/*.md, pages.helpdocs).
 Markdown==3.11.4
 gunicorn==27.0.1

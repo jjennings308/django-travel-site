@@ -11,7 +11,7 @@ from django.urls import reverse
 from apps.activities.models import Activity, ActivityCategory
 from apps.approval_system.models import ApprovalStatus
 from apps.locations.models import POI, City, Country
-from apps.trips import catalogue_counts, catalogue_links
+from apps.trips import catalogue_counts
 from apps.trips.forms import MealForm, SectionForm
 from apps.trips.models import Day, Meal, Section, TidyDismissal, Trip, TripActivity, TripGrant, TripRole
 
@@ -258,21 +258,3 @@ class FoodTypeTests(TestCase):
         from apps.locations.models import PlaceType
 
         self.assertEqual(PlaceType.objects.get(code="food").name, "Food & drink")
-
-
-class ImportMatchTests(Fixture):
-    def test_dry_run_lists_exact_matches_and_links_nothing(self):
-        parsed_days = [
-            {
-                "day_number": 2,
-                "meals": [{"name": "Borough Market"}, {"name": "Pret"}],
-                "sections": [{"title": "Thames walk", "content": {}}, {"title": "x", "content": {"heading": "Louvre"}}],
-            }
-        ]
-        matches = catalogue_links.import_matches(parsed_days)
-        self.assertEqual(
-            sorted((m[1], m[2]) for m in matches),
-            [("meal", "Borough Market"), ("section", "Louvre"), ("section", "Thames walk")],
-        )
-        self.assertIn("place Borough Market, London", [m[3] for m in matches])
-        self.assertFalse(Meal.objects.exists())

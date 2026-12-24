@@ -2,18 +2,15 @@
 
 **The retired types** (retire-old-section-types S2): phases, callouts, free text and "choose your adventure"
 sections no longer exist on any trip — S1 converted them (with a command since removed) and the migration
-that retired them converted any left. They still turn up in two places: Word documents (``docx_import`` /
-``docx_europe`` parse into them) and old history snapshots (``changes.restore``). Both go through the
-mappings here, which work on plain ``(section_type, title, content)`` so nothing needs a saved section:
+that retired them converted any left. They still turn up in old history snapshots (``changes.restore``), which
+go through the mappings here; these work on plain ``(section_type, title, content)`` so nothing needs a saved
+section:
 
 * ``note_from`` — a phase, callout or free text as a **note** (``Section.Type.NOTE``, payload ``{"tone",
   "paragraphs"}``; the heading is the section's ``title``): a phase's heading, then its summary and each
   highlight as a "• " paragraph; a callout's title and text, its tone kept (info → tip); free text's title
-  and paragraphs. Other payload keys are kept, so nothing an importer wrote is lost.
-* ``adventure_group`` — a choose-your-adventure as a **"choose one" group**: prompt (else title), summary as
-  notes, an option per option (description, then duration and cost, as its notes). ``import_itinerary``
-  makes these.
-* ``adventure_note`` — a choose-your-adventure as a note, for when a group won't do (a snapshot being
+  and paragraphs. Other payload keys are kept, so nothing is lost.
+* ``adventure_note`` — a choose-your-adventure as a note (a snapshot being
   restored onto its own row): the prompt as heading, summary, then "• title — description (duration ·
   cost)" per option.
 
@@ -21,7 +18,7 @@ The migration that retired the types (trips 0051) has its own frozen copy of ``n
 step only for new code, never by importing this module from a migration.
 
 Decision to-dos (a to-do with options) were converted into groups here until retire-decision-todos D2
-removed them; ``make_group`` is what's left of that, used by ``import_itinerary`` and Tidy.
+removed them; ``make_group`` is what's left of that, used by Tidy.
 """
 
 TONES = {"info": "tip", "tip": "tip", "warning": "warning", "critical": "critical"}
@@ -75,31 +72,6 @@ def adventure_note(title, content):
     return heading, content
 
 
-def adventure_group(title, content):
-    """A choose-your-adventure payload as a group: {"prompt", "notes", "options": [{"title", "notes", …}]}."""
-    content = content if isinstance(content, dict) else {}
-    options = []
-    for order, option in enumerate(_options(content)):
-        extra = " · ".join(str(option.get(k)) for k in ("duration", "cost") if option.get(k))
-        notes = "\n".join(p for p in (str(option.get("description") or ""), extra) if p)
-        options.append(
-            {
-                "title": (str(option.get("title") or "") or f"Option {order + 1}")[:200],
-                "notes": notes,
-                "url": "",
-                "est_cost": None,
-                "currency": "",
-                "order": order,
-                "chosen": False,
-            }
-        )
-    return {
-        "prompt": (content.get("prompt") or title or "Choose one")[:200],
-        "notes": content.get("summary") or "",
-        "options": options,
-    }
-
-
 def as_note(section_type, title, content):
     """Any retired type as a note: (title, content)."""
     if section_type == ADVENTURE:
@@ -108,7 +80,7 @@ def as_note(section_type, title, content):
 
 
 def make_group(trip, day, prompt, notes, options, order=None):
-    """An ``OptionGroup`` on ``day`` with its options (dicts as ``adventure_group`` makes); a chosen one is picked."""
+    """An ``OptionGroup`` on ``day`` with its options (dicts with title, notes, url, est_cost, currency, order, chosen); a chosen one is picked."""
     from .models import Option, OptionGroup
 
     group = OptionGroup.objects.create(

@@ -313,26 +313,10 @@ class EditingTests(Fixture):
 
 
 class ConvertTests(Fixture):
-    def test_a_choose_your_adventure_maps_to_a_group(self):
-        """What the importer saves for a parsed choose-your-adventure (retire-old-section-types S2)."""
-        group = day_first.adventure_group(
-            "Morning",
-            {
-                "prompt": "Pick one",
-                "summary": "Both short.",
-                "options": [
-                    {"letter": "A", "title": "Lake", "description": "Swim", "duration": "2 h", "cost": "€8"},
-                    {"title": "Old town", "description": "Stroll"},
-                    "junk",
-                ],
-            },
-        )
-        self.assertEqual((group["prompt"], group["notes"]), ("Pick one", "Both short."))
-        self.assertEqual(
-            [(o["title"], o["notes"], o["order"]) for o in group["options"]],
-            [("Lake", "Swim\n2 h · €8", 0), ("Old town", "Stroll", 1)],
-        )
-        made = day_first.make_group(self.trip, self.day, group["prompt"], group["notes"], group["options"], order=3)
+    def test_make_group_saves_its_options_in_order(self):
+        blank = {"notes": "", "url": "", "est_cost": None, "currency": "", "chosen": False}
+        options = [{**blank, "title": "Lake", "order": 0}, {**blank, "title": "Old town", "order": 1}]
+        made = day_first.make_group(self.trip, self.day, "Pick one", "Both short.", options, order=3)
         self.assertEqual((made.order, made.state, made.options.count()), (3, "open", 2))
 
     def test_a_choose_your_adventure_maps_to_a_note(self):
@@ -342,7 +326,7 @@ class ConvertTests(Fixture):
             {
                 "prompt": "Which tour?",
                 "summary": "Booked as one.",
-                "source": "docx",
+                "source": "old",
                 "options": [
                     {"title": "A", "description": "Boat", "duration": "2 h", "cost": "€30"},
                     {"title": "B"},
@@ -352,7 +336,7 @@ class ConvertTests(Fixture):
         )
         self.assertEqual(title, "Which tour?")
         self.assertEqual(
-            content, {"source": "docx", "tone": "", "paragraphs": ["Booked as one.", "• A — Boat (2 h · €30)", "• B"]}
+            content, {"source": "old", "tone": "", "paragraphs": ["Booked as one.", "• A — Boat (2 h · €30)", "• B"]}
         )
 
 

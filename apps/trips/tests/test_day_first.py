@@ -68,41 +68,6 @@ class MappingTests(TestCase):
         self.assertEqual(day_first.as_note("free_text", "N", FREE_TEXT)[0], "N")
 
 
-class ImportTests(Fixture):
-    def test_the_importer_saves_notes_and_groups(self):
-        """``import_itinerary`` never saves a retired type: what the parser calls a phase, callout or free text
-        is saved as a note, a choose-your-adventure as a "choose one" group."""
-        from apps.trips.management.commands.import_itinerary import Command
-
-        command = Command()
-        for order, (kind, title, content) in enumerate(
-            (
-                ("phase", "Arrive", PHASE),
-                ("callout", "Tip", CALLOUT),
-                ("free_text", "Notes", FREE_TEXT),
-                ("logistics_table", "Trains", {"columns": ["Leg"], "rows": []}),
-                (
-                    "choose_your_adventure",
-                    "Afternoon",
-                    {"prompt": "Lake or town?", "options": [{"title": "Lake"}, {"title": "Town"}]},
-                ),
-            )
-        ):
-            command._save_section(
-                self.trip,
-                self.day,
-                {"section_type": kind, "title": title, "icon": "", "order": order, "content": content},
-            )
-        self.assertEqual(
-            list(Section.objects.order_by("order").values_list("section_type", "title")),
-            [("note", "Morning — Arrive"), ("note", "Tip"), ("note", "Notes"), ("logistics_table", "Trains")],
-        )
-        group = self.trip.option_groups.get()
-        self.assertEqual(
-            (group.prompt, group.order, [o.title for o in group.options.all()]), ("Lake or town?", 4, ["Lake", "Town"])
-        )
-
-
 class RestoreTests(Fixture):
     def removed(self, **fields):
         """A removed section's history line, its snapshot changed to look like one taken before S2."""

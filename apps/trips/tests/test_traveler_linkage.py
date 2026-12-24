@@ -13,7 +13,6 @@ grant, and the tests below say so explicitly (see also
 """
 
 import io
-import tempfile
 from datetime import date
 
 from django.contrib.auth import get_user_model
@@ -23,7 +22,6 @@ from django.urls import reverse
 
 from apps.accounts.models import UserRole
 from apps.trips.models import Day, Traveler, Trip, TripGrant
-from apps.trips.tests.test_docx_import import build_document, run_import
 
 User = get_user_model()
 
@@ -258,16 +256,3 @@ class DedupeTravelersTests(TestCase):
     def test_a_second_run_merges_nothing(self):
         self._run(apply=True)
         self.assertEqual(self._run(apply=True), "Nothing to merge.\n")
-
-
-class ImportRosterReuseTests(TestCase):
-    """A re-import must reuse the roster, not grow it a row at a time."""
-
-    def test_a_replace_reimport_does_not_duplicate_travelers(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            path = build_document(tmp)
-            run_import(path, apply=True)
-            self.assertEqual(Traveler.objects.filter(name="Ada Lovelace").count(), 1)
-            run_import(path, apply=True, replace=True)
-            self.assertEqual(Traveler.objects.filter(name="Ada Lovelace").count(), 1)
-            self.assertEqual(Traveler.objects.count(), 2)
