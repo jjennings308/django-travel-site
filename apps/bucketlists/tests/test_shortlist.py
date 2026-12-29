@@ -15,6 +15,7 @@ from apps.approval_system.models import ApprovalStatus
 from apps.bucketlists import shortlist
 from apps.bucketlists.models import BucketListItem
 from apps.core.testing import make_staff
+from apps.events.models import Event
 
 from .test_bucketlists import BucketFixture, User
 
@@ -196,6 +197,26 @@ class ClaimTests(ShortlistFixture):
         goal.refresh_from_db()
         self.assertEqual(goal.event, self.event)
         self.assertEqual(BucketListItem.objects.filter(user=self.alice).count(), 1)
+
+    def test_the_message_names_each_event_of_the_same_activity(self):
+        self.event.related_activity = self.activity
+        self.event.save()
+        encore = Event.objects.create(
+            name="Encore Night",
+            category=self.event.category,
+            description="d",
+            city=self.city,
+            related_activity=self.activity,
+            start_date=self.event.start_date + timedelta(days=1),
+            approval_status=ApprovalStatus.APPROVED,
+        )
+        self.add("event", self.event)
+        self.add("event", encore)
+        response = self.log_in()
+        self.assertIn(
+            "Added from your list to your bucket list: “Ridge Walk” (Jazz Night), “Ridge Walk” (Encore Night).",
+            self.messages_of(response),
+        )
 
     def test_an_activity_and_its_event_make_one_goal(self):
         self.event.related_activity = self.activity
