@@ -8,6 +8,10 @@ from django.contrib.auth import get_user_model
 from django.db import connection
 from django.test import TestCase
 
+from apps.agent_desk.models import AgentProfile
+from apps.locations.models import City, Country
+from apps.vendors.models import Vendor, VendorType
+
 SCRIPTS = Path(__file__).resolve().parents[3] / "scripts"
 User = get_user_model()
 
@@ -24,15 +28,24 @@ class DisguiseTests(TestCase):
         trip = Trip.objects.create(name="Rome", start_date=date(2027, 5, 1), end_date=date(2027, 5, 2))
         Contact.objects.create(trip=trip, name="Hotel", email="desk@hotel.example", phone="+39 06 1")
         TripInvite.objects.create(trip=trip, email="friend@real.example")
+        country = Country.objects.create(name="Testland", slug="testland", iso_code="TL", iso3_code="TLD")
+        city = City.objects.create(name="Testville", slug="testville", country=country, latitude=1, longitude=2)
+        agent = AgentProfile.objects.create(
+            vendor=Vendor.objects.create(
+                name="Travel Co",
+                vendor_type=VendorType.objects.get(name="Travel agent"),
+                city=city,
+                description="d",
+                phone="+1 555 0111",
+                email="agent@real.example",
+            ),
+            emergency_phone="+1 555 0199",
+        )
         sql = (SCRIPTS / "staging_disguise.sql").read_text()
-        statements = [
-            s.strip() for s in sql.split(";") if s.strip() and not s.strip().upper().endswith(("BEGIN", "COMMIT"))
-        ]
+        # Run whole, without its own transaction: the DO block has semicolons inside it.
+        sql = "\n".join(line for line in sql.splitlines() if line.strip() not in ("BEGIN;", "COMMIT;"))
         with connection.cursor() as cursor:
-            for statement in statements:
-                lines = [line for line in statement.splitlines() if not line.strip().startswith("--")]
-                if "".join(lines).strip():
-                    cursor.execute("\n".join(lines))
+            cursor.execute(sql)
             cursor.execute("SELECT count(*) FROM users WHERE email NOT LIKE '%%@staging.invalid'")
             self.assertEqual(cursor.fetchone()[0], 0)
         ada.refresh_from_db()
@@ -44,3 +57,5 @@ class DisguiseTests(TestCase):
         self.assertTrue(Contact.objects.get().email.endswith("@staging.invalid"))
         self.assertEqual(Contact.objects.get().phone, "+39 06 1")  # businesses' numbers stay
         self.assertTrue(TripInvite.objects.get().email.endswith("@staging.invalid"))
+        agent.refresh_from_db()
+        self.assertEqual((agent.emergency_phone, agent.vendor.phone, agent.vendor.email), ("", "", ""))

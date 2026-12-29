@@ -613,3 +613,8 @@ see theirs in Settings, staff on the account page; privacy updated). Decided 202
 
 Plan: `docs/plans/visitor-shortlist.md` (signed-out visitors keep a temporary list and get it on their account; public
 sign-up). Agreed 2026-12-29. VS1 (the list) on branch `visitor-shortlist-vs1`; VS2 (public sign-up) not started.
+
+### Travel agent
+
+Plan: `docs/plans/travel-agent.md` (an independent agent: a public page, requests and messages, then a bookings-only
+role in trips). Agreed 2026-12-29. TA1 (the page) on branch `ta1-agent-page`; TA2 and TA3 not started.

@@ -11,6 +11,15 @@ UPDATE trips_traveler SET passport_number = '', known_traveler_number = '', redr
 -- Contacts and invitations on trips.
 UPDATE trips_contact SET email = CASE WHEN email = '' THEN '' ELSE 'contact' || id || '@staging.invalid' END;
 UPDATE trips_tripinvite SET email = 'invite' || id || '@staging.invalid';
+-- The travel agent's phone numbers. Guarded: this runs before staging migrates, so production's copy
+-- may not have the table yet.
+DO $$
+BEGIN
+  IF to_regclass('agent_profiles') IS NOT NULL THEN
+    UPDATE agent_profiles SET emergency_phone = '';
+    UPDATE vendors SET phone = '', email = '' WHERE id IN (SELECT vendor_id FROM agent_profiles);
+  END IF;
+END $$;
 -- Nothing queued to email from the copy.
 UPDATE trips_tripchange SET digest_sent_at = now() WHERE digest_sent_at IS NULL;
 COMMIT;

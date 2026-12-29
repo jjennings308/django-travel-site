@@ -22,6 +22,7 @@ graph TD
         trips
         reviews
         recommendations
+        agent_desk
     end
 
     subgraph L3["3 · Catalog"]
@@ -48,6 +49,8 @@ graph TD
     end
 
     pages --> accounts
+    pages --> agent_desk
+    agent_desk --> media_app
     pages --> bucketlists
     pages --> trips
 

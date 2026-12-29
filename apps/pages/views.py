@@ -10,6 +10,7 @@ from django.db.models import Count, F, Q
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
+from apps.agent_desk.models import AgentProfile
 from apps.approval_system.models import ApprovalStatus
 from apps.bucketlists.models import BucketListItem
 from apps.core.ratelimit import limit
@@ -292,7 +293,9 @@ def welcome_dismiss(request):
 
 def about(request):
     """About page: what the site is for and how it works, with the real catalogue counts."""
-    return render(request, "pages/about.html", {"catalogue": _catalogue_counts()})
+    return render(
+        request, "pages/about.html", {"catalogue": _catalogue_counts(), "agent": AgentProfile.objects.shown()}
+    )
 
 
 def _legal_page(request, template, title, version=""):

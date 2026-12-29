@@ -36,6 +36,7 @@ urlpatterns = [
     path("", include(("apps.pages.urls", "pages"), namespace="pages")),
     path("accounts/", include("apps.accounts.urls")),
     path("rewards/", include(("apps.rewards.urls", "rewards"), namespace="rewards")),
+    path("travel-agent/", include(("apps.agent_desk.urls", "agent_desk"), namespace="agent_desk")),
     path("bucketlists/", include(("apps.bucketlists.urls", "bucketlists"), namespace="bucketlists")),
     path("activities/", include(("apps.activities.urls", "activities"), namespace="activities")),
     path("events/", include(("apps.events.urls", "events"), namespace="events")),
