@@ -105,6 +105,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "apps.core.context_processors.site_branding",
                 "apps.core.context_processors.user_settings",
+                "apps.bucketlists.context_processors.visitor_list",
             ],
         },
     },
@@ -254,7 +255,7 @@ ANALYTICS_WEBSITE_ID = os.environ.get("ANALYTICS_WEBSITE_ID", "")
 # The current Terms of Service and Privacy policy (site roadmap R16): bump the date in the same change
 # that edits the text, and everyone signed in is asked to accept it again on their next visit.
 TERMS_VERSION = "2026-10-19"
-PRIVACY_VERSION = "2026-12-07"  # login history (sign-ins kept 90 days); before: visit statistics (Umami)
+PRIVACY_VERSION = "2026-12-29"  # a visitor's list in the session cookie; before: login history, visit statistics
 LEGAL_ACCEPTANCE_REQUIRED = True  # off only in the test settings
 
 LEGAL = {

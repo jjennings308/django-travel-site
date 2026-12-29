@@ -75,8 +75,11 @@
           </div>
         </div>
       {% else %}
-        <a class="inline-flex min-h-11 items-center rounded-md border border-earth-clay px-3 py-1.5 text-sm text-earth-clay hover:bg-earth-sand" href="{% url 'login' %}">Log in</a>
-        <a class="rounded-md bg-earth-clay px-3 py-1.5 text-sm text-white hover:bg-earth-clay-dark" href="{% url 'register' %}">Sign up</a>
+        {% if your_list.count %}
+          <a class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-md px-2 text-sm text-warm-700 hover:bg-warm-100" href="{{ your_list.url }}" aria-label="Your list, {{ your_list.count }} item{{ your_list.count|pluralize }}" data-your-list><i class="bi bi-check2-square" aria-hidden="true"></i><span class="hidden sm:inline">Your list</span><span class="sbl-badge sbl-badge-primary">{{ your_list.count }}</span></a>
+        {% endif %}
+        <a class="inline-flex min-h-11 items-center whitespace-nowrap rounded-md border border-earth-clay px-3 py-1.5 text-sm text-earth-clay hover:bg-earth-sand" href="{% url 'login' %}">Log in</a>
+        <a class="inline-flex min-h-11 items-center whitespace-nowrap rounded-md bg-earth-clay px-3 py-1.5 text-sm text-white hover:bg-earth-clay-dark" href="{% url 'register' %}">Sign up</a>
       {% endif %}
     </div>
   </div>

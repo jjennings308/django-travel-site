@@ -135,6 +135,8 @@
                         {% endif %}
                     </div>
                 </section>
+            {% elif activity.approval_status == 'approved' and activity.visibility == 'public' %}
+                <section class="sbl-card p-5">{% include "partials/_bucket_add_button.html" with kind="activity" obj=activity button_class="w-full" %}</section>
             {% endif %}
         </aside>
     </div>

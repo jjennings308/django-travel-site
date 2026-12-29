@@ -1,13 +1,21 @@
-"""Keep Activity.bucket_list_count and Event.bucket_list_count in step with the
+"""Hand a visitor's list to their account, and keep Activity.bucket_list_count and Event.bucket_list_count in step with the
 bucket-list items that point at them (recounted, so they can't drift)."""
 
+import logging
+
+from django.contrib import messages
+from django.contrib.auth.signals import user_logged_in
 from django.db import transaction
 from django.db.models.signals import m2m_changed, post_delete, post_save, pre_save
 from django.dispatch import receiver
 
+from apps.accounts.signals import account_registered
 from apps.trips.models import Day, Trip
 
+from . import shortlist
 from .models import BucketListItem
+
+log = logging.getLogger(__name__)
 
 KINDS = ("activity", "event")
 
@@ -142,3 +150,31 @@ def mark_review_been_there(sender, instance, raw=False, **kwargs):
         if value and done.filter(**{lookup: value}).exists():
             instance.is_verified_visit = True
             return
+
+
+def _claim_shortlist(request, user):
+    """The goals claimed, or None if claiming failed: it never blocks sign-up or login, and the
+    visitor's copy is kept for next time."""
+    try:
+        return shortlist.claim(request, user)
+    except Exception:  # noqa: BLE001
+        log.exception("Could not claim a visitor's list for user %s", user.pk)
+        return None
+
+
+@receiver(account_registered, dispatch_uid="bucketlists_claim_at_signup")
+def claim_at_signup(sender, request, user, **kwargs):
+    _claim_shortlist(request, user)
+
+
+@receiver(user_logged_in, dispatch_uid="bucketlists_claim_at_login")
+def claim_at_login(sender, request, user, **kwargs):
+    if request is None or not hasattr(request, "session") or not shortlist.entries(request):
+        return
+    claimed = _claim_shortlist(request, user)
+    if claimed is None:
+        return
+    shortlist.clear(request)
+    if claimed:
+        titles = ", ".join(f"“{item.title}”" for item in claimed)
+        messages.success(request, f"Added from your list to your bucket list: {titles}.", fail_silently=True)

@@ -608,3 +608,8 @@ if any event has tags (none did: 0 event tags, 0 activity tags, 131 public activ
 Plan: `docs/plans/done/login-history.md` (every sign-in and failed attempt on a real account, kept 90 days; members
 see theirs in Settings, staff on the account page; privacy updated). Decided 2026-12-07. One phase on branch
 `login-history`. Status: done 2026-12-07.
+
+### Visitor shortlist
+
+Plan: `docs/plans/visitor-shortlist.md` (signed-out visitors keep a temporary list and get it on their account; public
+sign-up). Agreed 2026-12-29. VS1 (the list) on branch `visitor-shortlist-vs1`; VS2 (public sign-up) not started.

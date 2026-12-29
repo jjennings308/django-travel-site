@@ -88,8 +88,9 @@
             {% if event.created_by != user %}{% include "partials/_report_link.html" with kind="event" obj=event %}{% endif %}
           </div>
         </section>
-      {% elif event.ticket_url %}
-        <a class="sbl-btn sbl-btn-primary w-full" href="{{ event.ticket_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-ticket-perforated"></i>Get tickets</a>
+      {% else %}
+        {% if event.ticket_url %}<a class="sbl-btn sbl-btn-primary w-full" href="{{ event.ticket_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-ticket-perforated"></i>Get tickets</a>{% endif %}
+        {% if event.approval_status == 'approved' %}{% include "partials/_bucket_add_button.html" with kind="event" obj=event button_class="w-full" %}{% endif %}
       {% endif %}
 
     {% if user.can_access_staff and event.needs_city_link %}
