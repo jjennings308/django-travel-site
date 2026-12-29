@@ -152,6 +152,14 @@ def mark_review_been_there(sender, instance, raw=False, **kwargs):
             return
 
 
+def _named(item):
+    """The goal as the login message names it. A dated event is added to it, so two dates of one
+    activity don't read as the same goal twice."""
+    if item.event_id and item.event.name != item.title:
+        return f"“{item.title}” ({item.event.name})"
+    return f"“{item.title}”"
+
+
 def _claim_shortlist(request, user):
     """The goals claimed, or None if claiming failed: it never blocks sign-up or login, and the
     visitor's copy is kept for next time."""
@@ -176,5 +184,5 @@ def claim_at_login(sender, request, user, **kwargs):
         return
     shortlist.clear(request)
     if claimed:
-        titles = ", ".join(f"“{item.title}”" for item in claimed)
+        titles = ", ".join(_named(item) for item in claimed)
         messages.success(request, f"Added from your list to your bucket list: {titles}.", fail_silently=True)
