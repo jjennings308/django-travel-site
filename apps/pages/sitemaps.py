@@ -13,6 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.activities.models import Activity
+from apps.agent_desk.models import AgentProfile
 from apps.approval_system.models import ApprovalStatus
 from apps.events.models import Event
 from apps.locations.models import POI, City, Country, Region
@@ -53,6 +54,16 @@ class PagesSitemap(SiteSitemap):
 
     def items(self):
         return self.NAMES
+
+    def location(self, item):
+        return reverse(item)
+
+
+class AgentSitemap(SiteSitemap):
+    """The travel agent's page, only while it is switched on."""
+
+    def items(self):
+        return ["agent_desk:agent"] if AgentProfile.objects.shown() else []
 
     def location(self, item):
         return reverse(item)
@@ -133,6 +144,7 @@ class EventSitemap(ModelSitemap):
 SITEMAPS = {
     "pages": PagesSitemap,
     "help": HelpSitemap,
+    "agent": AgentSitemap,
     "countries": CountrySitemap,
     "regions": RegionSitemap,
     "cities": CitySitemap,

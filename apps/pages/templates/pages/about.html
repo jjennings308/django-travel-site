@@ -32,6 +32,13 @@
     <p>Activities, events and places come from our team and from members. Anything a member adds is checked before others see it. Today the catalogue holds {{ catalogue.activities }} activit{{ catalogue.activities|pluralize:"y,ies" }}, {{ catalogue.places }} place{{ catalogue.places|pluralize }} and {{ catalogue.cities }} cit{{ catalogue.cities|pluralize:"y,ies" }} in {{ catalogue.countries }} countr{{ catalogue.countries|pluralize:"y,ies" }}, and it grows as people add what they love. If something is missing or wrong, add it or <a class="sbl-link" href="{% url 'pages:contact' %}">tell us</a>.</p>
   </section>
 
+  {% if agent %}
+  <section class="sbl-card p-6 text-warm-700" data-travel-agent>
+    <h2 class="mb-3 text-xl font-semibold text-warm-900">Help with booking</h2>
+    <p>An independent travel agent can advise, quote and book flights and hotels. <a class="sbl-link" href="{% url 'agent_desk:agent' %}">Meet {{ agent.vendor.name }}</a>.</p>
+  </section>
+  {% endif %}
+
   <section class="sbl-card p-6 text-warm-700">
     <h2 class="mb-3 text-xl font-semibold text-warm-900">What we care about</h2>
     <ul class="space-y-2">

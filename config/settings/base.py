@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     "apps.admin_tools",
     "apps.rewards",
     "apps.approval_system",
+    "apps.agent_desk",  # help from a travel agent (docs/plans/travel-agent.md)
     "apps.pages",
     "theme",
 ]

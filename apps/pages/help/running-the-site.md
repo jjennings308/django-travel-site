@@ -90,6 +90,17 @@ For the countries already on the site, the `country_flags` command (run on the s
 
 "Members who've been", "On trips" and badges are recounted automatically, once a night. If a count looks wrong after fixing data, ask whoever runs the server to run the recount.
 
+## Travel agent
+
+The agent's page is at `/travel-agent/`. Set it up in Django admin (superusers):
+
+1. Give the agent an ordinary member account. Never a staff one.
+2. Under **Vendors**, add their business with the type **Travel services - Travel agent**. Leave the address blank.
+3. Under **Agent profiles**, add a profile for that vendor and account, with a photo, specialties, credentials and how they're paid.
+4. Open `/travel-agent/` to preview it. Only staff can see it until you tick **Switched on**.
+
+Tick **Away** and set **Back on** when they're not taking requests. Untick **Switched on** to hide the page.
+
 ## Problems
 
 | Problem | What to do |

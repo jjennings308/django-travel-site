@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{# agent_desk/agent.html — the travel agent's public page (travel-agent plan TA1). No address, phone or email: requests go through the site. #}
+
+{% block title %}Travel agent · {{ SITE_NAME }}{% endblock %}
+{% block breadcrumbs %}{% include "partials/_breadcrumbs.html" with breadcrumbs=breadcrumb_list %}{% endblock %}
+
+{% block content %}
+<article class="mx-auto max-w-3xl space-y-6">
+  {% if is_preview %}
+    <div class="sbl-alert sbl-alert-warning" data-preview>Preview: only staff see this page until the agent is switched on.</div>
+  {% endif %}
+
+  <header class="flex flex-wrap items-center gap-5">
+    {% if profile.featured_media %}
+      <img src="{{ profile.featured_media.file.url }}" alt="{{ vendor.name }}" class="size-28 rounded-full object-cover">
+    {% endif %}
+    <div class="min-w-0">
+      <h1 class="sbl-page-title">{{ vendor.name }}</h1>
+      <p class="sbl-page-subtitle">Travel agent: advice, quotes, and booking flights and hotels.</p>
+    </div>
+  </header>
+
+  {% if profile.is_away %}
+    <div class="sbl-alert sbl-alert-info" data-away>Away{% if back_on %} until {{ back_on|date:"M j" }}{% endif %}. New requests are paused.</div>
+  {% endif %}
+
+  <section class="sbl-card p-6 text-warm-700">
+    <p class="whitespace-pre-line">{{ vendor.description }}</p>
+    <p class="mt-3 font-semibold text-warm-900">Replies within 2 business days.</p>
+  </section>
+
+  {% if profile.specialties %}
+    <section class="sbl-card p-6 text-warm-700">
+      <h2 class="mb-3 text-xl font-semibold text-warm-900">Specialties</h2>
+      {{ profile.specialties|linebreaks }}
+    </section>
+  {% endif %}
+
+  {% if profile.credentials or profile.host_agency %}
+    <section class="sbl-card p-6 text-warm-700">
+      <h2 class="mb-3 text-xl font-semibold text-warm-900">Credentials</h2>
+      {% if profile.host_agency %}<p class="mb-2">Sells travel through {{ profile.host_agency }}.</p>{% endif %}
+      {{ profile.credentials|linebreaks }}
+    </section>
+  {% endif %}
+
+  <section class="sbl-card p-6 text-warm-700">
+    <h2 class="mb-3 text-xl font-semibold text-warm-900">Paying</h2>
+    {{ profile.how_paid|linebreaks }}
+    <p class="mt-2">{{ vendor.name }} is independent. You book and pay with them or their host agency; {{ SITE_NAME }} never takes money or card details.</p>
+  </section>
+
+  {% if not user.is_authenticated %}
+    <p><a class="sbl-btn sbl-btn-primary" href="{{ register_url }}">Create an account to ask for help</a></p>
+  {% else %}
+    <p class="text-sm text-warm-600" data-not-open-yet>Asking for help on the site isn't open yet.</p>
+  {% endif %}
+</article>
+{% endblock %}

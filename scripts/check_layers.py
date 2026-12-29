@@ -39,6 +39,7 @@ LAYERS = {
     "trips": 4,
     "reviews": 4,
     "recommendations": 4,
+    "agent_desk": 4,
     "pages": 5,
     "admin_tools": 5,
 }
@@ -57,6 +58,8 @@ SAME_LAYER_ALLOWED = {
     ("bucketlists", "reviews"),
     ("reviews", "trips"),
     ("recommendations", "trips"),
+    ("agent_desk", "trips"),
+    ("agent_desk", "bucketlists"),
 }
 
 TOP_LAYER = max(LAYERS.values())

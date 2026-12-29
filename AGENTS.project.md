@@ -47,7 +47,7 @@ in the table are app labels; the code is at `apps/<label>/`.
 | 1. Identity | `accounts` | `core` |
 | 2. Platform services | `notifications`, `media_app`, `approval_system`, `rewards` | layers 0–1 (`approval_system` → `notifications` is allowed) |
 | 3. Catalog | `locations`, `activities`, `vendors`, `events`, `catalogue_notes` | layers 0–2; within the layer: `activities` → `locations`; `vendors` → `locations`; `events` → `locations`, `activities`; `catalogue_notes` → `locations`, `activities`, `events` |
-| 4. User content | `bucketlists`, `trips`, `reviews`, `recommendations` | layers 0–3; within the layer: `bucketlists`, `reviews` and `recommendations` → `trips`; `bucketlists` → `reviews` |
+| 4. User content | `bucketlists`, `trips`, `reviews`, `recommendations`, `agent_desk` | layers 0–3; within the layer: `bucketlists`, `reviews` and `recommendations` → `trips`; `bucketlists` → `reviews`; `agent_desk` → `trips`, `bucketlists` |
 | 5. Site | `pages`, `admin_tools` | anything |
 
 `theme` (django-tailwind) and `config` sit outside the ladder and outside `apps/`.
@@ -162,8 +162,8 @@ patterns into new code.
   trips block keeps only its extras (card padding, badge marks, select arrow). Step 2: rename the trips
   templates to `sbl-*` classes and `warm-*` colours when touched or in one cleanup phase, then remove the layer.
   New trips templates use `sbl-*` classes.
-- `vendors.VendorContact.is_primary` doesn't demote the previous primary in `save()` (the vendors app is unused;
-  fix if it comes back into use).
+- `vendors.VendorContact.is_primary` doesn't demote the previous primary in `save()` (contacts are unused;
+  the app itself now holds the travel agent's business record; fix if contacts come into use).
 - CSV: no `-` to clear; unknown columns are a warning, not an error; choice columns by code or label, Windows-1252
   input, UTF-8 BOM output, re-validation on confirm and the whole-file refusal on a row error — check;
   no `import_<x> --apply` command.
