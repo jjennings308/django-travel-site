@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{# bucketlists/shortlist.html — a visitor's temporary list (bucketlists:shortlist, visitor-shortlist plan VS1) #}
+
+{% block title %}Your list{% endblock %}
+{% block breadcrumbs %}{% include "partials/_breadcrumbs.html" with breadcrumbs=breadcrumb_list %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-6">
+  <header class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="sbl-page-title">Your list</h1>
+      <p class="sbl-page-subtitle">{% if rows %}{{ rows|length }} of {{ max_items }}{% else %}Things you want to do, before you have an account.{% endif %}</p>
+    </div>
+    {% include "partials/_help_link.html" with slug="your-list" label="your list" text="How this works" %}
+  </header>
+
+  {% if rows %}
+    <div class="sbl-alert sbl-alert-info" data-kept-until>
+      <p>Saved in this browser until {{ expires|date:"M j" }}. <a class="font-semibold underline" href="{{ register_url }}">Create an account</a> to keep it, or <a class="font-semibold underline" href="{{ login_url }}">log in</a>.</p>
+    </div>
+    <ul class="sbl-card divide-y divide-warm-200">
+      {% for row in rows %}
+        <li class="flex items-center justify-between gap-3 px-4 py-3">
+          <div class="min-w-0">
+            <a class="sbl-link font-semibold break-words" href="{{ row.url }}">{{ row.item.name }}</a>
+            <p class="text-sm text-warm-500">{{ row.label }}</p>
+          </div>
+          <form method="post" action="{% url 'bucketlists:shortlist_remove' row.kind row.item.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="sbl-btn sbl-btn-outline" aria-label="Remove {{ row.item.name }}">Remove</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {% url 'activities:activity_list' as activities_url %}{% url 'events:event_list' as events_url %}
+    {% include "components/feedback/empty_state.html" with icon="bi-check2-square" title="Nothing on your list yet" message="Add an activity, city, place or event and it's saved in this browser for 14 days. Create an account to keep it." action_url=activities_url action_text="Browse activities" secondary_url=events_url secondary_text="Browse events" %}
+  {% endif %}
+</div>
+{% endblock %}

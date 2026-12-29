@@ -6,6 +6,10 @@ from django.dispatch import Signal
 # Sent by RoleRequest.approve() / reject(); kwargs: request (the RoleRequest), approved (bool).
 role_request_decided = Signal()
 
+# Someone signed themselves up (args: request, user). Sent inside the sign-up transaction, before the
+# account is verified; receivers must not raise or leave the transaction broken.
+account_registered = Signal()
+
 
 # Login history (decided by James 2026-12-07): the auth signals feed services.record_login. Connected in
 # AccountsConfig.ready().

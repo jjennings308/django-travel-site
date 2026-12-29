@@ -1,11 +1,14 @@
 from django.urls import path
 
-from . import photos, views
+from . import photos, shortlist_views, views
 
 app_name = "bucketlists"
 
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
+    path("your-list/", shortlist_views.your_list, name="shortlist"),
+    path("your-list/add/<str:kind>/<int:pk>/", shortlist_views.add, name="shortlist_add"),
+    path("your-list/remove/<str:kind>/<int:pk>/", shortlist_views.remove, name="shortlist_remove"),
     path("add/", views.item_add, name="item_add"),
     path("add/<str:kind>/<int:pk>/", views.quick_add, name="quick_add"),
     path("<int:pk>/edit/", views.item_edit, name="item_edit"),

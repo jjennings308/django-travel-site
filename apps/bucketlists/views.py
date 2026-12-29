@@ -22,6 +22,7 @@ from apps.trips.models import Option, Traveler, Trip, TripGrant, TripIdea, TripR
 
 from .forms import BucketListItemForm, CategoryForm, CompleteItemForm, PlanTripForm
 from .models import BucketListCategory, BucketListItem
+from .services import ALREADY, DATED, add_to_list, find_or_start, target_for
 
 ACTIVE_STATUSES = ("researching", "planning", "booked", "in_progress")
 SORTS = {
@@ -30,24 +31,6 @@ SORTS = {
     "target": ("target_date", "-priority"),
     "title": ("custom_title",),
 }
-
-
-def _target_for(kind, pk, user):
-    """The activity / city / POI / event behind a quick-add, if the user may see it."""
-    if kind == "activity":
-        obj = get_object_or_404(Activity, pk=pk)
-        ok = obj.is_visible_to(user)
-    elif kind == "event":
-        obj = get_object_or_404(Event, pk=pk)
-        ok = obj.is_visible_to(user)
-    elif kind in ("city", "poi"):
-        obj = get_object_or_404(City if kind == "city" else POI, pk=pk)
-        ok = obj.approval_status == ApprovalStatus.APPROVED or user.is_staff
-    else:
-        raise Http404
-    if not ok:
-        raise Http404
-    return obj
 
 
 def _items():
@@ -65,28 +48,6 @@ def _items():
 
 def _own_item(request, pk):
     return get_object_or_404(_items(), pk=pk, user=request.user)
-
-
-def _find_or_start(user, kind, target):
-    """The user's existing item for ``target``, or an unsaved new one, and whether it exists.
-
-    Adding a dated event of an activity already on the list dates that item
-    rather than starting a second one (Oktoberfest -> Oktoberfest 2027).
-    """
-    mine = BucketListItem.objects.filter(user=user)
-    if kind == "poi":
-        existing = mine.filter(pois=target).first()
-        return (existing, True) if existing else (BucketListItem(user=user), False)
-    existing = mine.filter(**{kind: target}).first()
-    if existing:
-        return existing, True
-    if kind == "event" and target.related_activity_id:
-        undated = mine.filter(activity_id=target.related_activity_id, event__isnull=True).first()
-        if undated:
-            undated.event = target
-            return undated, False
-        return BucketListItem(user=user, activity_id=target.related_activity_id, event=target), False
-    return BucketListItem(user=user, **{kind: target}), False
 
 
 def _attach_first_photos(items):
@@ -155,10 +116,10 @@ def _kind_of(item, pois):
 def item_add(request):
     """Add a custom item, or (with ?activity= / ?city= / ?poi= / ?event=) a linked one."""
     kind = next((k for k in BucketListItem.TARGET_KINDS if request.GET.get(k)), None)
-    target = _target_for(kind, request.GET[kind], request.user) if kind else None
+    target = target_for(kind, request.GET[kind], request.user) if kind else None
     item, pois = BucketListItem(user=request.user), []
     if target is not None:
-        item, exists = _find_or_start(request.user, kind, target)
+        item, exists = find_or_start(request.user, kind, target)
         if exists:
             messages.info(request, f"“{item.title}” is already on your bucket list.")
             return redirect("bucketlists:item_edit", pk=item.pk)
@@ -191,16 +152,12 @@ def item_add(request):
 @require_POST
 def quick_add(request, kind, pk):
     """One-click add from an activity / city / POI / event page."""
-    target = _target_for(kind, pk, request.user)
-    item, exists = _find_or_start(request.user, kind, target)
-    if exists:
+    target = target_for(kind, pk, request.user)
+    item, outcome = add_to_list(request.user, kind, target)
+    if outcome == ALREADY:
         messages.info(request, f"“{item.title}” is already on your bucket list.")
     else:
-        dated = item.pk is not None
-        item.save()
-        if kind == "poi":
-            item.pois.add(target)
-        if dated:
+        if outcome == DATED:
             messages.success(request, f"“{item.title}” now has a date: {target}.")
         else:
             messages.success(request, f"Added “{item.title}” to your bucket list. Add a date or notes any time.")
@@ -459,7 +416,7 @@ def save_idea(request):
     if target is not None and kind == "activity" and not target.is_visible_to(request.user):
         target = None
     if target is not None:
-        item, exists = _find_or_start(request.user, kind, target)
+        item, exists = find_or_start(request.user, kind, target)
     else:
         item = BucketListItem.objects.filter(user=request.user, custom_title__iexact=title).first()
         exists = item is not None
@@ -537,7 +494,7 @@ def link_item(request, pk):  # noqa: C901
     kind, _, target_pk = request.POST.get("target", "").partition(":")
     if kind not in BucketListItem.TARGET_KINDS or not target_pk.isdigit():
         raise Http404
-    target = _target_for(kind, int(target_pk), request.user)
+    target = target_for(kind, int(target_pk), request.user)
 
     others = BucketListItem.objects.filter(user=request.user).exclude(pk=item.pk)
     if kind == "poi":

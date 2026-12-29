@@ -36,6 +36,7 @@ from .models import (
     User,
     VendorProfile,
 )
+from .signals import account_registered
 
 logger = logging.getLogger(__name__)
 
@@ -129,6 +130,7 @@ def register(request):  # noqa: C901
 
                     # Send verification email only if self-registering
                     if not (request.user.is_authenticated and request.user.can_access_staff):
+                        account_registered.send(sender=type(user), request=request, user=user)
                         send_verification_email(request, user, next_url=next_url)
                         messages.success(
                             request, "Registration successful! Please check your email to verify your account."

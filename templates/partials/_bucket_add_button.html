@@ -1,4 +1,8 @@
-{# templates/partials/_bucket_add_button.html — "Add to bucket list" for an activity/city/poi/event page. Pass kind= and obj= (button_style= to change sbl-btn-accent). Renders nothing for anonymous users or if the bucketlists app isn't installed (the `as` form of url swallows NoReverseMatch), so catalogue apps don't depend on bucketlists. #}
+{# templates/partials/_bucket_add_button.html — "Add to bucket list" for an activity/city/poi/event page. Pass kind= and obj= (button_style= to change sbl-btn-accent). Members add to their bucket list; visitors add to "Your list" (visitor-shortlist plan). Renders nothing if the bucketlists app isn't installed (the `as` form of url swallows NoReverseMatch), so catalogue apps don't depend on bucketlists. #}
 {% if user.is_authenticated %}{% url 'bucketlists:quick_add' kind obj.pk as add_url %}{% if add_url %}
 <form method="post" action="{{ add_url }}" class="{{ form_class|default:'' }}">{% csrf_token %}<button type="submit" class="sbl-btn {{ button_style|default:'sbl-btn-accent' }} {{ button_class|default:'' }}"><i class="bi bi-check2-square"></i>Add to bucket list</button></form>
-{% endif %}{% endif %}
+{% endif %}
+{% else %}{% url 'bucketlists:shortlist_add' kind obj.pk as add_url %}{% if add_url %}{% url 'bucketlists:shortlist_remove' kind obj.pk as remove_url %}
+{% if remove_url in your_list.remove_urls %}<a href="{{ your_list.url }}" class="sbl-btn sbl-btn-outline {{ button_class|default:'' }}"><i class="bi bi-check2"></i>On your list</a>
+{% else %}<form method="post" action="{{ add_url }}" class="{{ form_class|default:'' }}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" class="sbl-btn {{ button_style|default:'sbl-btn-accent' }} {{ button_class|default:'' }}"><i class="bi bi-check2-square"></i>Add to your list</button></form>
+{% endif %}{% endif %}{% endif %}

@@ -112,6 +112,7 @@ DJANGO_SETTINGS_MODULE=config.settings.prod
 0 7 * * * bash /var/www/travel_site/scripts/run_job.sh send_trip_digests -- .venv/bin/python manage.py send_trip_digests
 0 4 * * * bash /var/www/travel_site/scripts/run_job.sh purge_deleted_accounts -- .venv/bin/python manage.py purge_deleted_accounts
 25 3 * * * bash /var/www/travel_site/scripts/run_job.sh prune_login_history -- .venv/bin/python manage.py prune_login_history
+40 3 * * * bash /var/www/travel_site/scripts/run_job.sh clearsessions -- .venv/bin/python manage.py clearsessions
 30 17 * * 1-5 bash /var/www/travel_site/scripts/run_job.sh fetch_rates -- .venv/bin/python manage.py fetch_rates
 17 6 1 * * bash /var/www/travel_site/scripts/run_job.sh check_countries -- .venv/bin/python manage.py check_countries --email
 15 5 * * * bash /var/www/travel_site/scripts/run_job.sh sync_staging -- bash /var/www/travel_site_staging/scripts/sync_staging_from_prod.sh

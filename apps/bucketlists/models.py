@@ -233,6 +233,12 @@ class BucketListItem(TimeStampedModel):
     @property
     def target_url(self):
         """Detail page of the linked activity / city / POI / event, if any."""
+        target = self.target
+        return self.url_for_target(self.kind, target) if target is not None else None
+
+    @staticmethod
+    def url_for_target(kind, target):
+        """The detail page of a catalogue item of one of ``TARGET_KINDS``."""
         from django.urls import reverse
 
         names = {
@@ -241,8 +247,7 @@ class BucketListItem(TimeStampedModel):
             "poi": "locations:poi_detail",
             "event": "events:event_detail",
         }
-        target = self.target
-        return reverse(names[self.kind], args=[target.slug]) if target is not None else None
+        return reverse(names[kind], args=[target.slug])
 
     # Lifecycle: an idea -> it has dates (an event, or the item's own target dates)
     # -> a trip is being planned for it -> done.
