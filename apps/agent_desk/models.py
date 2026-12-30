@@ -62,6 +62,12 @@ class AgentProfile(TimeStampedModel):
     is_away = models.BooleanField("Away", default=False, help_text="Pauses new requests.")
     back_on = models.DateField("Back on", null=True, blank=True)
     is_active = models.BooleanField("Switched on", default=False, help_text="Shows the agent's page to everyone.")
+    pilot_members = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        blank=True,
+        related_name="piloted_agents",
+        help_text="While switched off, only these members (and staff) see the page and can send requests.",
+    )
 
     objects = AgentProfileQuerySet.as_manager()
 
@@ -70,6 +76,17 @@ class AgentProfile(TimeStampedModel):
 
     def __str__(self):
         return self.vendor.name
+
+    @property
+    def is_open(self):
+        """Working for anyone at all: everyone, or the pilot members."""
+        return bool(
+            self.states_served
+            and self.vendor.is_active
+            and self.user is not None
+            and self.user.is_active
+            and (self.is_active or self.pilot_members.exists())
+        )
 
     @property
     def state_names(self):
