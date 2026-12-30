@@ -1,6 +1,6 @@
 # Plan: a new signed-out home page
 
-Status: approved
+Status: in progress (phase H1)
 
 Mockups: `docs/mockups/homepage-options.html` (open in a browser; five boards). **A, "One day, morning to night", is the
 one to build**, with the changes below. B and C are not being built.
@@ -63,7 +63,8 @@ works, but "Create an account to keep it" is replaced by **Log in to keep it**.
 ### The header
 
 `partials/_header_simple.html` has no "Your list" link, unlike `partials/_header.html`, so a visitor on the home page
-can't get back to their list. Add the same link and count.
+can't get back to their list. Add the same link and count. On a phone the header's **Sign up** is hidden while
+the link shows, because all of them don't fit beside the logo.
 
 ### Colours and drawing
 

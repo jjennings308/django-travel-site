@@ -47,6 +47,13 @@
   --color-accent-500: #9A673F;
   --color-accent-600: #7A4E2D;
   --color-accent-700: #5A371F;
+
+  /* The signed-out home page's drawing only (homepage-upgrade H1): four daytime skies and the sunset sun. */
+  --color-scene-dawn: #E8B45E;
+  --color-scene-morning: #EDC987;
+  --color-scene-noon: #E9D7A6;
+  --color-scene-afternoon: #D5D9AE;
+  --color-scene-sunset: #E39A3B;
 }
 
 /* One warm palette (ux-consistency V1). The trips component layer and templates draw in Tailwind's zinc (cool
@@ -785,6 +792,59 @@
 }
 
 
+
+/* ------------------------------------------------------------------ signed-out home: the drawn day (homepage-upgrade H1)
+   .home-sky[data-light] is the hero; picking a time on the example day changes data-light. */
+@layer components {
+  .home-sky { @apply bg-scene-dawn text-warm-900; transition: background-color .9s ease, color .9s ease; }
+  .home-sky[data-light="morning"] { @apply bg-scene-morning; }
+  .home-sky[data-light="noon"] { @apply bg-scene-noon; }
+  .home-sky[data-light="afternoon"] { @apply bg-scene-afternoon; }
+  .home-sky[data-light="night"] { @apply bg-earth-clay-dark text-warm-50; }
+  .home-sky[data-light="night"] .sbl-btn-primary { @apply bg-warm-50 text-earth-clay-dark; }
+
+  .home-btn-ghost { @apply border-2 border-current; }
+  .home-btn-ghost:hover { @apply bg-white/30; }
+  .home-sky[data-light="night"] .home-btn-ghost:hover { @apply bg-white/10; }
+
+  /* The scene is shorter on phones so the times stay on screen with it; on wide screens the sky behind the words is
+     part of the picture. */
+  .home-scene { @apply pointer-events-none mt-2 block h-48 w-full sm:h-64 md:h-80 lg:-mt-44; }
+  /* Tall enough for the whole tower, which is scaled by the width, and short enough for the times to show under it. */
+  @media (min-width: 64rem) { .home-scene { height: clamp(26rem, 33vw, 40rem); } }
+
+  .scene-sun { @apply fill-warm-50; transition: transform 1.1s cubic-bezier(.16, 1, .3, 1), fill .9s ease; }
+  .home-sky[data-light="morning"] .scene-sun { transform: translate(100px, -60px); }
+  .home-sky[data-light="noon"] .scene-sun { @apply fill-earth-ochre; transform: translate(240px, -90px); }
+  .home-sky[data-light="afternoon"] .scene-sun { @apply fill-earth-ochre; transform: translate(330px, -60px); }
+  .home-sky[data-light="night"] .scene-sun { @apply fill-scene-sunset; transform: translate(380px, -10px); }
+
+  .scene-land { transition: filter .9s ease; }
+  .home-sky[data-light="night"] .scene-land { filter: brightness(.62); }
+  .scene-hill-far { @apply fill-earth-ochre; opacity: .7; }
+  .scene-hill-mid { @apply fill-earth-sage; }
+  .scene-hill-near { @apply fill-earth-olive; }
+  .scene-cypress { @apply fill-earth-olive-dark; }
+  .scene-wall { @apply fill-earth-sand; }
+  .scene-wall-shade { @apply fill-accent-200; }
+  .scene-roof, .scene-viaduct { @apply fill-earth-clay; }
+  .scene-tower { @apply fill-earth-tan; }
+  .scene-window { @apply fill-earth-clay; }
+  .home-sky[data-light="night"] .scene-window { @apply fill-scene-dawn; filter: brightness(1.6); }
+  .scene-carriage { @apply fill-warm-50; }
+  .scene-stripe { @apply fill-earth-clay-dark; }
+  .scene-glass { @apply fill-warm-900; }
+  /* The train is at the platform at 08:10 and has left for the rest of the day. */
+  .scene-train { transform: translate(1100px, 0); transition: transform 1.6s cubic-bezier(.16, 1, .3, 1); }
+  .home-sky[data-light="dawn"] .scene-train { transform: none; }
+
+  .home-stop { @apply flex w-40 flex-col shrink-0 cursor-pointer snap-start rounded-lg bg-warm-100 px-3.5 py-2.5 text-left text-warm-900 hover:bg-warm-200 lg:w-auto; }
+  .home-stop[aria-pressed="true"] { @apply bg-earth-clay text-white; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-sky, .scene-sun, .scene-land, .scene-train { transition: none; }
+  }
+}
 
 /* ------------------------------------------------------------------ phone pass (site roadmap R11)
    On a phone-width screen, controls are at least 44 px tall so a thumb can hit them, and a form's

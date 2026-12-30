@@ -21,6 +21,16 @@ from apps.trips.models import Trip
 
 from .seo import site_jsonld
 
+# The home page's invented example day (homepage-upgrade H1): the time, what and detail on each tile, and the light
+# the scene takes when it is picked (styles.css, .home-sky[data-light]). The first is the page's starting light.
+EXAMPLE_DAY = (
+    ("08:10", "Train from Venice", "1 h 55 min, arrives 10:05", "dawn"),
+    ("10:45", "Check in at the hotel", "Confirmation attached", "morning"),
+    ("11:30", "Uffizi Gallery", "Timed entry, 3 tickets", "noon"),
+    ("13:30", "Lunch near the market", "Dana moved it from 13:00", "afternoon"),
+    ("19:40", "Sunset from the hill", "Bring a jacket", "night"),
+)
+
 
 def _catalogue_counts():
     """Published catalogue sizes for the home page's stats band, cached for an hour."""
@@ -94,6 +104,7 @@ def home(request):
         return redirect("pages:dashboard")
     context = {
         "catalogue": _catalogue_counts(),
+        "example_day": EXAMPLE_DAY,
         "seo": meta(jsonld=site_jsonld()),
         # Open sign-up gets "Create an account"; invite-only gets "Enter sign-up code" (shape brief 2026-12-21).
         "signup_open": getattr(settings, "SIGNUP_MODE", "invite") == "open",

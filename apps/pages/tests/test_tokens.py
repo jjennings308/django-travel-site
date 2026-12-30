@@ -55,6 +55,13 @@ class SourceTests(SimpleTestCase):
         self.assertEqual(accent, "earth-ochre-dark")
         self.assertGreaterEqual(contrast(theme_colour(source, accent), "#ffffff"), 4.5)
 
+    def test_home_scene_text_passes_contrast(self):
+        source = SOURCE.read_text()
+        ink, cream = theme_colour(source, "warm-900"), theme_colour(source, "warm-50")
+        for sky in ("dawn", "morning", "noon", "afternoon"):
+            self.assertGreaterEqual(contrast(theme_colour(source, f"scene-{sky}"), ink), 4.5, sky)
+        self.assertGreaterEqual(contrast(theme_colour(source, "earth-clay-dark"), cream), 4.5, "night")
+
     def test_sidebar_group_labels_are_readable(self):
         sidebar = (Path(settings.BASE_DIR) / "templates/partials/_sidebar.html").read_text()
         group = re.search(r'group="([^"]*)"', sidebar).group(1)
