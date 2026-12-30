@@ -619,3 +619,8 @@ sign-up). Agreed 2026-12-29. Status: done 2026-12-29 (both phases; sign-up open 
 Plan: `docs/plans/travel-agent.md` (an independent agent: a public page, requests and messages, then a bookings-only
 role in trips). Agreed 2026-12-29. TA1 (the page) done 2026-12-29; TA1b (states served, monthly limit) done 2026-12-29; TA2 (requests, messages, alerts, retention, pilot list) done 2026-12-29; TA3 (the agent in the trip) on branch
 `ta3-agent-in-trip`, waiting for review. The agent stays switched off until the plan's blockers are settled.
+
+### Homepage upgrade
+
+Plan: `docs/plans/homepage-upgrade.md` (a new signed-out home page: drawn example day, a list visitors can tick).
+Status: approved 2026-12-30; H1 not started.
