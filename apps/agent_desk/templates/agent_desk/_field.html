@@ -1,0 +1,16 @@
+{# agent_desk/_field.html — one form field with its label, help and errors. Pass field. #}
+<div>
+  {% if field.widget_type == "checkbox" %}
+    <label class="flex min-h-11 items-center gap-3">{{ field }} <span class="text-sm font-medium text-warm-800">{{ field.label }}</span></label>
+  {% elif field.widget_type == "checkboxselectmultiple" %}
+    <fieldset>
+      <legend class="sbl-label">{{ field.label }}</legend>
+      {% for box in field %}<label class="flex min-h-11 items-center gap-3 text-sm text-warm-800">{{ box.tag }} <span class="min-w-0">{{ box.choice_label }}</span></label>{% empty %}<p class="sbl-help">You have no bucket-list goals yet.</p>{% endfor %}
+    </fieldset>
+  {% else %}
+    <label class="sbl-label" for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required and field.name != "trip" %} <span class="font-normal text-warm-500">(optional)</span>{% endif %}</label>
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<p class="sbl-help">{{ field.help_text }}</p>{% endif %}
+  {% for error in field.errors %}<p class="sbl-error">{{ error }}</p>{% endfor %}
+</div>

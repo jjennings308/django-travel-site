@@ -20,6 +20,20 @@ BEGIN
     UPDATE vendors SET phone = '', email = '' WHERE id IN (SELECT vendor_id FROM agent_profiles);
   END IF;
 END $$;
+-- Members' travel agent requests and conversations.
+DO $$
+BEGIN
+  IF to_regclass('agent_requests') IS NOT NULL THEN
+    UPDATE agent_requests SET what_help = 'Removed on staging', contact = 'Removed on staging',
+           flexibility = '', departure_city = '', budget = '';
+  END IF;
+  IF to_regclass('agent_messages') IS NOT NULL THEN
+    UPDATE agent_messages SET body = 'Removed on staging', price = NULL, attachment = '';
+  END IF;
+  IF to_regclass('agent_staff_views') IS NOT NULL THEN
+    UPDATE agent_staff_views SET reason = 'Removed on staging';
+  END IF;
+END $$;
 -- Nothing queued to email from the copy.
 UPDATE trips_tripchange SET digest_sent_at = now() WHERE digest_sent_at IS NULL;
 COMMIT;

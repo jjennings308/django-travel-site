@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{# agent_desk/overview.html — staff: stages and response times, no message text. #}
+
+{% block title %}Travel agent requests · {{ SITE_NAME }}{% endblock %}
+{% block breadcrumbs %}{% include "partials/_breadcrumbs.html" with breadcrumbs=breadcrumb_list %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-4xl">
+  <h1 class="sbl-page-title mb-6">Travel agent requests {% include "partials/_help_link.html" with slug="running-the-site" anchor="travel-agent" label="the travel agent" %}</h1>
+  {% if requests %}
+    <div class="sbl-card overflow-x-auto p-2">
+      <table class="sbl-table">
+        <thead><tr><th>Request</th><th>Member</th><th>Stage</th><th>Sent</th><th>First reply</th><th>Now</th></tr></thead>
+        <tbody>
+          {% for help_request in requests %}
+            <tr>
+              <td><a class="sbl-link inline-flex min-h-11 items-center" href="{% url 'agent_desk:request' help_request.pk %}">#{{ help_request.pk }}</a></td>
+              <td>@{{ help_request.member.username }}</td>
+              <td>{% include "agent_desk/_stage.html" %}{% if help_request.close_reason %} <span class="text-xs text-warm-500">{{ help_request.get_close_reason_display }}</span>{% endif %}</td>
+              <td>{{ help_request.created_at|date:"M j, g:i A" }}</td>
+              <td>{% if help_request.first_reply_at %}{{ help_request.first_reply_at|date:"M j, g:i A" }} <span class="text-xs text-warm-500">after {{ help_request.created_at|timesince:help_request.first_reply_at }}</span>{% else %}None yet{% endif %}</td>
+              <td>{% if help_request.is_late %}<span class="sbl-badge sbl-badge-danger">Overdue</span>{% elif help_request.waiting_since %}Waiting{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include "components/feedback/empty_state.html" with icon="bi-chat-dots" title="No requests yet" %}
+  {% endif %}
+</div>
+{% endblock %}

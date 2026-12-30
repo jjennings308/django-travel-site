@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{# agent_desk/ask.html — ask the agent for help (travel-agent plan TA2). #}
+
+{% block title %}Ask for help · {{ SITE_NAME }}{% endblock %}
+{% block breadcrumbs %}{% include "partials/_breadcrumbs.html" with breadcrumbs=breadcrumb_list %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  {% include "partials/_page_header.html" with title="Ask for help" subtitle=agent.vendor.name %}
+
+  {% if paused %}
+    <div class="sbl-alert sbl-alert-warning" data-paused>{{ paused }}</div>
+  {% else %}
+    <form method="post" class="sbl-card space-y-5 p-6" data-unsaved-warning>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<div class="sbl-alert sbl-alert-danger">{{ error }}</div>{% endfor %}
+      {% include "agent_desk/_field.html" with field=form.trip %}
+      {% include "agent_desk/_field.html" with field=form.goals %}
+      {% include "agent_desk/_field.html" with field=form.what_help %}
+      {% include "agent_desk/_field.html" with field=form.contact %}
+      {% include "agent_desk/_field.html" with field=form.home_state %}
+      <div class="grid gap-5 sm:grid-cols-2">
+        {% include "agent_desk/_field.html" with field=form.date_from %}
+        {% include "agent_desk/_field.html" with field=form.date_to %}
+      </div>
+      {% include "agent_desk/_field.html" with field=form.flexibility %}
+      <div class="grid gap-5 sm:grid-cols-2">
+        {% include "agent_desk/_field.html" with field=form.adults %}
+        {% include "agent_desk/_field.html" with field=form.children %}
+      </div>
+      {% include "agent_desk/_field.html" with field=form.departure_city %}
+      {% include "agent_desk/_field.html" with field=form.budget %}
+      {% include "agent_desk/_notice.html" %}
+      {% include "agent_desk/_field.html" with field=form.is_adult %}
+      {% include "agent_desk/_field.html" with field=form.accepts_notice %}
+      <button type="submit" class="sbl-btn sbl-btn-primary">Send request</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

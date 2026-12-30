@@ -8,7 +8,7 @@ from django.contrib.auth import get_user_model
 from django.db import connection
 from django.test import TestCase
 
-from apps.agent_desk.models import AgentProfile
+from apps.agent_desk.models import AgentProfile, HelpRequest, Message
 from apps.locations.models import City, Country
 from apps.vendors.models import Vendor, VendorType
 
@@ -41,6 +41,16 @@ class DisguiseTests(TestCase):
             ),
             emergency_phone="+1 555 0199",
         )
+        sent = HelpRequest.objects.create(
+            agent=agent,
+            member=ada,
+            home_state="PA",
+            what_help="Our anniversary",
+            contact="+1 555 0142",
+            notice_version="1",
+            notice_accepted_at=ada.date_joined,
+        )
+        Message.objects.create(request=sent, author=ada, body="Private words", price=10)
         sql = (SCRIPTS / "staging_disguise.sql").read_text()
         # Run whole, without its own transaction: the DO block has semicolons inside it.
         sql = "\n".join(line for line in sql.splitlines() if line.strip() not in ("BEGIN;", "COMMIT;"))
@@ -57,5 +67,8 @@ class DisguiseTests(TestCase):
         self.assertTrue(Contact.objects.get().email.endswith("@staging.invalid"))
         self.assertEqual(Contact.objects.get().phone, "+39 06 1")  # businesses' numbers stay
         self.assertTrue(TripInvite.objects.get().email.endswith("@staging.invalid"))
+        sent.refresh_from_db()
+        self.assertEqual((sent.what_help, sent.contact), ("Removed on staging", "Removed on staging"))
+        self.assertEqual((Message.objects.get().body, Message.objects.get().price), ("Removed on staging", None))
         agent.refresh_from_db()
         self.assertEqual((agent.emergency_phone, agent.vendor.phone, agent.vendor.email), ("", "", ""))

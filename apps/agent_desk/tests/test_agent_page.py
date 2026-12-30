@@ -66,11 +66,11 @@ class AgentPageTests(AgentFixture):
         for private in ("555 0111", "555 0199", "pat@example.com", "pat@login.example"):
             self.assertNotContains(page, private)
 
-    def test_a_member_is_told_requests_are_not_open(self):
+    def test_a_member_is_offered_the_request_form(self):
         self.client.force_login(User.objects.create_user("mem", "mem@example.com", "pw-1234-abcd"))
         page = self.client.get(self.url)
         self.assertNotContains(page, "Create an account to ask for help")
-        self.assertContains(page, "open yet")
+        self.assertContains(page, reverse("agent_desk:ask"))
 
     def test_hidden_until_switched_on_except_to_staff(self):
         self.change(is_active=False)

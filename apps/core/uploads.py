@@ -20,6 +20,18 @@ def check_size(upload, max_mb: int):
     return upload
 
 
+def check_pdf(upload):
+    """Accept a PDF only, judged by its first bytes."""
+    if not is_new_upload(upload):
+        return upload
+    upload.seek(0)
+    head = upload.read(5)
+    upload.seek(0)
+    if head != b"%PDF-":
+        raise forms.ValidationError(f"{upload.name}: only a PDF can be added.")
+    return upload
+
+
 def check_pdf_or_image(upload):
     """Accept a PDF or a picture Pillow can open (JPEG, PNG, WebP, iPhone HEIC once pillow-heif is registered)."""
     if not is_new_upload(upload):

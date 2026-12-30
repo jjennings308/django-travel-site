@@ -1,0 +1,2 @@
+{# agent_desk/_stage.html — a request's stage badge. Pass help_request. #}
+<span class="sbl-badge {% if help_request.stage == 'closed' %}sbl-badge-neutral{% elif help_request.stage == 'booked' %}sbl-badge-success{% elif help_request.stage == 'quoted' %}sbl-badge-warning{% else %}sbl-badge-info{% endif %}">{{ help_request.get_stage_display }}</span>

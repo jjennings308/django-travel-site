@@ -1,6 +1,6 @@
 # Plan: help from a travel agent
 
-Status: in progress (TA1b built; next TA2). The agent stays switched off until "Before the agent goes live" is settled
+Status: in progress (TA2 built; next TA3). The agent stays switched off until "Before the agent goes live" is settled
 
 Read with `AGENTS.md`, `AGENTS.project.md` and `docs/architecture/README.md` → Trips. Needs `docs/plans/done/visitor-shortlist.md`
 VS1 and VS2 live first.
@@ -188,6 +188,9 @@ A small follow-up to TA1, before TA2:
 The request form, the agent's list, the conversation, quotes, stages, alerts, the overdue alert, staff overview,
 retention job, legal text and help guides. **Pilot with family before switching it on for everyone.**
 
+The pilot is a list of **pilot members** on the agent profile: while the agent is switched off, only they (and staff, as a
+preview) see the page, and only they can send requests. Switching on opens it to everyone.
+
 **Done when tests show:**
 
 - a visitor is sent to login; another member gets a 404 for someone else's request, messages and files;
@@ -264,10 +267,17 @@ vendor pages.
 
 ## Next task
 
-TA1b is built on `ta1b-agent-answers` and waits for review. Then TA2. Before TA2: if the agent joins a host agency,
-update decision 3 and the blockers first. James sends the agent the follow-up questions.
+TA2 is built on `ta2-requests` and waits for review; after deploy, add the hourly `agent_desk_jobs` cron line
+(`scripts/README.md`). Then TA3, which also shows the emergency number on booked trips (TA2 shows it on the request).
+Before that: if the agent joins a host agency, update decision 3 and the blockers first. James sends the agent the
+follow-up questions.
 
 ## Design log
+
+- 2026-12-29 (James): the family pilot is a list of pilot members on the agent profile, not a second switch for everyone.
+- 2026-12-29 (Claude): the 18-or-older rule is a tick box, plus refusal when the account's birth date says otherwise.
+- 2026-12-29 (Claude): the agent's first reply moves a new request to Working; a quote moves it to Quoted. A booked
+  request can only be withdrawn or close itself.
 
 - 2026-12-29 (agent, through James): no host agency, 20 requests a month, details taken by phone.
 - 2026-12-29 (James): requests limited to the states the agent is cleared for; any editor can remove the agent; the agent

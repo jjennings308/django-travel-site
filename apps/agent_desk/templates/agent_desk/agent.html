@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{# agent_desk/agent.html — the travel agent's public page (travel-agent plan TA1). No address, phone or email: requests go through the site. #}
+{# agent_desk/agent.html — the travel agent's public page (travel-agent plan TA1, TA2). No address, phone or email: requests go through the site. #}
 
 {% block title %}Travel agent · {{ SITE_NAME }}{% endblock %}
 {% block breadcrumbs %}{% include "partials/_breadcrumbs.html" with breadcrumbs=breadcrumb_list %}{% endblock %}
@@ -59,10 +59,17 @@
     <p class="mt-2">{{ vendor.name }} is independent. {% if profile.host_agency %}You book and pay with them or their host agency{% else %}Your agreement and payment are with them and the travel suppliers{% endif %}; {{ SITE_NAME }} never takes money or card details.</p>
   </section>
 
-  {% if not user.is_authenticated %}
-    <p><a class="sbl-btn sbl-btn-primary" href="{{ register_url }}">Create an account to ask for help</a></p>
-  {% else %}
-    <p class="text-sm text-warm-600" data-not-open-yet>Asking for help on the site isn't open yet.</p>
-  {% endif %}
+  <div class="flex flex-wrap items-center gap-3" data-actions>
+    {% if not user.is_authenticated %}
+      <a class="sbl-btn sbl-btn-primary" href="{{ register_url }}">Create an account to ask for help</a>
+    {% elif is_agent %}
+      <a class="sbl-btn sbl-btn-primary" href="{% url 'agent_desk:desk' %}">Open your desk</a>
+    {% elif can_ask and not paused %}
+      <a class="sbl-btn sbl-btn-primary" href="{% url 'agent_desk:ask' %}">Ask for help</a>
+    {% elif paused %}
+      <p class="text-sm text-warm-600" data-paused>{{ paused }}</p>
+    {% endif %}
+    {% if has_requests %}<a class="sbl-btn sbl-btn-outline" href="{% url 'agent_desk:requests' %}">Your requests</a>{% endif %}
+  </div>
 </article>
 {% endblock %}
