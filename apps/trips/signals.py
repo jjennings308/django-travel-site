@@ -17,10 +17,12 @@ other.
 """
 
 from django.contrib.auth import get_user_model
-from django.db.models.signals import post_delete, post_save
+from django.db.models.signals import post_delete, post_save, pre_save
 from django.dispatch import Signal, receiver
 
-from .models import ConfirmationFile, Traveler, TripGrant
+from apps.core.current import get_user
+
+from .models import Confirmation, ConfirmationFile, Lodging, TransportLeg, Traveler, TripGrant, TripRole
 
 User = get_user_model()
 
@@ -79,6 +81,8 @@ def tell_new_grantee(sender, instance, created, raw=False, **kwargs):
     themselves (creating a trip or "Plan a trip" gives the creator an editor grant)."""
     if not created or raw or instance.granted_by_id == instance.user_id or getattr(instance, "_quiet", False):
         return
+    if instance.role == TripRole.AGENT:  # agent_desk tells them, without trip details
+        return
     from django.urls import reverse
 
     from apps.notifications.services import notify
@@ -103,6 +107,16 @@ def delete_confirmation_file(sender, instance, **kwargs):
     file behind in private storage (site roadmap R5)."""
     if instance.file:
         instance.file.storage.delete(instance.file.name)
+
+
+@receiver(pre_save, sender=TransportLeg, dispatch_uid="leg_added_by")
+@receiver(pre_save, sender=Lodging, dispatch_uid="stay_added_by")
+@receiver(pre_save, sender=Confirmation, dispatch_uid="confirmation_added_by")
+def note_who_added(sender, instance, raw=False, **kwargs):
+    """Whichever way a journey, stay or confirmation is made, record who made it: it's what lets a
+    travel agent change their own and nothing else."""
+    if not raw and instance._state.adding and instance.added_by_id is None:
+        instance.added_by = get_user()
 
 
 def _connect_idea_return():

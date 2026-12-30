@@ -43,6 +43,7 @@ from .models import (
     TripChange,
     TripGrant,
     TripIdea,
+    TripRole,
     item_label,
 )
 
@@ -448,8 +449,13 @@ def _item_name(link):
 
 
 def recipients(trip, exclude_user_id=None):
-    """Active people with a grant on ``trip`` who want change emails, minus whoever made it."""
-    grants = TripGrant.objects.filter(trip=trip, notify_changes=True, user__is_active=True).select_related("user")
+    """Active people with a grant on ``trip`` who want change emails, minus whoever made it. A travel
+    agent helping with the trip isn't sent them."""
+    grants = (
+        TripGrant.objects.filter(trip=trip, notify_changes=True, user__is_active=True)
+        .exclude(role=TripRole.AGENT)
+        .select_related("user")
+    )
     return [grant.user for grant in grants if grant.user_id != exclude_user_id]
 
 

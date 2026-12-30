@@ -1,6 +1,6 @@
 # Plan: help from a travel agent
 
-Status: in progress (TA2 built; next TA3). The agent stays switched off until "Before the agent goes live" is settled
+Status: in progress (TA3 built, waiting for review). The agent stays switched off until "Before the agent goes live" is settled
 
 Read with `AGENTS.md`, `AGENTS.project.md` and `docs/architecture/README.md` → Trips. Needs `docs/plans/done/visitor-shortlist.md`
 VS1 and VS2 live first.
@@ -267,13 +267,17 @@ vendor pages.
 
 ## Next task
 
-TA2 is built on `ta2-requests` and waits for review; after deploy, add the hourly `agent_desk_jobs` cron line
-(`scripts/README.md`). Then TA3, which also shows the emergency number on booked trips (TA2 shows it on the request).
-Before that: if the agent joins a host agency, update decision 3 and the blockers first. James sends the agent the
-follow-up questions.
+TA3 is built on `ta3-agent-in-trip` and waits for review; it was the last phase. What's left is "Before the agent goes
+live" above. Before that: if the agent joins a host agency, update decision 3 and the blockers first. James sends the
+agent the follow-up questions.
 
 ## Design log
 
+- 2026-12-29 (Claude): the emergency number goes on a booked trip as an ordinary "Travel agent" contact, so it is in
+  the booklet and the offline copy without trips knowing about requests. It stays after access ends.
+- 2026-12-29 (Claude): no offline copy is a response header the offline worker honours (`X-SBL-No-Offline`).
+- 2026-12-29 (Claude): the role has "comment" in full, so the agent can also vote, tick checklists and add photos.
+- 2026-12-29 (Claude): documents the agent added to a member's trip are left out of the agent's data download.
 - 2026-12-29 (James): the family pilot is a list of pilot members on the agent profile, not a second switch for everyone.
 - 2026-12-29 (Claude): the 18-or-older rule is a tick box, plus refusal when the account's birth date says otherwise.
 - 2026-12-29 (Claude): the agent's first reply moves a new request to Working; a quote moves it to Quoted. A booked

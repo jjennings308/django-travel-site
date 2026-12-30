@@ -97,7 +97,8 @@ only through shell partials using `{% url … as %}`.
   use `approval_status=ApprovalStatus.APPROVED`. Locations also carry the legacy `ReviewableMixin` — keep its
   `super()` call. Staff submissions publish directly; members' wait in the queue.
 - **Trip access** always goes through `Trip.objects.visible_to(user)` / `Trip.can()`. Never use `Trip.status` or
-  `Trip.travelers` as an access check.
+  `Trip.travelers` as an access check. A new trip URL needs its answer for the travel agent's role in
+  `apps/agent_desk/tests/test_access.py` ("book" is what that role may do; "edit" stays editors only).
 - **Trip leg times** are wall-clock times with their own zone, rendered through the `at_zone` filters — never chain
   `|date` / `|time` after a zone filter. Test with a non-UTC user.
 - **Units and currency** follow each user's settings (metric and USD stored; converted with `conversion_tags`).

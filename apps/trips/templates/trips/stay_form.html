@@ -9,7 +9,7 @@ A stay on its own page (trips:stay_new from its check-in day, trips:stay_edit; e
   {% breadcrumbs %}
     <a href="{% url 'trips:trip_list' %}">Trips</a>
     <a href="{% url 'trips:trip_detail' trip.pk %}">{{ trip.name }}</a>
-    {% if day %}<a href="{% url 'trips:day_edit' trip.pk day.pk %}">Day {{ day.day_number }}</a>{% endif %}
+    {% if day and not book_only %}<a href="{% url 'trips:day_edit' trip.pk day.pk %}">Day {{ day.day_number }}</a>{% endif %}
     <span>{% if stay %}{{ stay.name }}{% else %}New stay{% endif %}</span>
   {% endbreadcrumbs %}
   <form method="post" data-unsaved-warning class="card p-6" novalidate data-panel-tab="details people">
@@ -26,9 +26,9 @@ A stay on its own page (trips:stay_new from its check-in day, trips:stay_edit; e
     </div>
   </form>
   {% if stay %}
-    <div data-panel-tab="booking">{% include "trips/partials/_item_todos.html" with kind="stay" item=stay %}
+    <div data-panel-tab="booking">{% if not book_only %}{% include "trips/partials/_item_todos.html" with kind="stay" item=stay %}{% endif %}
     {% include "trips/partials/_item_confirmations.html" with return_to=request.get_full_path %}</div>
-    <div data-panel-tab="contacts">{% include "trips/partials/_item_links.html" with return_to=request.get_full_path %}</div>
+    {% if not book_only %}<div data-panel-tab="contacts">{% include "trips/partials/_item_links.html" with return_to=request.get_full_path %}</div>{% endif %}
   {% else %}
     <p class="note mt-4">Save it first, then add its confirmation number and the hotel's phone here.</p>
   {% endif %}

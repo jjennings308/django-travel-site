@@ -8,7 +8,7 @@ A confirmation's tickets and documents (site roadmap R5): download links, Remove
       <li class="flex flex-wrap items-center gap-3">
         <a class="link-quiet font-medium" href="{% url 'trips:confirmation_file' trip.pk f.pk %}" target="_blank" rel="noopener">📎 {{ f.original_name }}</a>
         <span class="text-zinc-500">{{ f.size_display }}{% if f.uploaded_by %} · {{ f.uploaded_by.get_full_name|default:f.uploaded_by.username }}{% endif %}</span>
-        <form method="post" action="{% url 'trips:confirmation_file_delete' trip.pk f.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ return_to }}"><button type="submit" class="link-quiet hover:text-red-700">Remove</button></form>
+        {% if not book_only or f.uploaded_by_id == request.user.pk %}<form method="post" action="{% url 'trips:confirmation_file_delete' trip.pk f.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ return_to }}"><button type="submit" class="link-quiet hover:text-red-700">Remove</button></form>{% endif %}
       </li>
     {% endfor %}
   </ul>

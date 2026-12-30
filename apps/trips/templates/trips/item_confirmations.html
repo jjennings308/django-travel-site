@@ -8,7 +8,7 @@ One item's confirmations (trips:item_confirmations): a leg, stay, day's section 
 {% block content %}
   {% breadcrumbs %}
     <a href="{% url 'trips:trip_list' %}">Trips</a>
-    <a href="{% url 'trips:trip_settings' trip.pk %}">{{ trip.name }}</a>
+    {% if book_only %}<a href="{% url 'trips:trip_detail' trip.pk %}">{{ trip.name }}</a>{% else %}<a href="{% url 'trips:trip_settings' trip.pk %}">{{ trip.name }}</a>{% endif %}
     <span>Confirmations</span>
   {% endbreadcrumbs %}
   <div class="page-header">

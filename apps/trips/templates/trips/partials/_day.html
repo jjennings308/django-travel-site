@@ -119,6 +119,19 @@ One day of the trip page (U2/U3). The trip page includes it per day; trips:day_f
     </form>
   {% endif %}
 
+  {% if can_book and not can_edit %}
+    <form method="post" action="{% url 'trips:quick_add' trip.pk day.pk %}" class="quick-add no-print mt-4 rounded-lg border border-dashed border-zinc-300 p-3" data-quick-add data-agent-add>
+      {% csrf_token %}
+      <label class="card-kicker" for="quick-add-{{ day.pk }}">+ Add to Day {{ day.day_number }}</label>
+      <input type="text" name="text" id="quick-add-{{ day.pk }}" maxlength="300" autocomplete="off" class="mt-1 w-full" placeholder="“Train Munich → Salzburg 9:15”, “Hotel Laimer Hof 3 nights”…">
+      <p class="mt-2 flex flex-wrap items-center gap-1.5 text-sm"><span class="text-zinc-500">Add as:</span>
+        <button type="submit" name="kind" value="travel" class="chip hover:border-zinc-400">Journey</button>
+        <button type="submit" name="kind" value="stay" class="chip hover:border-zinc-400">Stay</button>
+      </p>
+      <p class="mt-1 text-sm text-red-700" data-quick-add-error hidden></p>
+    </form>
+  {% endif %}
+
   {% comment %}
     Per-day and per-section threads, inside the day they belong to.
 

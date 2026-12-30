@@ -40,6 +40,24 @@
     </dl>
   </section>
 
+  {% if agent_let_in and part == "agent" %}
+    <p><a class="sbl-btn sbl-btn-outline" href="{% url 'trips:trip_detail' help_request.trip.pk %}" data-open-trip>Open the trip</a></p>
+  {% elif may_let_in %}
+    <section class="sbl-card flex flex-wrap items-center gap-3 p-6 text-warm-700" data-trip-access>
+      {% if agent_let_in %}
+        <p>{{ help_request.agent.vendor.name }} can see this trip and add bookings to it.</p>
+        <form method="post" action="{% url 'agent_desk:trip_access' help_request.pk %}">
+          {% csrf_token %}<input type="hidden" name="action" value="remove">
+          {% include "partials/_confirm_button.html" with label="Remove their access" question="Remove it?" class="sbl-btn sbl-btn-outline" %}
+        </form>
+      {% elif agent_already_on_trip %}
+        <p>{{ help_request.agent.vendor.name }} is already on this trip, and keeps that access.</p>
+      {% else %}
+        <a class="sbl-btn sbl-btn-secondary" href="{% url 'agent_desk:trip_access' help_request.pk %}">Let {{ help_request.agent.vendor.name }} into this trip</a>
+      {% endif %}
+    </section>
+  {% endif %}
+
   {% if link_trips %}
     <form method="post" action="{% url 'agent_desk:link_trip' help_request.pk %}" class="sbl-card flex flex-wrap items-end gap-3 p-6">
       {% csrf_token %}

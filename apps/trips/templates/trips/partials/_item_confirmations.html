@@ -10,11 +10,13 @@ The confirmations on one item (a leg, stay, section or meal), added and removed 
         <li class="flex flex-wrap items-center gap-3">
           <span class="chip">{{ c.confirmation_number }}{% if c.provider %} · {{ c.provider }}{% endif %}</span>
           <span class="text-zinc-500">{{ c.label|default:c.description }}</span>
+          {% if not book_only or c.added_by_id == request.user.pk %}
           <a class="link-quiet font-medium" href="{% url 'trips:confirmation_edit' trip.pk c.pk %}?next={{ return_to|urlencode }}">Edit details</a>
           <form method="post" action="{{ confirm_url }}">{% csrf_token %}
             <input type="hidden" name="action" value="detach"><input type="hidden" name="confirmation" value="{{ c.pk }}"><input type="hidden" name="return_to" value="{{ return_to }}">
             <button type="submit" class="link-quiet hover:text-red-700">Remove from this</button>
           </form>
+          {% endif %}
           <div class="w-full pl-2">{% include "trips/partials/_confirmation_files.html" with c=c return_to=return_to %}</div>
         </li>
       {% endfor %}

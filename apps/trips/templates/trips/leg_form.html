@@ -89,8 +89,8 @@ short-forms F1), and the return trip is its own closed fold.
     </div>
   </form>
 
-  <div data-panel-tab="booking">{% include "trips/partials/_item_todos.html" with kind="leg" item=leg %}
+  <div data-panel-tab="booking">{% if not book_only %}{% include "trips/partials/_item_todos.html" with kind="leg" item=leg %}{% endif %}
   {# Confirmations on this leg, added here like comments (trips:item_confirmations). #}
   {% include "trips/partials/_item_confirmations.html" with return_to=request.get_full_path %}</div>
-  <div data-panel-tab="contacts">{% include "trips/partials/_item_links.html" with return_to=request.get_full_path %}</div>
+  {% if not book_only %}<div data-panel-tab="contacts">{% include "trips/partials/_item_links.html" with return_to=request.get_full_path %}</div>{% endif %}
 {% endblock %}
