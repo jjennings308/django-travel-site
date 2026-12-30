@@ -3,7 +3,7 @@ summary: Who can see, comment on or change a trip, how to invite people, and wha
 audience: everyone
 section: Getting started
 order: 10
-updated: 2026-10-27
+updated: 2026-12-29
 
 # Sharing and access
 
@@ -20,6 +20,8 @@ Each person on a trip is a **viewer**, a **commentor** or an **editor**. Each ro
 | Editor | Also change everything: the trip's details, days, journeys, stays, activities, meals, confirmations, contacts and tasks; invite people and change their roles; and share the trip. |
 
 Deleting a trip needs editor access **and** being the person who created it.
+
+A **travel agent** you asked for help can have a role of their own, for bookings only. You can't invite anyone to it: the person who made the trip grants it from the [request](/help/asking-a-travel-agent/), and any editor can remove them on **People**.
 
 The same account can be an editor on one trip and a viewer on another. If you open a trip you have no access to, the site says the page doesn't exist.
 

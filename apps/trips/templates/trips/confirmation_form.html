@@ -9,7 +9,7 @@ A booking reference's own details (trips:confirmation_edit / confirmation_new). 
 {% block content %}
   {% breadcrumbs %}
     <a href="{% url 'trips:trip_list' %}">Trips</a>
-    <a href="{% url 'trips:trip_settings' trip.pk %}">{{ trip.name }}</a>
+    {% if book_only %}<a href="{% url 'trips:trip_detail' trip.pk %}">{{ trip.name }}</a>{% else %}<a href="{% url 'trips:trip_settings' trip.pk %}">{{ trip.name }}</a>{% endif %}
     <span>Confirmation</span>
   {% endbreadcrumbs %}
   <form method="post" class="card p-6" novalidate>

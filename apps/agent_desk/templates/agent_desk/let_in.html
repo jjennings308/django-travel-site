@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{# agent_desk/let_in.html — the grant screen: what the agent will see and do (travel-agent plan TA3). #}
+
+{% block title %}Trip access · {{ SITE_NAME }}{% endblock %}
+{% block breadcrumbs %}{% include "partials/_breadcrumbs.html" with breadcrumbs=breadcrumb_list %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-xl">
+  <form method="post" class="sbl-card space-y-4 p-6 text-warm-700">
+    {% csrf_token %}
+    <h1 class="sbl-dialog-title">Let {{ help_request.agent.vendor.name }} into “{{ help_request.trip.name }}”?</h1>
+    <p><strong>They'll see the whole trip, including its budget, confirmations and booking documents.</strong> They won't see anyone's passport or trusted-traveller numbers.</p>
+    <p>They can comment, suggest ideas, vote, tick checklists, add photos, add journeys, stays, confirmations and documents, change what they added, and tick off things to book.</p>
+    <p>They can't change days, dates or settings, edit or delete what others added, invite or share, or delete the trip.</p>
+    <p>Access ends when the request closes, or 14 days after the trip once booked. You or any editor can remove them sooner.</p>
+    <p class="flex flex-wrap gap-3">
+      <button type="submit" class="sbl-btn sbl-btn-primary">Let them in</button>
+      <a class="sbl-btn sbl-btn-outline" href="{% url 'agent_desk:request' help_request.pk %}">Cancel</a>
+    </p>
+  </form>
+</div>
+{% endblock %}

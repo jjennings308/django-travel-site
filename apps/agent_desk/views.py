@@ -152,6 +152,10 @@ def _staff_conversation(request, found):
 
 
 def _show(request, found, part, form):
+    access = services.trip_access(found)
+    may_let_in = (
+        part == services.MEMBER and found.is_open and found.trip and found.trip.created_by_id == request.user.pk
+    )
     link_trips = None
     if part == services.MEMBER and found.is_open and not found.trip_id:
         link_trips = askable_trips(request.user)
@@ -167,6 +171,9 @@ def _show(request, found, part, form):
             "thread": found.messages.select_related("author"),
             "goals": found.goals.all(),
             "link_trips": link_trips,
+            "may_let_in": may_let_in,
+            "agent_let_in": access == "agent",
+            "agent_already_on_trip": access not in (None, "agent"),
             "breadcrumb_list": _crumbs((label, reverse(name)), (f"Request #{found.pk}", None)),
         },
     )
@@ -210,6 +217,35 @@ def link_trip(request, pk):
     except services.Refused as refused:
         messages.error(request, str(refused))
     return redirect("agent_desk:request", pk=pk)
+
+
+@login_required
+def trip_access(request, pk):
+    """The grant screen (says what the agent will see), and taking that access away again."""
+    found, part = _request_for(request, pk)
+    if part != services.MEMBER or not found.trip or found.trip.created_by_id != request.user.pk:
+        raise PermissionDenied
+    if request.method == "POST":
+        try:
+            if request.POST.get("action") == "remove":
+                services.remove_access(request.user, found)
+                messages.success(request, f"{found.agent.vendor.name} can no longer open the trip.")
+            else:
+                services.let_in(request.user, found)
+                messages.success(request, f"{found.agent.vendor.name} can now open the trip.")
+        except services.Refused as refused:
+            messages.error(request, str(refused))
+        return redirect("agent_desk:request", pk=pk)
+    return render(
+        request,
+        "agent_desk/let_in.html",
+        {
+            "help_request": found,
+            "breadcrumb_list": _crumbs(
+                (f"Request #{pk}", reverse("agent_desk:request", args=[pk])), ("Trip access", None)
+            ),
+        },
+    )
 
 
 @login_required

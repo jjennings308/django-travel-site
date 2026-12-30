@@ -109,7 +109,7 @@ Tick **Away** and set **Back on** when they're not taking requests. The agent ca
 
 **Trying it with family first.** Leave **Switched on** unticked and add members to **Pilot members**. Only they, the agent and staff see the page, and only pilot members can send requests. Send them the address: there's no link to it until it's switched on. A pilot still counts as selling travel, so check their states first.
 
-**The agent leaving.** Untick **Switched on** and empty **Pilot members**. Every open request closes and those members are told; they keep their conversations. To pause for a while, use **Away** instead.
+**The agent leaving.** Untick **Switched on** and empty **Pilot members**. Every open request closes, their access to members' trips ends and those members are told; they keep their conversations. To pause for a while, use **Away** instead.
 
 ### Watching requests
 

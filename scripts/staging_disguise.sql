@@ -11,6 +11,7 @@ UPDATE trips_traveler SET passport_number = '', known_traveler_number = '', redr
 -- Contacts and invitations on trips.
 UPDATE trips_contact SET email = CASE WHEN email = '' THEN '' ELSE 'contact' || id || '@staging.invalid' END;
 UPDATE trips_tripinvite SET email = 'invite' || id || '@staging.invalid';
+UPDATE trips_contact SET phone = '' WHERE role = 'Travel agent';
 -- The travel agent's phone numbers. Guarded: this runs before staging migrates, so production's copy
 -- may not have the table yet.
 DO $$

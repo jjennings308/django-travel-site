@@ -2,6 +2,7 @@ from django import forms
 from django.contrib import admin, messages
 
 from apps.media_app.forms import MAX_PICTURE_MB, PictureFormMixin
+from apps.trips.models import TripGrant, TripRole
 
 from . import services
 from .models import AgentProfile
@@ -45,7 +46,10 @@ class AgentProfileAdmin(admin.ModelAdmin):
     )
 
     def save_model(self, request, obj, form, change):
-        obj._was_open = change and AgentProfile.objects.get(pk=obj.pk).is_open
+        before = AgentProfile.objects.get(pk=obj.pk) if change else None
+        obj._was_open = bool(before) and before.is_open
+        if before and before.user_id != obj.user_id:  # the old login loses its trip access
+            TripGrant.objects.filter(user_id=before.user_id, role=TripRole.AGENT).delete()
         super().save_model(request, obj, form, change)
         form.save_picture(request.user)
 

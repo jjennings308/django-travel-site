@@ -86,6 +86,7 @@ from .models import (
     TripExpense,
     TripGrant,
     TripRole,
+    can_change_item,
     can_create_trip,
     comment_kind,
     comment_trip,
@@ -486,7 +487,10 @@ def trip_detail(request, pk):
     for idea in shelf:  # "Add as an option" offers the undecided choices its kind fits (typed-choices T3)
         idea.fitting_groups = [group for group in context["open_groups"] if ideas.fits(idea, group)]
     context.update({"ideas": shelf, "idea_count": len(all_ideas), "idea_kinds": ideas.KINDS})
-    return render(request, "trips/trip_detail.html", context)
+    response = render(request, "trips/trip_detail.html", context)
+    if context["is_agent"]:
+        response[NO_OFFLINE] = "1"
+    return response
 
 
 QUICK_ADD_KINDS = [
@@ -557,7 +561,7 @@ def _trip_page_context(request, trip):
         # + Add's kind buttons (P3; Options, a "choose one", P4).
         "quick_add_kinds": QUICK_ADD_KINDS,
         "not_booked": not_booked,
-        "to_book": _to_book_urls(trip, to_book, "edit" in capabilities),
+        "to_book": _to_book_urls(trip, to_book, "edit" in capabilities, "book" in capabilities),
         "confirmation_groups": confirmation_groups(trip),
         "checklists": checklist_lists,
         "checklist_attention": checklists.attention(trip, checklist_lists),
@@ -566,6 +570,8 @@ def _trip_page_context(request, trip):
         "comments_by_target": comments_by_target,
         "can_comment": "comment" in capabilities,
         "can_edit": "edit" in capabilities,
+        "can_book": "book" in capabilities,  # journeys, stays, confirmations, ticking off to-dos
+        "is_agent": bool(my_grant) and my_grant["role"] == TripRole.AGENT,  # no offline copy
         "can_delete": "delete" in capabilities,
         # The offline copy (site roadmap R6): this person's cache name, and fresh static
         # files in dev, where their names aren't hashed.
@@ -607,7 +613,7 @@ def day_fragment(request, pk, day_pk):
     return render(request, "trips/partials/_day.html", {**context, "day": day, "open_day_pk": day.pk})
 
 
-def _to_book_urls(trip, to_book, can_edit):
+def _to_book_urls(trip, to_book, can_edit, can_book=False):
     """The To book list (booking-todos K2) with each row's links: ``open`` (what a click on the row opens
     in the panel: an editor's to-do or item page, else the read-only panel), and for editors on a No plan
     yet row ``todo`` (a new to-do covering it, partners ticked), ``confirm`` (its confirmations) and
@@ -626,9 +632,10 @@ def _to_book_urls(trip, to_book, can_edit):
                 else reverse("trips:item_panel", args=[trip.pk, "task", task.pk])
             )
         row["item_page"] = _item_page(trip, item)
+        if can_book:
+            row["confirm"] = reverse("trips:item_confirmations", args=[trip.pk, kind, item.pk])
         if can_edit:
             row["todo"] = reverse("trips:task_new", args=[trip.pk]) + f"?{kind}={item.pk}"
-            row["confirm"] = reverse("trips:item_confirmations", args=[trip.pk, kind, item.pk])
             row["no_booking"] = reverse("trips:item_no_booking", args=[trip.pk, kind, item.pk])
     for task in to_book["other"]:
         task.open_url = (
@@ -818,7 +825,7 @@ def trip_pdf(request, pk):
         f"{slugify(trip.public_title or trip.name) or 'trip'}-{'booklet-budget' if with_budget else 'itinerary'}.pdf"
     )
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
-    return response
+    return _mark_if_agent(response, trip, request.user)
 
 
 CONFIRMATION_GROUPS = (
@@ -1436,6 +1443,8 @@ def trip_notify(request, pk):
     """Turn this person's emails about changes to the trip on or off (site roadmap R7)."""
     trip = get_object_or_404(Trip.objects.visible_to(request.user), pk=pk)
     grant = get_object_or_404(TripGrant, trip=trip, user=request.user)
+    if grant.role == TripRole.AGENT:
+        raise PermissionDenied  # no change emails for a travel agent (travel-agent plan TA3)
     grant.notify_changes = request.POST.get("on") == "1"
     grant.save(update_fields=["notify_changes"])
     messages.success(
@@ -1496,7 +1505,7 @@ def trip_restore(request, pk):
 # ---------------------------------------------------------------------------
 
 
-def _editable_day(request, trip_pk, day_pk=None):
+def _editable_day(request, trip_pk, day_pk=None, action="edit"):
     """Resolve the parent trip, then a day on it.
 
     The trip comes first so the answer is a 404 when the trip is unreachable,
@@ -1505,7 +1514,7 @@ def _editable_day(request, trip_pk, day_pk=None):
     trip and nothing more, and inventing a second capability would only create a
     way for the two to disagree.
     """
-    trip = _readable_trip(request, trip_pk, "edit")
+    trip = _readable_trip(request, trip_pk, action)
     if day_pk is None:
         return trip, None
     day = get_object_or_404(Day.objects.filter(trip=trip), pk=day_pk)
@@ -2514,6 +2523,34 @@ def _confirm_delete(request, obj, label, back, template, context, message="Delet
     return render(request, template, {**context, "next": back})
 
 
+def _book_only(request, trip):
+    """Someone who may book on this trip but not edit it (a travel agent): pages hide what they can't do."""
+    return not trip.can(request.user, "edit")
+
+
+def _trip_anchor(trip, anchor):
+    return reverse("trips:trip_detail", args=[trip.pk]) + anchor
+
+
+def _own_or_editor(request, trip, item):
+    """Stop someone who may only "book" from changing another person's item. True for editors."""
+    capabilities = trip.capabilities_for(request.user)
+    if not can_change_item(capabilities, request.user, item):
+        raise PermissionDenied
+    return "edit" in capabilities
+
+
+# The offline worker (core/sw.js) keeps no copy of a response carrying this.
+NO_OFFLINE = "X-SBL-No-Offline"
+
+
+def _mark_if_agent(response, trip, user):
+    """A travel agent's copy of a member's trip must not stay on their device after access ends."""
+    if trip.grants.filter(user=user, role=TripRole.AGENT).exists():
+        response[NO_OFFLINE] = "1"
+    return response
+
+
 def _leg_back(trip, leg):
     day = trip.days.filter(date=leg.date).first() if leg.date else None
     anchor = f"#day-{day.day_number}" if day else "#getting-around"
@@ -2525,8 +2562,9 @@ def leg_edit(request, pk, leg_pk):
     """One leg on its own page: route, schedule, details and where on its day it's shown."""
     from .forms import LegEditForm
 
-    trip = _readable_trip(request, pk, "edit")
+    trip = _readable_trip(request, pk, "book")
     leg = get_object_or_404(trip.transport.all(), pk=leg_pk)
+    can_edit = _own_or_editor(request, trip, leg)
     form = LegEditForm(request.POST or None, instance=leg)
     if request.method == "POST" and form.is_valid():
         leg = form.save()
@@ -2542,6 +2580,7 @@ def leg_edit(request, pk, leg_pk):
         {
             "trip": trip,
             "leg": leg,
+            "book_only": not can_edit,
             "form": form,
             "next": _back(request, _leg_back(trip, leg)),
             "zone_suggestions": COMMON_ZONE_SUGGESTIONS,
@@ -2554,8 +2593,9 @@ def leg_edit(request, pk, leg_pk):
 
 @login_required
 def leg_delete(request, pk, leg_pk):
-    trip = _readable_trip(request, pk, "edit")
+    trip = _readable_trip(request, pk, "book")
     leg = get_object_or_404(trip.transport.all(), pk=leg_pk)
+    _own_or_editor(request, trip, leg)
     back = _back(request, _leg_back(trip, leg))
     return _confirm_delete(
         request,
@@ -2577,7 +2617,7 @@ def leg_quick_add(request, pk, day_pk):
     from .forms import LegQuickAddForm
     from .logistics import match_city
 
-    trip, day = _editable_day(request, pk, day_pk)
+    trip, day = _editable_day(request, pk, day_pk, "book")
     back = _back(request, reverse("trips:trip_detail", args=[trip.pk]) + f"#day-{day.day_number}")
     form = LegQuickAddForm(request.POST)
     if not form.is_valid():
@@ -2985,7 +3025,7 @@ def quick_add(request, pk, day_pk):
 
     from . import quick_add as parser
 
-    trip, day = _editable_day(request, pk, day_pk)
+    trip, day = _editable_day(request, pk, day_pk, "book")
     # JSON for the trip page's + Add; from inside the panel (?panel=1) the usual redirects.
     wants_json = _is_fetch(request) and not _is_panel(request)
     from .models import Option
@@ -2997,6 +3037,8 @@ def quick_add(request, pk, day_pk):
         )
     text = " ".join(request.POST.get("text", "").split())[:300]
     kind = request.POST.get("kind", "")
+    if not trip.can(request.user, "edit") and (kind not in ("travel", "stay") or in_option is not None):
+        raise PermissionDenied
     # Back to the day on the trip page, or to ``next`` (the day page's own + Add, P7).
     back = _back(request, reverse("trips:trip_detail", args=[trip.pk]) + f"#day-{day.day_number}")
     if kind == "options":  # a "choose one" on the day (P4): its page, to add the options
@@ -3131,20 +3173,26 @@ def stay_new(request, pk, day_pk):
 
     from .forms import LodgingForm
 
-    trip, day = _editable_day(request, pk, day_pk)
+    trip, day = _editable_day(request, pk, day_pk, "book")
     initial = {
         "check_in": day.date,
         "check_out": day.date + timedelta(days=1) if day.date else None,
         "city": day.city_id,
     }
     form = LodgingForm(request.POST or None, instance=Lodging(trip=trip), initial=initial)
-    back = _back(request, reverse("trips:day_edit", args=[trip.pk, day.pk]) + "#on-this-day")
+    book_only = _book_only(request, trip)
+    own_day = _trip_anchor(trip, f"#day-{day.day_number}")
+    back = _back(request, own_day if book_only else reverse("trips:day_edit", args=[trip.pk, day.pk]) + "#on-this-day")
     if request.method == "POST" and form.is_valid():
         stay = form.save()
         messages.success(request, f"Added {stay.name}.")
         _days_filled_message(request, form)
         return redirect(reverse("trips:stay_edit", args=[trip.pk, stay.pk]) + "?next=" + quote(back))
-    return render(request, "trips/stay_form.html", {"trip": trip, "day": day, "stay": None, "form": form, "next": back})
+    return render(
+        request,
+        "trips/stay_form.html",
+        {"trip": trip, "day": day, "stay": None, "form": form, "next": back, "book_only": book_only},
+    )
 
 
 @login_required
@@ -3153,14 +3201,22 @@ def stay_edit(request, pk, stay_pk):
     contacts & info. Reached from its day's "On this day" and its card on the trip page."""
     from .forms import LodgingForm
 
-    trip = _readable_trip(request, pk, "edit")
+    trip = _readable_trip(request, pk, "book")
     stay = get_object_or_404(trip.lodging.all(), pk=stay_pk)
+    can_edit = _own_or_editor(request, trip, stay)
     form = LodgingForm(request.POST or None, instance=stay)
     if request.method == "POST" and form.is_valid():
         stay = form.save()
         messages.success(request, f"Saved {stay.name}.")
         _days_filled_message(request, form)
-        return redirect(_offer_if_no_booking(trip, stay, form, _back(request, _stay_back(trip, stay))))
+        return redirect(
+            _offer_if_no_booking(
+                trip,
+                stay,
+                form,
+                _back(request, _stay_back(trip, stay) if can_edit else _trip_anchor(trip, f"#stay-{stay.pk}")),
+            )
+        )
     return render(
         request,
         "trips/stay_form.html",
@@ -3168,8 +3224,9 @@ def stay_edit(request, pk, stay_pk):
             "trip": trip,
             "day": trip.days.filter(date=stay.check_in).first(),
             "stay": stay,
+            "book_only": not can_edit,
             "form": form,
-            "next": _back(request, _stay_back(trip, stay)),
+            "next": _back(request, _stay_back(trip, stay) if can_edit else _trip_anchor(trip, f"#stay-{stay.pk}")),
             **_item_confirmations_context(request, trip, "stay", stay),
             **_item_links_context(trip, "stay", stay),
             "open_tasks": list(BookingTask.for_item(stay).filter(done=False)),
@@ -3179,9 +3236,10 @@ def stay_edit(request, pk, stay_pk):
 
 @login_required
 def stay_delete(request, pk, stay_pk):
-    trip = _readable_trip(request, pk, "edit")
+    trip = _readable_trip(request, pk, "book")
     stay = get_object_or_404(trip.lodging.all(), pk=stay_pk)
-    back = _back(request, _stay_back(trip, stay))
+    is_editor = _own_or_editor(request, trip, stay)
+    back = _back(request, _stay_back(trip, stay) if is_editor else _trip_anchor(trip, "#reference"))
     return _confirm_delete(
         request,
         stay,
@@ -3270,6 +3328,7 @@ def trip_todo(request, pk):
         {
             "trip": trip,
             "can_edit": can_edit,
+            "can_book": trip.can(request.user, "book"),
             "open_groups": open_groups,
             "to_book": to_book,
             "no_plan": to_book["no_plan"],
@@ -3367,9 +3426,11 @@ def task_delete(request, pk, task_pk):
 @require_POST
 def task_done(request, pk, task_pk):
     """Tick a to-do off, or back on (``done=0``), from the To do page (editors)."""
-    trip = _readable_trip(request, pk, "edit")
+    trip = _readable_trip(request, pk, "book")
     task = get_object_or_404(trip.booking_tasks.all(), pk=task_pk)
     task.done = request.POST.get("done", "1") != "0"
+    if not task.done and not trip.can(request.user, "edit"):  # a travel agent ticks off; reopening is an edit
+        raise PermissionDenied
     task.save(update_fields=["done"])
     if _is_fetch(request):  # ticked in place (booking-todos K2)
         return HttpResponse(status=204)
@@ -3523,12 +3584,19 @@ def confirmation_edit(request, pk, confirmation_pk=None):
     a rail pass); others are added from their item."""
     from .forms import ConfirmationEditForm
 
-    trip = _readable_trip(request, pk, "edit")
+    trip = _readable_trip(request, pk, "book")
     confirmation = None
     if confirmation_pk is not None:
         confirmation = get_object_or_404(trip.confirmations.all(), pk=confirmation_pk)
+        _own_or_editor(request, trip, confirmation)
     form = ConfirmationEditForm(request.POST or None, instance=confirmation or Confirmation(trip=trip), trip=trip)
-    back = _back(request, reverse("trips:trip_settings", args=[trip.pk]) + "#loose-confirmations")
+    book_only = _book_only(request, trip)
+    home = (
+        _trip_anchor(trip, "#reference")
+        if book_only
+        else reverse("trips:trip_settings", args=[trip.pk]) + "#loose-confirmations"
+    )
+    back = _back(request, home)
     if request.method == "POST" and form.is_valid():
         saved = form.save()
         messages.success(request, f"Saved confirmation {saved.confirmation_number}.")
@@ -3548,14 +3616,16 @@ def confirmation_edit(request, pk, confirmation_pk=None):
             "confirmation": confirmation,
             "next": back,
             "covers": covers,
+            "book_only": book_only,
         },
     )
 
 
 @login_required
 def confirmation_delete(request, pk, confirmation_pk):
-    trip = _readable_trip(request, pk, "edit")
+    trip = _readable_trip(request, pk, "book")
     confirmation = get_object_or_404(trip.confirmations.all(), pk=confirmation_pk)
+    _own_or_editor(request, trip, confirmation)
     back = _back(request, reverse("trips:trip_detail", args=[trip.pk]) + "#quick-reference")
     if request.method == "POST":
         number = confirmation.confirmation_number
@@ -3580,6 +3650,7 @@ def _item_confirmations_context(request, trip, kind, item):
         "attached": attached,
         "attachable": others,
         "add_form": AddConfirmationForm(),
+        "book_only": _book_only(request, trip),
     }
 
 
@@ -3595,7 +3666,7 @@ def item_confirmations(request, pk, kind, item_pk):
     model = CONFIRMABLE.get(kind)
     if model is None:
         raise Http404
-    trip = _readable_trip(request, pk, "edit")
+    trip = _readable_trip(request, pk, "book")
     item = get_object_or_404(model.objects.all(), pk=item_pk)
     if item_trip_id(item) != trip.pk:
         raise Http404
@@ -3607,6 +3678,7 @@ def item_confirmations(request, pk, kind, item_pk):
         confirmation = None
         if action == "detach":
             confirmation = get_object_or_404(trip.confirmations.all(), pk=request.POST.get("confirmation") or 0)
+            _own_or_editor(request, trip, confirmation)
             confirmation.unlink(item)
             messages.success(
                 request, f"Removed {confirmation.confirmation_number} from {item_label(item)} (it's kept)."
@@ -3692,7 +3764,7 @@ def confirmation_spread(request, pk, confirmation_pk):
     from . import booking_tasks
     from .forms import cover_choices
 
-    trip = _readable_trip(request, pk, "edit")
+    trip = _readable_trip(request, pk, "book")
     confirmation = get_object_or_404(trip.confirmations.all(), pk=confirmation_pk)
     source = request.POST if request.method == "POST" else request.GET
     _choices, items = cover_choices(trip)
@@ -3761,7 +3833,7 @@ def _offer_if_no_booking(trip, item, form, back):
 @login_required
 def task_offer(request, pk):
     """Offer to tick off the open tasks of items that were just confirmed (editors)."""
-    trip = _readable_trip(request, pk, "edit")
+    trip = _readable_trip(request, pk, "book")
     source = request.POST if request.method == "POST" else request.GET
     ids = [int(i) for i in source.get("tasks", "").split(",") if i.strip().isdigit()]
     tasks = list(trip.booking_tasks.filter(pk__in=ids, done=False))

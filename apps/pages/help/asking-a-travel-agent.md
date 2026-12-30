@@ -25,9 +25,17 @@ The agent replies within 2 business days (Monday to Friday, US Eastern). You get
 
 Messages aren't monitored around the clock. If something goes wrong while you're travelling, call the airline or hotel first.
 
+## Letting the agent into your trip
+
+At first the agent sees only your request. If you made the trip, the request page has **Let … into this trip**.
+
+They then see the whole trip, including its budget, confirmations and booking documents, but not passport or trusted-traveller numbers. They can comment, vote and suggest ideas, tick checklists, add photos, add journeys, stays, confirmations and documents, change what they added, and tick off things to book. They can't change days, dates or settings, edit or delete what you added, invite or share, or delete the trip.
+
+Their access ends when the request closes, or 14 days after a booked trip. You can remove it sooner on the request page, and any editor can on **People**. Once a trip is booked, the agent's emergency number is listed with its contacts.
+
 ## For the agent
 
-**Open your desk** on your page lists open requests, with the ones waiting for you marked. Reply in the conversation, adding a price, expiry date or PDF to send a quote. Mark a request as working or booked, or close it. Use the away box on your desk to pause new requests.
+**Open your desk** on your page lists open requests, with the ones waiting for you marked. Reply in the conversation, adding a price, expiry date or PDF to send a quote. Mark a request as working or booked, or close it. When a member lets you into a trip, **Open the trip** appears on the request. Pages of their trip aren't saved for offline use. Use the away box on your desk to pause new requests.
 
 ## What happens to it
 

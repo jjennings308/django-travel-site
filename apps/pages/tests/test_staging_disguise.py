@@ -27,6 +27,7 @@ class DisguiseTests(TestCase):
         )
         trip = Trip.objects.create(name="Rome", start_date=date(2027, 5, 1), end_date=date(2027, 5, 2))
         Contact.objects.create(trip=trip, name="Hotel", email="desk@hotel.example", phone="+39 06 1")
+        Contact.objects.create(trip=trip, name="Travel Co", role="Travel agent", phone="+1 555 0199")
         TripInvite.objects.create(trip=trip, email="friend@real.example")
         country = Country.objects.create(name="Testland", slug="testland", iso_code="TL", iso3_code="TLD")
         city = City.objects.create(name="Testville", slug="testville", country=country, latitude=1, longitude=2)
@@ -64,8 +65,10 @@ class DisguiseTests(TestCase):
         self.assertEqual(
             (traveler.passport_number, traveler.known_traveler_number, traveler.redress_number), ("", "", "")
         )
-        self.assertTrue(Contact.objects.get().email.endswith("@staging.invalid"))
-        self.assertEqual(Contact.objects.get().phone, "+39 06 1")  # businesses' numbers stay
+        hotel = Contact.objects.get(name="Hotel")
+        self.assertTrue(hotel.email.endswith("@staging.invalid"))
+        self.assertEqual(hotel.phone, "+39 06 1")  # businesses' numbers stay
+        self.assertEqual(Contact.objects.get(role="Travel agent").phone, "")
         self.assertTrue(TripInvite.objects.get().email.endswith("@staging.invalid"))
         sent.refresh_from_db()
         self.assertEqual((sent.what_help, sent.contact), ("Removed on staging", "Removed on staging"))

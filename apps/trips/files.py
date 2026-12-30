@@ -14,6 +14,7 @@ import os
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.core.files.base import ContentFile
 from django.db.models import Sum
 from django.http import FileResponse, Http404
@@ -100,7 +101,7 @@ def _back(request, trip, confirmation):
 def confirmation_file_add(request, pk, confirmation_pk):
     from .views import _readable_trip
 
-    trip = _readable_trip(request, pk, "edit")
+    trip = _readable_trip(request, pk, "book")
     confirmation = get_object_or_404(trip.confirmations.all(), pk=confirmation_pk)
     uploads = request.FILES.getlist("files")
     if not uploads:
@@ -121,10 +122,12 @@ def confirmation_file_add(request, pk, confirmation_pk):
 def confirmation_file_delete(request, pk, file_pk):
     from .views import _readable_trip
 
-    trip = _readable_trip(request, pk, "edit")
+    trip = _readable_trip(request, pk, "book")
     record = get_object_or_404(
         ConfirmationFile.objects.select_related("confirmation"), pk=file_pk, confirmation__trip=trip
     )
+    if record.uploaded_by_id != request.user.pk and not trip.can(request.user, "edit"):
+        raise PermissionDenied
     name, confirmation = record.original_name, record.confirmation
     record.delete()
     messages.success(request, f"Removed {name} from {confirmation.confirmation_number}.")
@@ -133,7 +136,7 @@ def confirmation_file_delete(request, pk, file_pk):
 
 @login_required
 def confirmation_file(request, pk, file_pk):
-    from .views import _readable_trip
+    from .views import _mark_if_agent, _readable_trip
 
     trip = _readable_trip(request, pk, "view")
     record = get_object_or_404(ConfirmationFile, pk=file_pk, confirmation__trip=trip)
@@ -148,4 +151,4 @@ def confirmation_file(request, pk, file_pk):
     response["X-Content-Type-Options"] = "nosniff"
     response["Cache-Control"] = "private, no-store"
     response["Content-Security-Policy"] = "sandbox"
-    return response
+    return _mark_if_agent(response, trip, request.user)

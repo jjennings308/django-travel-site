@@ -23,12 +23,14 @@
           {% if trip.start_date and trip.end_date %}<span>{{ trip.start_date|date:"M j" }} &ndash; {{ trip.end_date|date:"M j, Y" }} · {{ trip.nights }} night{{ trip.nights|pluralize }}</span>{% endif %}
           {% include "trips/partials/_status_badge.html" %}
         </p>
+        {% if not is_agent %}
         {# Whether this device can read the trip with no signal (trip-page critique 2026-12-22, F5); the worker's copy decides, not a guess. #}
         <p class="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-zinc-600" x-data="offlineSave" x-show="supported" x-cloak data-offline-line>
           <span x-show="savedLabel" x-text="'Trip page saved on this device ' + savedLabel" aria-live="polite"></span>
           <span x-show="!savedLabel">Not saved for offline use.</span>
           <button type="button" class="link-quiet font-medium" @click="save()" :disabled="busy" x-text="savedLabel ? 'Save again' : 'Save for offline'">Save for offline</button>
         </p>
+        {% endif %}
       </div>
       <div class="flex flex-wrap items-center gap-2">
         {% if can_edit %}<a class="btn-quiet" href="{% url 'trips:trip_settings' trip.pk %}" data-settings-link><i class="bi bi-gear" aria-hidden="true"></i>Settings</a>{% endif %}
@@ -41,16 +43,18 @@
               <a class="link-quiet mb-2 block font-medium" href="{% url 'trips:trip_pdf' trip.pk %}?budget=1" title="The booklet plus a page of totals and what's still to pay on each item, as of today" data-pdf-budget>PDF with budget</a>
               <a class="link-quiet mb-2 block font-medium" href="{% url 'trips:trip_calendar' trip.pk %}" title="Subscribe to this trip in Google, Apple or Outlook calendar">Add to calendar</a>
               {% if can_edit %}<a class="link-quiet mb-2 block font-medium" href="{% url 'trips:trip_tidy' trip.pk %}" title="Text that repeats a leg, stay, booking or contact recorded elsewhere" data-tidy-link>Tidy suggestions</a>{% endif %}
-              {% if my_grant %}
+              {% if my_grant and not is_agent %}
                 <form method="post" action="{% url 'trips:trip_notify' trip.pk %}" class="mb-2">{% csrf_token %}
                   <input type="hidden" name="on" value="{% if my_grant.notify_changes %}0{% else %}1{% endif %}">
                   <button type="submit" class="link-quiet font-medium" data-trip-notify>{% if my_grant.notify_changes %}Stop emails about this trip{% else %}Email me about changes to this trip{% endif %}</button>
                 </form>
               {% endif %}
+              {% if not is_agent %}
               <div class="mb-2" x-data="offlineSave" x-show="supported" x-cloak>
                 <button type="button" class="link-quiet font-medium" @click="save()" :disabled="busy" data-offline-save title="Keep this page, the PDF booklet and the tickets on this device for when there's no signal">Save for offline</button>
                 <p class="text-xs text-zinc-500" x-show="message" x-text="message" aria-live="polite"></p>
               </div>
+              {% endif %}
               {% if trip.public_token %}
                 {% url 'public_trip' trip.public_token as public_path %}
                 <div x-data="{ copied: false, url: window.location.origin + '{{ public_path }}' }">
@@ -223,9 +227,9 @@
     <nav class="panel-tabs flex gap-1 overflow-x-auto border-b border-zinc-200 px-3 text-sm" role="tablist" data-panel-tabs hidden></nav>
     <div class="min-h-0 flex-1 overflow-y-auto p-4" data-panel-body></div>
   </aside>
-  {% if can_edit %}<script src="{% static 'locations/city_search.js' %}"></script>{% endif %}
+  {% if can_book %}<script src="{% static 'locations/city_search.js' %}"></script>{% endif %}
   <script src="{% static 'trips/panel.js' %}" defer></script>
-  {% if can_edit %}<script src="{% static 'trips/to_book.js' %}" defer></script>{% endif %}
+  {% if can_book %}<script src="{% static 'trips/to_book.js' %}" defer></script>{% endif %}
 
   {# -------------------------------------------------------------- reference #}
   {% comment %}
@@ -319,5 +323,5 @@
   <div class="no-print">
     {% include "trips/_comments.html" with comment_kind="trip" comment_pk=trip.pk comments=trip_comments can_comment=can_comment heading="Comments on this trip" %}
   </div>
-  {% include "trips/partials/_offline.html" %}
+  {% if not is_agent %}{% include "trips/partials/_offline.html" %}{% endif %}
 {% endblock %}

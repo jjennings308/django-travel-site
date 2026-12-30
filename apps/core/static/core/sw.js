@@ -72,6 +72,8 @@ async function networkFirst(event, isPage) {
   const request = event.request;
   const cache = await caches.open(CACHE);
   const network = fetch(request).then((response) => {
+    // Marked by the server: never kept on this device (a travel agent's view of a member's trip).
+    if (response.headers.get("X-SBL-No-Offline")) return cache.delete(request, MATCH).then(() => response);
     if (response.ok && !response.redirected && response.type === "basic") {
       return cache.put(request, response.clone()).then(() => response);
     }

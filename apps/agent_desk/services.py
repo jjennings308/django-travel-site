@@ -13,6 +13,7 @@ from django.utils import timezone
 
 from apps.core.staff import is_staff_member
 from apps.notifications.services import notify, notify_staff
+from apps.trips.models import Contact, TripGrant, TripRole
 
 from .models import AgentProfile, ConversationView, HelpRequest, Message
 
@@ -178,6 +179,8 @@ def connect_trip(member, request, trip):
         raise Refused("That trip can't be linked.")
     request.trip, request.awaits_trip = trip, False
     request.save(update_fields=["trip", "awaits_trip", "updated_at"])
+    if request.stage == Stage.BOOKED:
+        _add_contact(request)
 
 
 # ------------------------------------------------------------------------------- talking and stages
@@ -267,6 +270,7 @@ def mark_booked(user, request, kind):
             raise Refused("This request is already marked as booked.")
         request.stage, request.booked_kind, request.booked_at = Stage.BOOKED, kind, timezone.now()
         request.save(update_fields=["stage", "booked_kind", "booked_at", "updated_at"])
+        _add_contact(request)
     _tell(request.member, request, "Your request was updated", f"Request #{request.pk} is marked as booked.")
 
 
@@ -274,6 +278,7 @@ def _close(request, reason):
     request.stage, request.close_reason, request.closed_at = Stage.CLOSED, reason, timezone.now()
     request.waiting_since = None
     request.save(update_fields=["stage", "close_reason", "closed_at", "waiting_since", "updated_at"])
+    end_access(request)  # by every route, in the same transaction
 
 
 def close(user, request, reason):
@@ -323,6 +328,73 @@ def agent_left(agent):
     return len(requests)
 
 
+# ------------------------------------------------------------------------------- the trip
+
+
+def trip_access(request):
+    """The role the request's agent holds on its trip, or None."""
+    if not request.trip_id or request.agent.user_id is None:
+        return None
+    grants = TripGrant.objects.filter(trip_id=request.trip_id, user_id=request.agent.user_id)
+    return grants.values_list("role", flat=True).first()
+
+
+def _may_change_access(user, request):
+    return request.trip_id is not None and request.trip.created_by_id == user.pk and request.member_id == user.pk
+
+
+def let_in(user, request):
+    """The trip's creator gives the agent the bookings-only role. A friend's role is left as it is."""
+    with transaction.atomic():
+        request = _locked(request)
+        _require_open(request)
+        agent = request.agent
+        if not _may_change_access(user, request) or request.trip.deleted_at or not agent.is_open:
+            raise Refused("Only the person who made the trip can let the agent in.")
+        held = trip_access(request)
+        if held and held != TripRole.AGENT:
+            raise Refused(f"{agent.vendor.name} is already on this trip, and keeps that access.")
+        if held:
+            return
+        TripGrant.objects.create(
+            trip=request.trip, user=agent.user, role=TripRole.AGENT, granted_by=user, notify_changes=False
+        )
+        if request.stage == Stage.BOOKED:
+            _add_contact(request)
+    _tell(agent.user, request, "You can now see a trip", f"Request #{request.pk}'s trip is open to you for bookings.")
+
+
+def end_access(request):
+    """Take the bookings role away again. Any other role the agent holds on the trip stays."""
+    if request.trip_id and request.agent.user_id:
+        TripGrant.objects.filter(trip_id=request.trip_id, user_id=request.agent.user_id, role=TripRole.AGENT).delete()
+
+
+def remove_access(user, request):
+    if not _may_change_access(user, request):
+        raise Refused("Editors can remove the agent on the trip's People page.")
+    end_access(request)
+
+
+CONTACT_ROLE = "Travel agent"
+NOT_MONITORED = (
+    "Messages on the site aren't monitored around the clock. If something goes wrong while you're "
+    "travelling, call the airline or hotel first."
+)
+
+
+def _add_contact(request):
+    """A booked trip carries the agent's emergency number with its other contacts (so it's in the
+    booklet and the offline copy too). ``trips`` knows nothing about requests, hence a plain contact."""
+    if request.trip_id:
+        Contact.objects.update_or_create(
+            trip_id=request.trip_id,
+            name=request.agent.vendor.name,
+            role=CONTACT_ROLE,
+            defaults={"phone": request.agent.emergency_phone, "notes": NOT_MONITORED},
+        )
+
+
 # ------------------------------------------------------------------------------- the scheduled job
 
 
@@ -362,7 +434,8 @@ def close_finished(today=None):
         if today > _closes_on(request)
     ]
     for request in finished:
-        _close(request, Reason.FINISHED)
+        with transaction.atomic():
+            _close(request, Reason.FINISHED)
     return len(finished)
 
 

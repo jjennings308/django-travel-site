@@ -3,7 +3,7 @@
 from django.db.models import Count, F, Q, Window
 from django.db.models.functions import RowNumber
 
-from .models import Traveler, Trip
+from .models import Traveler, Trip, TripGrant, TripRole
 
 
 def traveller_circle(user, trip=None):
@@ -15,8 +15,11 @@ def traveller_circle(user, trip=None):
     """
     mine = Q(pk__in=[])
     if user is not None and user.is_authenticated:
-        shared = Trip.objects.visible_to(user)
-        mine = Q(trips__in=shared) | Q(user__trip_grants__trip__in=shared) | Q(user=user)
+        # A travel agent helping with a trip shares no travellers with it, in either direction.
+        helping = TripGrant.objects.filter(user=user, role=TripRole.AGENT).values("trip_id")
+        shared = Trip.objects.visible_to(user).exclude(pk__in=helping)
+        grants = TripGrant.objects.filter(trip__in=shared).exclude(role=TripRole.AGENT)
+        mine = Q(trips__in=shared) | Q(user__pk__in=grants.values("user_id")) | Q(user=user)
     if trip is not None and trip.pk:
         mine |= Q(trips=trip)
     return (

@@ -14,7 +14,7 @@ from datetime import timedelta
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.trips.models import Day, Lodging, Trip, TripActivity, TripGrant
+from apps.trips.models import Day, Lodging, Trip, TripActivity, TripGrant, TripRole
 
 from . import services as reviews
 from .models import TripRatingPrompt
@@ -46,7 +46,8 @@ def ask(today=None):
         if not targets(trip):
             continue
         asked = set(TripRatingPrompt.objects.filter(trip=trip).values_list("user_id", flat=True))
-        for grant in TripGrant.objects.filter(trip=trip, user__is_active=True).select_related("user"):
+        grants = TripGrant.objects.filter(trip=trip, user__is_active=True).exclude(role=TripRole.AGENT)
+        for grant in grants.select_related("user"):
             if grant.user_id in asked:
                 continue
             TripRatingPrompt.objects.create(trip=trip, user=grant.user)

@@ -20,7 +20,7 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import TRIP_ROLE_RANK, Traveler, TripGrant, TripInvite, TripRole
+from .models import INVITE_ROLE_CHOICES, TRIP_ROLE_RANK, Traveler, TripGrant, TripInvite, TripRole
 
 log = logging.getLogger(__name__)
 
@@ -40,7 +40,7 @@ def actor_role(trip, user):
 
 def roles_up_to(role):
     """[(value, label)] of the roles someone acting as ``role`` may hand out."""
-    return [(value, label) for value, label in TripRole.choices if rank(value) <= rank(role)]
+    return [(value, label) for value, label in INVITE_ROLE_CHOICES if rank(value) <= rank(role)]
 
 
 def is_creator(trip, user_id):
@@ -49,7 +49,7 @@ def is_creator(trip, user_id):
 
 def can_set(trip, actor_role_value, grant, new_role):
     """May someone acting as ``actor_role_value`` set ``grant`` to ``new_role``?"""
-    if new_role not in TripRole.values or is_creator(trip, grant.user_id):
+    if new_role not in TRIP_ROLE_RANK or grant.role == TripRole.AGENT or is_creator(trip, grant.user_id):
         return False
     return rank(new_role) <= rank(actor_role_value) and rank(grant.role) <= rank(actor_role_value)
 

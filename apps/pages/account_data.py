@@ -65,6 +65,7 @@ from apps.trips.models import (
     TripExpense,
     TripGrant,
     TripIdea,
+    TripRole,
 )
 
 log = logging.getLogger(__name__)
@@ -118,9 +119,9 @@ def _trip_rows(trip):
         "sections": _rows(Section.objects.filter(day__trip=trip)),
         "meals": _rows(Meal.objects.filter(day__trip=trip)),
         "activities": _rows(TripActivity.objects.filter(trip=trip), exclude=("travelers",)),
-        "journeys": _rows(TransportLeg.objects.filter(trip=trip)),
-        "stays": _rows(Lodging.objects.filter(trip=trip)),
-        "confirmations": _rows(Confirmation.objects.filter(trip=trip), exclude=("travelers",)),
+        "journeys": _rows(TransportLeg.objects.filter(trip=trip), exclude=("added_by",)),
+        "stays": _rows(Lodging.objects.filter(trip=trip), exclude=("added_by",)),
+        "confirmations": _rows(Confirmation.objects.filter(trip=trip), exclude=("travelers", "added_by")),
         "checklists": _rows(Checklist.objects.filter(trip=trip)),
         "checklist_items": _rows(ChecklistItem.objects.filter(checklist__trip=trip), exclude=("done_by",)),
         "ideas": _rows(TripIdea.objects.filter(trip=trip), exclude=("added_by",)),
@@ -170,7 +171,8 @@ def _todo_rows(trip):
 def export_data(user):
     """{file name: data} — everything of ``user``'s, as JSON-able structures."""
     traveler = Traveler.objects.filter(user=user).first()
-    grants = TripGrant.objects.filter(user=user).select_related("trip")
+    # A trip they're helping with as its travel agent isn't their data.
+    grants = TripGrant.objects.filter(user=user).exclude(role=TripRole.AGENT).select_related("trip")
     return {
         "account.json": {
             "user": {f: getattr(user, f) for f in USER_FIELDS},
@@ -237,7 +239,11 @@ def _files(user):
     """(path in the zip, open file) for everything they uploaded."""
     for media in Media.objects.filter(uploaded_by=user).exclude(file=""):
         yield f"files/photos/{media.pk}-{os.path.basename(media.file.name)}", media.file
-    for record in ConfirmationFile.objects.filter(uploaded_by=user):
+    # Not the documents they added to a member's trip as its travel agent: those ended with their access.
+    own_trips = TripGrant.objects.filter(user=user).exclude(role=TripRole.AGENT).values("trip_id")
+    client_trips = HelpRequest.objects.filter(agent__user=user, trip__isnull=False).exclude(trip__in=own_trips)
+    tickets = ConfirmationFile.objects.filter(uploaded_by=user)
+    for record in tickets.exclude(confirmation__trip__in=client_trips.values("trip_id")):
         yield f"files/tickets/{record.pk}-{record.original_name}", record.file
     for message in Message.objects.filter(request__member=user).exclude(attachment=""):
         yield f"files/travel_agent/request-{message.request_id}-quote-{message.pk}.pdf", message.attachment
@@ -329,6 +335,7 @@ def _hand_over_or_delete_trips(user):
     for trip in Trip.objects.filter(created_by=user):
         others = list(
             trip.grants.exclude(user=user)
+            .exclude(role=TripRole.AGENT)  # a trip is never handed to a travel agent
             .filter(user__is_active=True)
             .select_related("user")
             .order_by("granted_at", "pk")
