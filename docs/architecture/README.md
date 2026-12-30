@@ -558,6 +558,7 @@ that matter most:
   checks. Staff/superusers get everything without grants. Trips are soft-deleted (`deleted_at`);
   `visible_to` hides deleted trips from everyone, recovery is an admin action.
 - **Who can be picked as a traveller** (decided by James 2026-12-24): `apps/trips/services.traveller_circle`, meaning yourself, the travellers and access holders of trips you can open, and whoever is already on the trip; never the whole roster (staff can open every trip, so theirs is everyone on any trip). A typed name is matched only inside that circle: one match is reused, two or more ask you to tick the right one (unless exactly one is already on the trip), and none creates a new `Traveler`, even if someone outside the circle has that name.
+- **Public sign-up** (`SIGNUP_MODE=open`; visitor-shortlist VS2): a self sign-up always gets a new `Traveler`, never one matched by name (`User._self_registered`, read by `trips.signals`). Accounts never verified are deleted after 30 days by `manage.py prune_unverified_accounts --apply` (`pages.account_data.unverified_due`: never logged in, no group, no trip grant).
 - **Every account is a traveler.** `apps/trips/signals.py` links or creates a `Traveler` on every
   user save (unique exact-name match only). Travel-profile data (passport, loyalty numbers) is on
   `Traveler` and visible only to that person and staff (`Traveler.is_private_to`).

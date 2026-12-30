@@ -16,7 +16,11 @@ urlpatterns = [
         views.verify_email,
         name="verify_email",
     ),
-    path("resend-verification/", views.resend_verification, name="resend_verification"),
+    path(
+        "resend-verification/",
+        limit("resend_verification", 5, 3600)(views.resend_verification),
+        name="resend_verification",
+    ),
     # Authentication
     # Rate limits per visitor IP (site roadmap R15): log-in attempts and reset requests.
     path(

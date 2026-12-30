@@ -21,6 +21,6 @@ It's saved in the browser you're using, for 14 days after your last change. It i
 
 ## Keeping it
 
-Click **Create an account**. The list goes onto your bucket list when you send the sign-up form, so you can open the verification email on another device. Creating an account may need an invitation.
+Click **Create an account**. The list goes onto your bucket list when you send the sign-up form, so you can open the verification email on another device.
 
 If you already have an account, log in: anything you don't already have is added.

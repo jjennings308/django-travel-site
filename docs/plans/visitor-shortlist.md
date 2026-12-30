@@ -1,6 +1,6 @@
 # Plan: a temporary list for visitors, and public sign-up
 
-Status: in progress (phase VS1)
+Status: in progress (phase VS2)
 
 Read with `AGENTS.md`, `AGENTS.project.md` and `docs/architecture/README.md`. The travel agent is a separate feature with
 its own plan, `docs/plans/travel-agent.md`; it needs VS1 and VS2 live first.
@@ -125,8 +125,9 @@ cookies, so count events, not people. Never send what's on a list to analytics.
 
 ## Next task
 
-VS1 is built on `visitor-shortlist-vs1` and waits for review, staging and merge. After deploying, James adds the
-`clearsessions` cron line from `scripts/README.md`. Then VS2.
+VS2 is built on `visitor-shortlist-vs2` and waits for review, staging and merge. Then James, on production: add the
+`prune_unverified_accounts` cron line from `scripts/README.md`, set `SIGNUP_MODE=open` in `.env` and restart. The
+legal pages showed no unfilled values on 2026-12-29. After that the plan is done.
 
 ## Design log
 
@@ -134,3 +135,7 @@ VS1 is built on `visitor-shortlist-vs1` and waits for review, staging and merge.
 - 2026-12-29 (Claude): session storage rather than a table, because nothing needs to read the list from outside the
   visitor's own browser.
 - 2026-12-29 (James): confirmed the four points under "Settled while writing".
+- 2026-12-29 (James): accounts never verified are deleted after 30 days.
+- 2026-12-29 (James): a self sign-up is never linked to a traveller by name (it would hand a stranger that person's
+  passport and programs). Accounts staff create still link.
+- 2026-12-29 (Claude): resend-verification is limited and answers the same for any address.

@@ -612,7 +612,7 @@ see theirs in Settings, staff on the account page; privacy updated). Decided 202
 ### Visitor shortlist
 
 Plan: `docs/plans/visitor-shortlist.md` (signed-out visitors keep a temporary list and get it on their account; public
-sign-up). Agreed 2026-12-29. VS1 (the list) on branch `visitor-shortlist-vs1`; VS2 (public sign-up) not started.
+sign-up). Agreed 2026-12-29. VS1 (the list) done 2026-12-29; VS2 (public sign-up) on branch `visitor-shortlist-vs2`.
 
 ### Travel agent
 

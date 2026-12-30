@@ -363,6 +363,51 @@ def purge(user):
     return f"{username}: {handed} trip(s) handed over, {deleted} deleted"
 
 
+# Days an account may wait to be verified (decided by James 2026-12-29).
+UNVERIFIED_DAYS = 30
+
+
+def unverified_due(now=None):
+    """Sign-ups never verified or used, older than ``UNVERIFIED_DAYS``. Anything staff have touched
+    (a group, a trip) is left alone."""
+    cutoff = (now or timezone.now()) - timedelta(days=UNVERIFIED_DAYS)
+    return get_user_model().objects.filter(
+        is_verified=False,
+        is_active=False,
+        is_staff=False,
+        is_superuser=False,
+        last_login__isnull=True,
+        date_joined__lt=cutoff,
+        groups__isnull=True,
+        trip_grants__isnull=True,
+    )
+
+
+@transaction.atomic
+def purge_unverified(user):
+    """Delete a never-verified account. Its traveller row goes only if nothing is on it; unlike
+    ``purge`` nothing is scrubbed, because the person never got in to add anything, and a row linked
+    by name may hold someone else's details."""
+    traveler = Traveler.objects.filter(user=user).first()
+    username = user.username
+    user.delete()
+    if traveler is None:
+        return username
+    traveler.refresh_from_db()
+    holds_something = (
+        traveler.trips.exists()
+        or traveler.days.exists()
+        or traveler.expenses_paid.exists()
+        or traveler.confirmations.exists()
+        or traveler.trip_activities.exists()
+        or traveler.memberships.exists()
+        or any(getattr(traveler, name) for name in Traveler.SENSITIVE_FIELDS)
+    )
+    if not holds_something:
+        traveler.delete()
+    return username
+
+
 def due_for_purge(now=None):
     cutoff = (now or timezone.now()) - timedelta(days=GRACE_DAYS)
     return get_user_model().objects.filter(deletion_requested_at__lte=cutoff)

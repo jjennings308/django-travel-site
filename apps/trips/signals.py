@@ -7,7 +7,8 @@ does not know them yet. Saving a traveler links it to a matching account if
 one exists, and does nothing when none does — an accountless traveler is the
 normal case, not a gap to fill.
 
-Both directions match on the exact name (``first_name last_name``, falling
+An account someone signs up for themselves always gets a new row. Otherwise,
+both directions match on the exact name (``first_name last_name``, falling
 back to the username) and only when the answer is unique: two rows called the
 same thing means the roster needs ``dedupe_travelers``, and guessing which
 row is the person would attach someone's login to a stranger's trips. Links
@@ -37,6 +38,11 @@ def display_name(user):
 def ensure_traveler_for_user(sender, instance, **kwargs):
     """Every account is a traveler: link the right row, or make one."""
     if Traveler.objects.filter(user_id=instance.pk).exists():
+        return
+    if getattr(instance, "_self_registered", False):
+        # A name proves nothing about a stranger: linking would hand them that traveller's passport
+        # and programs (visitor-shortlist plan VS2; decided by James 2026-12-29).
+        Traveler.objects.create(name=display_name(instance), user=instance)
         return
     matches = list(
         Traveler.objects.filter(name=display_name(instance), user=None).order_by("pk").values_list("pk", flat=True)

@@ -116,6 +116,8 @@ def register(request):  # noqa: C901
                         user.is_verified = True
                     else:
                         user.is_active = False
+                        # Read by trips.signals: never link a self sign-up to a traveller by name.
+                        user._self_registered = True
 
                     user.save()
 
@@ -147,7 +149,7 @@ def register(request):  # noqa: C901
 
                 logger.error(f"Registration error for {form.cleaned_data.get('username')}: {str(e)}")
                 logger.error(traceback.format_exc())
-                messages.error(request, f"An error occurred during registration: {str(e)}")
+                messages.error(request, "Something went wrong creating your account. Please try again.")
         else:
             for field, errors in form.errors.items():
                 for error in errors:
@@ -244,13 +246,11 @@ def registration_complete(request):
 def resend_verification(request):
     """Resend verification email"""
     if request.method == "POST":
-        email = request.POST.get("email")
-        try:
-            user = User.objects.get(email=email, is_verified=False)
+        user = User.objects.filter(email=request.POST.get("email", ""), is_verified=False).first()
+        if user is not None:
             send_verification_email(request, user)
-            messages.success(request, "Verification email has been resent. Please check your inbox.")
-        except User.DoesNotExist:
-            messages.error(request, "No unverified account found with that email address.")
+        # The same answer either way, so the form doesn't say who has an account.
+        messages.success(request, "If that address has an account waiting to be verified, we've sent it a new link.")
 
     return render(request, "accounts/resend_verification.html")
 

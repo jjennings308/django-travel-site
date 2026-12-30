@@ -90,6 +90,12 @@ For the countries already on the site, the `country_flags` command (run on the s
 
 "Members who've been", "On trips" and badges are recounted automatically, once a night. If a count looks wrong after fixing data, ask whoever runs the server to run the recount.
 
+## Public sign-up
+
+`SIGNUP_MODE` in the server's `.env` decides who may register: `open` for anyone, `invite` for trip invites and sign-up codes only. Change it and restart the service. Existing accounts work either way.
+
+Someone who signs up can't log in until they verify their email. Accounts never verified are deleted after 30 days. A new sign-up always gets its own empty traveller record, even if the name is already on a trip; link them in Django admin if they're the same person.
+
 ## Travel agent
 
 The agent's page is at `/travel-agent/`. Set it up in Django admin (superusers):
