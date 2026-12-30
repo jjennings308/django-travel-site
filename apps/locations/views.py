@@ -53,9 +53,11 @@ def pictures_first(queryset, *order):
 # ============================================================================
 
 
-@login_required
 def location_dashboard(request):
-    """Main dashboard for location management"""
+    """Main dashboard for location management. It is about the member's own submissions, so a visitor who follows
+    a "Places" link (home, footer, features, help) gets the public list instead of a sign-in page."""
+    if not request.user.is_authenticated:
+        return redirect("locations:poi_list")
 
     # Get counts by status
     countries_pending = Country.objects.filter(approval_status=ApprovalStatus.PENDING).count()

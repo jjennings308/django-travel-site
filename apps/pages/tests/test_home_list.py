@@ -141,3 +141,17 @@ class TickTests(HomeListFixture):
         self.client.get(reverse("pages:home"))  # fills the catalogue counts cache
         with self.assertNumQueries(4):
             self.client.get(reverse("pages:home"))
+
+
+class BrowseLinkTests(HomeListFixture):
+    def test_a_visitor_following_places_gets_the_public_list(self):
+        self.make_poi("Unseen Draft", approval_status=ApprovalStatus.PENDING)
+        response = self.client.get(reverse("locations:dashboard"), follow=True)
+        self.assertRedirects(response, reverse("locations:poi_list"))
+        self.assertContains(response, "Old Bridge")
+        self.assertNotContains(response, "Unseen Draft")
+
+    def test_a_member_still_gets_the_places_dashboard(self):
+        self.client.force_login(self.alice)
+        response = self.client.get(reverse("locations:dashboard"))
+        self.assertTemplateUsed(response, "locations/dashboard.html")
