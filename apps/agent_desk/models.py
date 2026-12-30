@@ -8,6 +8,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 
 from apps.core.models import TimeStampedModel
+from apps.core.storage import private_storage
 
 from .states import US_STATES
 
@@ -180,3 +181,24 @@ class HelpRequest(TimeStampedModel):
     @property
     def is_open(self):
         return self.stage != self.Stage.CLOSED
+
+
+class Message(TimeStampedModel):
+    """One message in a request's conversation. A quote is a message with a price, expiry date or PDF."""
+
+    request = models.ForeignKey(HelpRequest, on_delete=models.CASCADE, related_name="messages")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    body = models.TextField("Message", max_length=4000)
+    price = models.DecimalField("Price (USD)", max_digits=10, decimal_places=2, null=True, blank=True)
+    expires_on = models.DateField("Quote expires", null=True, blank=True)
+    attachment = models.FileField(
+        "PDF", storage=private_storage, upload_to="agent_desk/%Y/%m/", max_length=300, blank=True
+    )
+
+    class Meta:
+        db_table = "agent_messages"
+        ordering = ["created_at", "pk"]
+
+    @property
+    def is_quote(self):
+        return bool(self.price is not None or self.expires_on or self.attachment)
