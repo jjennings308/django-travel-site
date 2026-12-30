@@ -16,7 +16,7 @@
       </div>
 
       {# Right side - Auth buttons or user menu #}
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-1 sm:gap-3">
         {% include "partials/_search_box.html" %}
         {% if user.is_authenticated %}
           
@@ -67,13 +67,15 @@
 
         {% else %}
           {# User is not logged in #}
+          {% include "partials/_your_list_link.html" %}
           {# Log in is a quiet link; the page's own hero holds the one primary button (critique 2026-12-21). #}
           <a href="{% url 'login' %}"
-             class="inline-flex min-h-11 items-center whitespace-nowrap px-3 font-medium text-warm-700 hover:text-earth-clay">
+             class="inline-flex min-h-11 items-center whitespace-nowrap px-2 font-medium text-warm-700 hover:text-earth-clay sm:px-3">
             Log in
           </a>
           {% if signup_open %}
-          <a href="{% url 'register' %}" class="sbl-btn sbl-btn-primary min-h-11 whitespace-nowrap">Sign up</a>
+          {# A phone has no room for this beside the logo and the list; the page's own buttons offer sign-up. #}
+          <a href="{% url 'register' %}" class="sbl-btn sbl-btn-primary min-h-11 whitespace-nowrap{% if your_list.count %} max-sm:hidden{% endif %}">Sign up</a>
           {% endif %}
         {% endif %}
       </div>

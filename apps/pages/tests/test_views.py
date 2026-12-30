@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 
 class PageViewTests(TestCase):
@@ -30,6 +31,31 @@ class PageViewTests(TestCase):
         page = self.client.get(reverse("pages:home"))
         self.assertContains(page, "Create an account")
         self.assertNotContains(page, "Enter sign-up code")
+
+    @override_settings(SIGNUP_MODE="open")
+    def test_home_hero_leads_with_sign_up_then_the_list(self):
+        page = self.client.get(reverse("pages:home"))
+        register = reverse("register")
+        self.assertContains(page, f'href="{register}" class="sbl-btn sbl-btn-primary sbl-btn-lg">Create an account</a>')
+        self.assertContains(page, 'href="#list"')
+        self.assertContains(page, 'id="list"')
+
+    def test_home_shows_the_five_times_of_the_example_day(self):
+        page = self.client.get(reverse("pages:home"))
+        self.assertContains(page, "Day 3 in Florence")
+        self.assertContains(page, "An example day, not a real trip.")
+        for time in ("08:10", "10:45", "11:30", "13:30", "19:40"):
+            self.assertContains(page, time)
+        self.assertContains(page, "aria-pressed", count=5 * 2)  # the server's value and Alpine's binding
+
+    def test_home_header_links_to_the_visitors_list_once_it_holds_something(self):
+        self.assertNotContains(self.client.get(reverse("pages:home")), "data-your-list")
+        session = self.client.session
+        session["shortlist"] = {"items": [["city", 1]], "changed": timezone.now().isoformat()}
+        session.save()
+        page = self.client.get(reverse("pages:home"))
+        self.assertContains(page, "data-your-list")
+        self.assertContains(page, reverse("bucketlists:shortlist"))
 
     def test_home_redirects_authenticated_to_dashboard(self):
         self.client.force_login(self.user)

@@ -1,6 +1,6 @@
 # Plan: a new signed-out home page
 
-Status: approved
+Status: in progress (phase H1)
 
 Mockups: `docs/mockups/homepage-options.html` (open in a browser; five boards). **A, "One day, morning to night", is the
 one to build**, with the changes below. B and C are not being built.
@@ -63,7 +63,8 @@ works, but "Create an account to keep it" is replaced by **Log in to keep it**.
 ### The header
 
 `partials/_header_simple.html` has no "Your list" link, unlike `partials/_header.html`, so a visitor on the home page
-can't get back to their list. Add the same link and count.
+can't get back to their list. Add the same link and count. On a phone the header's **Sign up** is hidden while
+the link shows, because all of them don't fit beside the logo.
 
 ### Colours and drawing
 
@@ -87,7 +88,7 @@ The page is complete and honest after every phase.
 |---|---|---|
 | H1 | `homepage-hero` | Scene tokens and partial, hero, example day, button order, header "Your list" link |
 | H2 | `homepage-list` | The list section replaces "Browse places, activities and events" |
-| H3 | `homepage-trip` | Trip cards and closing section; update `DESIGN.md`, `PRODUCT.md`, `docs/decisions.md` |
+| H3 | `homepage-trip` | Trip cards and the night scene in the closing section (the section colours came early, in H1); update `DESIGN.md`, `PRODUCT.md`, `docs/decisions.md` |
 
 **Tests**
 
@@ -118,6 +119,7 @@ Newest first.
 
 | Date | Decision | By | Status |
 |---|---|---|---|
+| 2026-12-30 | The lower sections take their colour blocks in H1: they ran together on staging | James | current |
 | 2026-12-30 | Plan approved | James | current |
 | 2026-12-30 | Keep the current palette and add five scene colours | James, on Claude's recommendation | current |
 | 2026-12-30 | ~~Scene in existing colours (ochre or sand sky)~~: ochre reads heavy, sand washes out the drawing | Claude | not chosen |
