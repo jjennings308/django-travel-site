@@ -1,4 +1,4 @@
-"""A visitor's "Your list" (docs/plans/visitor-shortlist.md VS1)."""
+"""A visitor's "Your list" (docs/plans/done/visitor-shortlist.md VS1)."""
 
 import re
 from datetime import timedelta

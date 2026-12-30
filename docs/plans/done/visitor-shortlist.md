@@ -1,6 +1,6 @@
 # Plan: a temporary list for visitors, and public sign-up
 
-Status: in progress (phase VS2)
+Status: done 2026-12-29
 
 Read with `AGENTS.md`, `AGENTS.project.md` and `docs/architecture/README.md`. The travel agent is a separate feature with
 its own plan, `docs/plans/travel-agent.md`; it needs VS1 and VS2 live first.
@@ -125,9 +125,8 @@ cookies, so count events, not people. Never send what's on a list to analytics.
 
 ## Next task
 
-VS2 is built on `visitor-shortlist-vs2` and waits for review, staging and merge. Then James, on production: add the
-`prune_unverified_accounts` cron line from `scripts/README.md`, set `SIGNUP_MODE=open` in `.env` and restart. The
-legal pages showed no unfilled values on 2026-12-29. After that the plan is done.
+None. Both phases shipped and public sign-up was opened on production on 2026-12-29. Still to look at, 90 days on
+(around 2027-03-29): "How we'll know it worked".
 
 ## Design log
 
