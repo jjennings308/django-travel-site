@@ -49,12 +49,12 @@ class PageViewTests(TestCase):
         self.assertContains(page, "aria-pressed", count=5 * 2)  # the server's value and Alpine's binding
 
     def test_home_header_links_to_the_visitors_list_once_it_holds_something(self):
-        self.assertNotContains(self.client.get(reverse("pages:home")), "data-your-list")
+        self.assertRegex(self.client.get(reverse("pages:home")).content.decode(), r"data-your-list hidden")
         session = self.client.session
         session["shortlist"] = {"items": [["city", 1]], "changed": timezone.now().isoformat()}
         session.save()
         page = self.client.get(reverse("pages:home"))
-        self.assertContains(page, "data-your-list")
+        self.assertContains(page, "data-your-list>")
         self.assertContains(page, reverse("bucketlists:shortlist"))
 
     def test_home_redirects_authenticated_to_dashboard(self):

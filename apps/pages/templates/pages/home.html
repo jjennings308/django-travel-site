@@ -49,21 +49,76 @@
   </div>
 </section>
 
-<!-- The public catalogue: open to everyone -->
+<!-- The list staff picked (home_list.py), or just the way into the public catalogue -->
 <section id="list" class="scroll-mt-24 border-t border-warm-300 bg-warm-100 py-12 md:py-16">
   <div class="container mx-auto px-4">
-    <div class="mx-auto max-w-2xl">
-      <h2 class="text-3xl font-bold tracking-tight text-warm-900">Browse places, activities and events</h2>
-      <p class="mt-3 text-warm-700 [text-wrap:pretty]">
-        Places, activities and events are open to everyone{% if catalogue.places and catalogue.activities %}: {{ catalogue.places }} place{{ catalogue.places|pluralize }} and {{ catalogue.activities }} activit{{ catalogue.activities|pluralize:"y,ies" }} so far{% endif %}.
-        Search from the top of the page, or start with one of these.
-      </p>
-      <p class="mt-6 flex flex-wrap gap-2">
+    {% if picks %}
+      <div class="mx-auto max-w-5xl" x-data="homeList()">
+        <h2 class="max-w-2xl text-3xl font-extrabold tracking-tight text-warm-900 [text-wrap:balance] md:text-5xl">What have you always wanted to do?</h2>
+        <p class="mt-4 max-w-xl text-lg text-warm-700 [text-wrap:pretty]">Tick anything you like. You don't need an account to start. Your list is kept in this browser for 14 days.</p>
+        {% for message in messages %}<p class="sbl-alert sbl-alert-warning mt-4" role="status">{{ message }}</p>{% endfor %}
+        <p class="sbl-alert sbl-alert-warning mt-4" role="alert" x-text="problem" :hidden="!problem" hidden></p>
+        <div class="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_20rem] lg:gap-14">
+          <div class="min-w-0">
+            <ul class="divide-y divide-warm-300 border-b border-warm-300">
+              {% for pick in picks %}
+                <li>
+                  <form method="post" action="{% if pick.is_listed %}{{ pick.remove_url }}{% else %}{{ pick.add_url }}{% endif %}" data-add="{{ pick.add_url }}" data-remove="{{ pick.remove_url }}" @submit.prevent="toggle($el)">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'pages:home' %}#list">
+                    <button type="submit" class="home-pick" aria-pressed="{% if pick.is_listed %}true{% else %}false{% endif %}">
+                      <span class="home-tick" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+                      <span class="min-w-0">
+                        <span class="home-pick-name">{{ pick.name }}</span>
+                        <span class="block text-sm text-warm-600">{{ pick.where }}</span>
+                      </span>
+                    </button>
+                  </form>
+                </li>
+              {% endfor %}
+            </ul>
+            <div class="mt-6 flex flex-wrap items-center gap-2">
+              <span class="mr-1 font-semibold">See more</span>
+              <a href="{% url 'locations:dashboard' %}" class="sbl-btn sbl-btn-outline min-h-11">Places</a>
+              <a href="{% url 'activities:activity_list' %}" class="sbl-btn sbl-btn-outline min-h-11">Activities</a>
+              <a href="{% url 'events:event_list' %}" class="sbl-btn sbl-btn-outline min-h-11">Events</a>
+            </div>
+            {% if catalogue.places and catalogue.activities %}<p class="mt-3 text-sm text-warm-600">{{ catalogue.places }} place{{ catalogue.places|pluralize }} and {{ catalogue.activities }} activit{{ catalogue.activities|pluralize:"y,ies" }} so far.</p>{% endif %}
+          </div>
+          <aside class="home-list-box" aria-live="polite" aria-labelledby="home-list-title">
+            <div class="flex items-end justify-between gap-4">
+              <h3 id="home-list-title" class="text-2xl font-bold">Your list</h3>
+              <span class="text-6xl font-extrabold leading-none tabular-nums" x-ref="count">{{ your_picks.count }}</span>
+            </div>
+            <ul class="mt-5 divide-y divide-warm-50/25 border-t border-warm-50/25 font-semibold" x-ref="names">
+              {% for name in your_picks.names %}<li class="py-2 break-words">{{ name }}</li>{% endfor %}
+            </ul>
+            <p class="mt-2 text-sm" x-ref="more"{% if not your_picks.more %} hidden{% endif %}>and {{ your_picks.more }} more</p>
+            <p class="border-t border-warm-50/25 pt-3" x-ref="empty"{% if your_picks.count %} hidden{% endif %}>Nothing ticked yet.</p>
+            <a x-ref="see" href="{% url 'bucketlists:shortlist' %}" class="mt-3 inline-flex min-h-11 items-center underline"{% if not your_picks.count %} hidden{% endif %}>See your list</a>
+            {% if signup_open %}
+              <a href="{{ register_url }}" class="sbl-btn home-list-keep mt-3 w-full min-h-11">Create an account to keep it</a>
+            {% else %}
+              <a href="{{ login_url }}" class="sbl-btn home-list-keep mt-3 w-full min-h-11">Log in to keep it</a>
+            {% endif %}
+          </aside>
+        </div>
+      </div>
+    {% else %}
+      <div class="mx-auto max-w-2xl">
+        <h2 class="text-3xl font-bold tracking-tight text-warm-900">Browse places, activities and events</h2>
+        <p class="mt-3 text-warm-700 [text-wrap:pretty]">
+          Places, activities and events are open to everyone{% if catalogue.places and catalogue.activities %}: {{ catalogue.places }} place{{ catalogue.places|pluralize }} and {{ catalogue.activities }} activit{{ catalogue.activities|pluralize:"y,ies" }} so far{% endif %}.
+          Search from the top of the page, or start with one of these.
+        </p>
+      <div class="mt-6 flex flex-wrap items-center gap-2">
+        <span class="mr-1 font-semibold">See more</span>
         <a href="{% url 'locations:dashboard' %}" class="sbl-btn sbl-btn-outline min-h-11">Places</a>
         <a href="{% url 'activities:activity_list' %}" class="sbl-btn sbl-btn-outline min-h-11">Activities</a>
         <a href="{% url 'events:event_list' %}" class="sbl-btn sbl-btn-outline min-h-11">Events</a>
-      </p>
-    </div>
+      </div>
+      </div>
+    {% endif %}
   </div>
 </section>
 
@@ -114,3 +169,5 @@
 </section>
 
 {% endblock %}
+
+{% block extra_js %}{% if picks %}<script src="{% static 'pages/home_list.js' %}"></script>{% endif %}{% endblock %}

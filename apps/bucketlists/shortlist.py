@@ -79,6 +79,12 @@ def items(request):
     return shown
 
 
+def summary(request, newest=6):
+    """What a list box shows: the size, the names last added (oldest of them first) and how many more there are."""
+    names = [target.name for _kind, target in items(request)]
+    return {"count": len(names), "names": names[-newest:], "more": max(len(names) - newest, 0)}
+
+
 def add(request, kind, pk):
     """Add one approved catalogue item (404 otherwise). Returns the item and whether it is new to the list."""
     target = target_for(kind, pk, AnonymousUser())

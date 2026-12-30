@@ -1,4 +1,4 @@
-{# A signed-out visitor's list, in both headers. Shown once it holds something. #}
-{% if your_list.count %}
-  <a class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-md px-2 text-sm text-warm-700 hover:bg-warm-100" href="{{ your_list.url }}" aria-label="Your list, {{ your_list.count }} item{{ your_list.count|pluralize }}" data-your-list><i class="bi bi-check2-square" aria-hidden="true"></i><span class="hidden sm:inline">Your list</span><span class="sbl-badge sbl-badge-primary">{{ your_list.count }}</span></a>
+{# A signed-out visitor's list, in both headers. Hidden until it holds something; the home page shows it as soon as it does. #}
+{% if your_list %}
+  <a class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-md px-2 text-sm text-warm-700 hover:bg-warm-100" href="{{ your_list.url }}" aria-label="Your list, {{ your_list.count }} item{{ your_list.count|pluralize }}" data-your-list{% if not your_list.count %} hidden{% endif %}><i class="bi bi-check2-square" aria-hidden="true"></i><span class="hidden sm:inline">Your list</span><span class="sbl-badge sbl-badge-primary">{{ your_list.count }}</span></a>
 {% endif %}

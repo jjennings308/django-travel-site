@@ -58,7 +58,7 @@ class EventAdmin(ApprovableAdminMixin, admin.ModelAdmin):
                 )
             },
         ),
-        ("Status", {"fields": ("status", "cancellation_reason", "is_verified", "is_featured")}),
+        ("Status", {"fields": ("status", "cancellation_reason", "is_verified", "is_featured", "featured_order")}),
         (
             "Approval",
             {

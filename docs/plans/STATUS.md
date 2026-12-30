@@ -623,4 +623,4 @@ role in trips). Agreed 2026-12-29. TA1 (the page) done 2026-12-29; TA1b (states 
 ### Homepage upgrade
 
 Plan: `docs/plans/homepage-upgrade.md` (a new signed-out home page: drawn example day, a list visitors can tick).
-Status: approved 2026-12-30; H1 built on `homepage-hero`, waiting for review.
+Status: approved 2026-12-30; H1 shipped 2026-12-30; H2 built on `homepage-list`, waiting for review.

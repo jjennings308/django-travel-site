@@ -8,10 +8,13 @@ from django.core.cache import cache
 from django.core.mail import EmailMessage
 from django.db.models import Count, F, Q
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import urlencode
 
 from apps.agent_desk.models import AgentProfile
 from apps.approval_system.models import ApprovalStatus
+from apps.bucketlists import shortlist
 from apps.bucketlists.models import BucketListItem
 from apps.core.ratelimit import limit
 from apps.core.seo import meta
@@ -19,6 +22,7 @@ from apps.recommendations.services import Goals
 from apps.recommendations.services import for_user as recommend
 from apps.trips.models import Trip
 
+from .home_list import picks
 from .seo import site_jsonld
 
 # The home page's invented example day (homepage-upgrade H1): the time, what and detail on each tile, and the light
@@ -102,8 +106,17 @@ def home(request):
     # Redirect authenticated users to dashboard
     if request.user.is_authenticated:
         return redirect("pages:dashboard")
+    chosen = picks()
+    listed = shortlist.entries(request)
+    for pick in chosen:
+        pick["is_listed"] = (pick["kind"], pick["pk"]) in listed
+    come_back = "?" + urlencode({"next": reverse("bucketlists:dashboard")})
     context = {
         "catalogue": _catalogue_counts(),
+        "picks": chosen,
+        "your_picks": shortlist.summary(request) if chosen else None,
+        "register_url": reverse("register") + come_back,
+        "login_url": reverse("login") + come_back,
         "example_day": EXAMPLE_DAY,
         "seo": meta(jsonld=site_jsonld()),
         # Open sign-up gets "Create an account"; invite-only gets "Enter sign-up code" (shape brief 2026-12-21).
