@@ -1,4 +1,4 @@
-"""The pages for a visitor's "Your list" (docs/plans/visitor-shortlist.md VS1). Members are sent to
+"""The pages for a visitor's "Your list" (docs/plans/done/visitor-shortlist.md VS1). Members are sent to
 their bucket list; everything about the list itself is in ``shortlist``."""
 
 from django.contrib import messages

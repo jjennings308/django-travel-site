@@ -1,4 +1,4 @@
-"""A visitor's temporary list, "Your list" on screen (docs/plans/visitor-shortlist.md VS1).
+"""A visitor's temporary list, "Your list" on screen (docs/plans/done/visitor-shortlist.md VS1).
 
 Everything about it lives here: it is kept in the session as (kind, id) pairs, never a copy of the
 item; at most ``MAX_ITEMS``; gone ``KEPT_FOR`` after the last change; only what a signed-out visitor

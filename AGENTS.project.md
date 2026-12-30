@@ -107,8 +107,13 @@ only through shell partials using `{% url … as %}`.
   `running-the-site` guide; `apps/pages/tests/test_staff_pages.py` finds every `staff_only` view and fails on a
   missing gate or help link. Tests make staff with `apps.core.testing.make_staff`. `/staff/` dashboard
   (`pages:staff_dashboard`). New staff to-dos go in `_attention()`. Member roles are groups
-  (`Vendors`, `Content Providers`) granted by approving a `RoleRequest`. Sign-up is invite-only by default
-  (`SIGNUP_MODE`).
+  (`Vendors`, `Content Providers`) granted by approving a `RoleRequest`. `SIGNUP_MODE` decides
+  who may register: `invite` is the default in code; production is `open` (2026-12-29).
+- **Public sign-up:** a self sign-up is never linked to a `Traveler` by name (`User._self_registered`), and nothing
+  that matches a stranger to existing private data by name may be added. Accounts never verified are deleted after 30
+  days (`prune_unverified_accounts --apply`, daily).
+- **A visitor's list** ("Your list") is owned by `apps/bucketlists/shortlist.py`; nothing else reads or writes its
+  session key. It holds (kind, id) only, shows only what a signed-out visitor may see, and is never sent to analytics.
 - **Components:** `sbl-card`, `sbl-btn` + `sbl-btn-primary` / `-secondary` / `-accent` / `-danger` / `-outline`,
   `sbl-input`, `sbl-label`, `sbl-badge-*`, `sbl-alert-*`, `sbl-list`, `sbl-table`, `sbl-page-title`. Page shell
   partials: `partials/_page_header.html`, `breadcrumb_list` / `{% breadcrumbs %}`, `{% filter_bar %}`,

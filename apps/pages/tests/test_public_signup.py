@@ -1,4 +1,4 @@
-"""What has to hold before sign-up opens to the public (docs/plans/visitor-shortlist.md VS2)."""
+"""What has to hold before sign-up opens to the public (docs/plans/done/visitor-shortlist.md VS2)."""
 
 import io
 from datetime import date, timedelta

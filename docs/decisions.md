@@ -3,6 +3,14 @@
 Who decided what, and when. Newest first. Decisions made before 2026-12-05 are recorded where they apply, with
 their dates, in `docs/architecture/README.md` and the plans in `docs/plans/`.
 
+## 2026-12-29 — Public sign-up and a list for visitors (James)
+
+- Signed-out visitors keep a temporary list of catalogue items (25 at most, 14 days, that browser only) and get it on
+  their account. Sign-up is open to the public on production (`SIGNUP_MODE=open`; `invite` undoes it).
+- Someone who signs themselves up is never linked to an existing traveller by name: that would hand a stranger the
+  passport and traveller numbers on it.
+- Accounts never verified are deleted after 30 days. Plan: `docs/plans/done/visitor-shortlist.md`.
+
 ## 2026-12-06 — Shared standard v3 (James)
 
 - `AGENTS.md` moves to web-standards v3: one plan per feature with a status line, design log and Next task; shipped

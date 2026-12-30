@@ -2,7 +2,7 @@
 
 Status: in progress (phase TA1); "Needed from the agent" still open
 
-Read with `AGENTS.md`, `AGENTS.project.md` and `docs/architecture/README.md` → Trips. Needs `docs/plans/visitor-shortlist.md`
+Read with `AGENTS.md`, `AGENTS.project.md` and `docs/architecture/README.md` → Trips. Needs `docs/plans/done/visitor-shortlist.md`
 VS1 and VS2 live first.
 
 ## Why
