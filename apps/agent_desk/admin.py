@@ -31,7 +31,7 @@ class AgentProfileAdmin(admin.ModelAdmin):
         ("Shown on the page", {"fields": ("picture", "remove_picture", "specialties", "credentials")}),
         (
             "The arrangement",
-            {"fields": ("states_served", "host_agency", "how_paid", "emergency_phone")},
+            {"fields": ("states_served", "host_agency", "how_paid", "emergency_phone", "monthly_limit")},
         ),
         ("Away", {"fields": ("is_away", "back_on")}),
     )

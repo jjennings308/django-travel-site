@@ -130,6 +130,9 @@ class AgentRuleTests(AgentFixture):
         with self.assertRaises(ValidationError):
             self.profile.full_clean()
 
+    def test_the_monthly_limit_starts_at_20(self):
+        self.assertEqual(self.profile.monthly_limit, 20)
+
 
 class StatesAndAgencyTests(AgentFixture):
     def test_the_states_are_named_on_the_page(self):
@@ -169,6 +172,7 @@ class AgentAdminTests(AgentFixture):
                 "user": self.agent_user.pk,
                 "is_active": "on",
                 "states_served": ["PA", "NY"],
+                "monthly_limit": "20",
                 "picture": SimpleUploadedFile("pat.jpg", data.getvalue(), "image/jpeg"),
             },
         )

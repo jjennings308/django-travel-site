@@ -4,6 +4,7 @@ what makes it our agent is the profile here."""
 from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import models
 
 from apps.core.models import TimeStampedModel
@@ -45,6 +46,12 @@ class AgentProfile(TimeStampedModel):
         default=list,
         blank=True,
         help_text="Where they're cleared to sell travel. The page can't be switched on with none.",
+    )
+    monthly_limit = models.PositiveSmallIntegerField(
+        "Monthly limit",
+        default=20,
+        validators=[MinValueValidator(1)],
+        help_text="New requests pause once this many arrive in any 30 days.",
     )
     how_paid = models.TextField(
         "How they're paid", blank=True, help_text="Including any fees they charge travellers. Shown on the page."
