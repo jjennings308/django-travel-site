@@ -50,7 +50,7 @@
 </section>
 
 <!-- The public catalogue: open to everyone -->
-<section id="list" class="scroll-mt-24 bg-white py-12 md:py-16">
+<section id="list" class="scroll-mt-24 border-t border-warm-300 bg-warm-100 py-12 md:py-16">
   <div class="container mx-auto px-4">
     <div class="mx-auto max-w-2xl">
       <h2 class="text-3xl font-bold tracking-tight text-warm-900">Browse places, activities and events</h2>
@@ -68,46 +68,46 @@
 </section>
 
 <!-- What a trip is made of -->
-<section class="border-t border-warm-200 bg-warm-50 py-12 md:py-16">
+<section class="home-dark bg-earth-olive-dark py-12 md:py-16">
   <div class="container mx-auto px-4">
     <div class="mx-auto max-w-3xl">
-      <h2 class="text-3xl font-bold tracking-tight text-warm-900">What a trip looks like</h2>
-      <dl class="mt-6 divide-y divide-warm-200 border-y border-warm-200">
+      <h2 class="text-3xl font-bold tracking-tight">What a trip looks like</h2>
+      <dl class="mt-6 divide-y divide-warm-50/30 border-y border-warm-50/30">
         <div class="grid gap-1 py-5 md:grid-cols-[14rem_1fr] md:gap-6">
-          <dt class="text-lg font-bold text-warm-900">By the day</dt>
-          <dd class="text-warm-700 [text-wrap:pretty]">Every leg, stay, activity, booking and to-do sits on its own day, so you open the plan at the day you are on.</dd>
+          <dt class="text-lg font-bold">By the day</dt>
+          <dd class="text-warm-200 [text-wrap:pretty]">Every leg, stay, activity, booking and to-do sits on its own day, so you open the plan at the day you are on.</dd>
         </div>
         <div class="grid gap-1 py-5 md:grid-cols-[14rem_1fr] md:gap-6">
-          <dt class="text-lg font-bold text-warm-900">Shared with the people going</dt>
-          <dd class="text-warm-700 [text-wrap:pretty]">Invite companions as viewers or editors. Everyone reads the same plan, and nobody else can see it.</dd>
+          <dt class="text-lg font-bold">Shared with the people going</dt>
+          <dd class="text-warm-200 [text-wrap:pretty]">Invite companions as viewers or editors. Everyone reads the same plan, and nobody else can see it.</dd>
         </div>
         <div class="grid gap-1 py-5 md:grid-cols-[14rem_1fr] md:gap-6">
-          <dt class="text-lg font-bold text-warm-900">Works without signal</dt>
-          <dd class="text-warm-700 [text-wrap:pretty]">Trip pages are saved on your phone, so they open on a train or abroad. Print the whole trip as a booklet.</dd>
+          <dt class="text-lg font-bold">Works without signal</dt>
+          <dd class="text-warm-200 [text-wrap:pretty]">Trip pages are saved on your phone, so they open on a train or abroad. Print the whole trip as a booklet.</dd>
         </div>
         <div class="grid gap-1 py-5 md:grid-cols-[14rem_1fr] md:gap-6">
-          <dt class="text-lg font-bold text-warm-900">Remembers what changed</dt>
-          <dd class="text-warm-700 [text-wrap:pretty]">See who changed what, and undo a mistake.</dd>
+          <dt class="text-lg font-bold">Remembers what changed</dt>
+          <dd class="text-warm-200 [text-wrap:pretty]">See who changed what, and undo a mistake.</dd>
         </div>
       </dl>
-      <p class="mt-6"><a href="{% url 'pages:features' %}" class="sbl-btn sbl-btn-outline min-h-11">See all features</a></p>
+      <p class="mt-6"><a href="{% url 'pages:features' %}" class="sbl-btn home-btn-ghost min-h-11">See all features</a></p>
     </div>
   </div>
 </section>
 
 <!-- Close -->
-<section class="bg-white py-12 md:py-16">
+<section class="home-dark bg-earth-clay-dark py-12 md:py-16">
   <div class="container mx-auto px-4">
     <div class="mx-auto max-w-2xl text-center">
-      <h2 class="text-3xl font-bold tracking-tight text-warm-900">
+      <h2 class="text-3xl font-bold tracking-tight">
         {% if signup_open %}Ready to plan a trip?{% else %}Got an invite?{% endif %}
       </h2>
-      <p class="mt-3 text-warm-700">
+      <p class="mt-3">
         {% if signup_open %}Create an account to start a bucket list or a trip.{% else %}Log in to open your trip, or enter the sign-up code you were sent.{% endif %}
       </p>
       <div class="mt-6 flex flex-wrap justify-center gap-3">
         <a href="{% url 'register' %}" class="sbl-btn sbl-btn-primary sbl-btn-lg">{% if signup_open %}Create an account{% else %}Enter sign-up code{% endif %}</a>
-        <a href="{% url 'login' %}" class="sbl-btn sbl-btn-outline sbl-btn-lg">Log in</a>
+        <a href="{% url 'login' %}" class="sbl-btn home-btn-ghost sbl-btn-lg">Log in</a>
       </div>
     </div>
   </div>

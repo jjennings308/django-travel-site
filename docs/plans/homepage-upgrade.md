@@ -88,7 +88,7 @@ The page is complete and honest after every phase.
 |---|---|---|
 | H1 | `homepage-hero` | Scene tokens and partial, hero, example day, button order, header "Your list" link |
 | H2 | `homepage-list` | The list section replaces "Browse places, activities and events" |
-| H3 | `homepage-trip` | Trip cards and closing section; update `DESIGN.md`, `PRODUCT.md`, `docs/decisions.md` |
+| H3 | `homepage-trip` | Trip cards and the night scene in the closing section (the section colours came early, in H1); update `DESIGN.md`, `PRODUCT.md`, `docs/decisions.md` |
 
 **Tests**
 
@@ -119,6 +119,7 @@ Newest first.
 
 | Date | Decision | By | Status |
 |---|---|---|---|
+| 2026-12-30 | The lower sections take their colour blocks in H1: they ran together on staging | James | current |
 | 2026-12-30 | Plan approved | James | current |
 | 2026-12-30 | Keep the current palette and add five scene colours | James, on Claude's recommendation | current |
 | 2026-12-30 | ~~Scene in existing colours (ochre or sand sky)~~: ochre reads heavy, sand washes out the drawing | Claude | not chosen |

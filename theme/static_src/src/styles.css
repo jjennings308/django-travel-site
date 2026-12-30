@@ -805,7 +805,11 @@
 
   .home-btn-ghost { @apply border-2 border-current; }
   .home-btn-ghost:hover { @apply bg-white/30; }
-  .home-sky[data-light="night"] .home-btn-ghost:hover { @apply bg-white/10; }
+  .home-sky[data-light="night"] .home-btn-ghost:hover,
+  .home-dark .home-btn-ghost:hover { @apply bg-white/10; }
+  /* The olive and night-brown blocks further down. */
+  .home-dark { @apply text-warm-50; }
+  .home-dark .sbl-btn-primary { @apply bg-warm-50 text-earth-clay-dark; }
 
   /* The scene is shorter on phones so the times stay on screen with it; on wide screens the sky behind the words is
      part of the picture. */

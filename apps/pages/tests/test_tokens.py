@@ -62,6 +62,13 @@ class SourceTests(SimpleTestCase):
             self.assertGreaterEqual(contrast(theme_colour(source, f"scene-{sky}"), ink), 4.5, sky)
         self.assertGreaterEqual(contrast(theme_colour(source, "earth-clay-dark"), cream), 4.5, "night")
 
+    def test_home_dark_blocks_pass_contrast(self):
+        source = SOURCE.read_text()
+        for background in ("earth-olive-dark", "earth-clay-dark"):
+            for text in ("warm-50", "warm-200"):
+                pair = contrast(theme_colour(source, background), theme_colour(source, text))
+                self.assertGreaterEqual(pair, 4.5, (background, text))
+
     def test_sidebar_group_labels_are_readable(self):
         sidebar = (Path(settings.BASE_DIR) / "templates/partials/_sidebar.html").read_text()
         group = re.search(r'group="([^"]*)"', sidebar).group(1)
