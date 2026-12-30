@@ -1,6 +1,6 @@
 # Plan: help from a travel agent
 
-Status: in progress (TA1 built; next TA1b, then TA2). The agent stays switched off until "Before the agent goes live" is settled
+Status: in progress (TA1b built; next TA2). The agent stays switched off until "Before the agent goes live" is settled
 
 Read with `AGENTS.md`, `AGENTS.project.md` and `docs/architecture/README.md` → Trips. Needs `docs/plans/done/visitor-shortlist.md`
 VS1 and VS2 live first.
@@ -264,8 +264,8 @@ vendor pages.
 
 ## Next task
 
-TA1b, on its own branch. Then TA2. Before either: if the agent joins a host agency, update decision 3 and the blockers
-first. James sends the agent the follow-up questions.
+TA1b is built on `ta1b-agent-answers` and waits for review. Then TA2. Before TA2: if the agent joins a host agency,
+update decision 3 and the blockers first. James sends the agent the follow-up questions.
 
 ## Design log
 
@@ -281,3 +281,4 @@ first. James sends the agent the follow-up questions.
 - 2026-12-29 (Claude): the active agent profile opens the desk, so no "Travel Agents" group.
 - 2026-12-29 (James): TA1 is built before VS2 (it was to follow it); confirmed the "Settled while writing" points.
 - 2026-12-29 (Claude): the page shows no address, phone or email, and is linked from About only, so no page gains a query.
+- 2026-12-29 (Claude): "States served" is the 50 states and DC. A profile with none is also hidden, not just refused, so no database constraint is needed.

@@ -102,7 +102,7 @@ The agent's page is at `/travel-agent/`. Set it up in Django admin (superusers):
 
 1. Give the agent an ordinary member account. Never a staff one.
 2. Under **Vendors**, add their business with the type **Travel services - Travel agent**. Leave the address blank.
-3. Under **Agent profiles**, add a profile for that vendor and account, with a photo, specialties, credentials and how they're paid.
+3. Under **Agent profiles**, add a profile for that vendor and account, with a photo, specialties, credentials, how they're paid and the **States served**. The page can't be switched on with no states, so tick only those they're cleared to sell to.
 4. Open `/travel-agent/` to preview it. Only staff can see it until you tick **Switched on**.
 
 Tick **Away** and set **Back on** when they're not taking requests. Untick **Switched on** to hide the page.

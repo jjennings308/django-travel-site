@@ -2,17 +2,22 @@
 what makes it our agent is the profile here."""
 
 from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
 from django.db import models
 
 from apps.core.models import TimeStampedModel
 
+from .states import US_STATES
+
 
 class AgentProfileQuerySet(models.QuerySet):
     def shown(self):
         """The agent the site offers, or None. There is one (decision 1); a second needs no schema change."""
+        # No states, no page: validation stops switching on without them, this covers the rest.
         return (
             self.filter(is_active=True, user__is_active=True, vendor__is_active=True)
+            .exclude(states_served=[])
             .select_related("vendor", "featured_media")
             .order_by("pk")
             .first()
@@ -35,6 +40,12 @@ class AgentProfile(TimeStampedModel):
     host_agency = models.CharField(max_length=200, blank=True, help_text="The agency they sell through, if any.")
     credentials = models.TextField(blank=True, help_text="One per line, including seller-of-travel registrations.")
     specialties = models.TextField(blank=True, help_text="One per line.")
+    states_served = ArrayField(
+        models.CharField(max_length=2, choices=US_STATES),
+        default=list,
+        blank=True,
+        help_text="Where they're cleared to sell travel. The page can't be switched on with none.",
+    )
     how_paid = models.TextField(
         "How they're paid", blank=True, help_text="Including any fees they charge travellers. Shown on the page."
     )
@@ -53,6 +64,10 @@ class AgentProfile(TimeStampedModel):
     def __str__(self):
         return self.vendor.name
 
+    @property
+    def state_names(self):
+        return sorted(name for code, name in US_STATES if code in self.states_served)
+
     def clean(self):
         errors = {}
         user = self.user
@@ -60,5 +75,7 @@ class AgentProfile(TimeStampedModel):
             errors["user"] = "A staff account can't be the agent: staff can see every trip and passport."
         if self.is_active and not user:
             errors["is_active"] = "Choose the agent's login before switching the page on."
+        elif self.is_active and not self.states_served:
+            errors["is_active"] = "Choose the states the agent may sell to before switching the page on."
         if errors:
             raise ValidationError(errors)

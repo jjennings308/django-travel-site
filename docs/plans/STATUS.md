@@ -617,4 +617,5 @@ sign-up). Agreed 2026-12-29. Status: done 2026-12-29 (both phases; sign-up open 
 ### Travel agent
 
 Plan: `docs/plans/travel-agent.md` (an independent agent: a public page, requests and messages, then a bookings-only
-role in trips). Agreed 2026-12-29. TA1 (the page) on branch `ta1-agent-page`; TA2 and TA3 not started.
+role in trips). Agreed 2026-12-29. TA1 (the page) done 2026-12-29; TA1b (states served, monthly limit) on branch `ta1b-agent-answers`; TA2 and TA3 not
+started.
