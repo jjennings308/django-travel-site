@@ -1,8 +1,9 @@
 from django import forms
-from django.contrib import admin
+from django.contrib import admin, messages
 
 from apps.media_app.forms import MAX_PICTURE_MB, PictureFormMixin
 
+from . import services
 from .models import AgentProfile
 from .states import US_STATES
 
@@ -25,9 +26,16 @@ class AgentProfileForm(PictureFormMixin, forms.ModelForm):
 class AgentProfileAdmin(admin.ModelAdmin):
     form = AgentProfileForm
     list_display = ["vendor", "user", "is_active", "is_away", "back_on"]
-    autocomplete_fields = ["vendor", "user"]
+    autocomplete_fields = ["vendor", "user", "pilot_members"]
     fieldsets = (
-        (None, {"fields": ("vendor", "user", "is_active")}),
+        (
+            None,
+            {
+                "fields": ("vendor", "user", "is_active", "pilot_members"),
+                "description": "Switching off with no pilot members left closes every open request and tells "
+                "those members. To pause new requests, use Away.",
+            },
+        ),
         ("Shown on the page", {"fields": ("picture", "remove_picture", "specialties", "credentials")}),
         (
             "The arrangement",
@@ -37,5 +45,15 @@ class AgentProfileAdmin(admin.ModelAdmin):
     )
 
     def save_model(self, request, obj, form, change):
+        obj._was_open = change and AgentProfile.objects.get(pk=obj.pk).is_open
         super().save_model(request, obj, form, change)
         form.save_picture(request.user)
+
+    def save_related(self, request, form, formsets, change):
+        # After the pilot list is saved: switching off with nobody left on it means the agent has gone.
+        super().save_related(request, form, formsets, change)
+        agent = AgentProfile.objects.select_related("vendor", "user").get(pk=form.instance.pk)
+        if form.instance._was_open and not agent.is_open:
+            closed = services.agent_left(agent)
+            if closed:
+                messages.warning(request, f"Closed {closed} open request(s) and told those members.")

@@ -51,6 +51,10 @@ graph TD
     pages --> accounts
     pages --> agent_desk
     agent_desk --> media_app
+    agent_desk --> bucketlists
+    agent_desk --> trips
+    agent_desk --> notifications
+    agent_desk --> vendors
     pages --> bucketlists
     pages --> trips
 

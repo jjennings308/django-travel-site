@@ -116,6 +116,7 @@ DJANGO_SETTINGS_MODULE=config.settings.prod
 50 3 * * * bash /var/www/travel_site/scripts/run_job.sh prune_unverified_accounts -- .venv/bin/python manage.py prune_unverified_accounts --apply
 30 17 * * 1-5 bash /var/www/travel_site/scripts/run_job.sh fetch_rates -- .venv/bin/python manage.py fetch_rates
 17 6 1 * * bash /var/www/travel_site/scripts/run_job.sh check_countries -- .venv/bin/python manage.py check_countries --email
+5 * * * * bash /var/www/travel_site/scripts/run_job.sh agent_desk_jobs -- .venv/bin/python manage.py agent_desk_jobs
 15 5 * * * bash /var/www/travel_site/scripts/run_job.sh sync_staging -- bash /var/www/travel_site_staging/scripts/sync_staging_from_prod.sh
 ```
 

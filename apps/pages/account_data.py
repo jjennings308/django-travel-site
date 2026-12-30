@@ -39,6 +39,7 @@ from django.utils import timezone
 
 from apps.accounts.models import AccountSettings, Profile, RoleRequest, TravelPreferences, UserRole
 from apps.activities.models import Activity
+from apps.agent_desk.models import HelpRequest, Message
 from apps.bucketlists.models import BucketListCategory, BucketListItem, BucketListItemCategory, BucketListMilestone
 from apps.events.models import Event
 from apps.locations.models import POI, City, Country, Region
@@ -200,6 +201,23 @@ def export_data(user):
             "goal_categories": _rows(BucketListItemCategory.objects.filter(item__user=user)),
             "badges": _rows(BucketListMilestone.objects.filter(user=user)),
         },
+        "travel_agent_requests.json": [
+            {
+                **_rows(HelpRequest.objects.filter(pk=sent.pk), exclude=("member", "agent", "overdue_alerted_at"))[0],
+                "agent": sent.agent.vendor.name,
+                "messages": [
+                    {
+                        "at": message.created_at,
+                        "from": "you" if message.author_id == user.pk else sent.agent.vendor.name,
+                        "message": message.body,
+                        "price_usd": message.price,
+                        "quote_expires": message.expires_on,
+                    }
+                    for message in sent.messages.all()
+                ],
+            }
+            for sent in user.help_requests.select_related("agent__vendor").prefetch_related("messages")
+        ],
         "reviews.json": _rows(Review.objects.filter(user=user)),
         "trip_notes.json": _rows(Comment.objects.filter(author=user)),
         "notifications.json": _rows(Notification.objects.filter(user=user)),
@@ -221,6 +239,8 @@ def _files(user):
         yield f"files/photos/{media.pk}-{os.path.basename(media.file.name)}", media.file
     for record in ConfirmationFile.objects.filter(uploaded_by=user):
         yield f"files/tickets/{record.pk}-{record.original_name}", record.file
+    for message in Message.objects.filter(request__member=user).exclude(attachment=""):
+        yield f"files/travel_agent/request-{message.request_id}-quote-{message.pk}.pdf", message.attachment
     for request in RoleRequest.objects.filter(user=user).exclude(supporting_documents=""):
         yield f"files/role_request/{os.path.basename(request.supporting_documents.name)}", request.supporting_documents
 

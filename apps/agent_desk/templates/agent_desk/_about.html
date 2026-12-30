@@ -1,0 +1,2 @@
+{# agent_desk/_about.html — what a request is about, in a list. Pass help_request. #}
+{% if help_request.trip %}{{ help_request.trip.name }}{% elif help_request.awaits_trip %}Bucket-list goals{% else %}Trip removed{% endif %}

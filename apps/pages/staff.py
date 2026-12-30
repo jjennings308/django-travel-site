@@ -18,6 +18,8 @@ from django.utils import timezone
 
 from apps.accounts.models import RoleRequest
 from apps.activities.models import Activity
+from apps.agent_desk.models import HelpRequest
+from apps.agent_desk.services import is_overdue
 from apps.approval_system.models import ApprovalLog, ApprovalSettings, ApprovalStatus
 from apps.bucketlists.models import BucketListItem
 from apps.catalogue_notes.models import CatalogueNote
@@ -108,6 +110,30 @@ def _attention(now, sla_hours):
             "url": reverse("approval_system:dashboard"),
             "items": items,
             "tone": "danger" if overdue else "warning",
+        }
+    )
+
+    late = [
+        r
+        for r in HelpRequest.objects.filter(waiting_since__isnull=False).select_related("member")
+        if is_overdue(r, now)
+    ]
+    entries.append(
+        {
+            "key": "agent",
+            "title": "Travel agent replies overdue",
+            "count": len(late),
+            "detail": "Requests with no reply after 2 business days.",
+            "url": reverse("agent_desk:overview"),
+            "items": [
+                {
+                    "text": f"Request #{r.pk} from @{r.member.username}",
+                    "meta": f"waiting {_age(r.waiting_since, now)}",
+                    "url": reverse("agent_desk:request", args=[r.pk]),
+                }
+                for r in late[:LIST_LIMIT]
+            ],
+            "tone": "danger",
         }
     )
 

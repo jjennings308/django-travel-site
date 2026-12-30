@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{# agent_desk/desk.html — the agent's requests and away switch. #}
+
+{% block title %}Desk · {{ SITE_NAME }}{% endblock %}
+{% block breadcrumbs %}{% include "partials/_breadcrumbs.html" with breadcrumbs=breadcrumb_list %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-6">
+  {% include "partials/_page_header.html" with title="Desk" %}
+
+  <section class="space-y-3">
+    <h2 class="text-xl font-semibold text-warm-900">Open requests</h2>
+    {% if open_requests %}
+      <ul class="sbl-card sbl-list">
+        {% for help_request in open_requests %}
+          <li>
+            <a class="sbl-list-item sbl-list-action flex flex-wrap items-center justify-between gap-2" href="{% url 'agent_desk:request' help_request.pk %}">
+              <span class="min-w-0"><span class="font-medium text-warm-900">#{{ help_request.pk }} {{ help_request.member.get_full_name|default:help_request.member.username }}</span> <span class="text-warm-600">{% include "agent_desk/_about.html" %}</span></span>
+              <span class="flex items-center gap-2">{% if help_request.is_late %}<span class="sbl-badge sbl-badge-danger">Reply overdue</span>{% elif help_request.waiting_since %}<span class="sbl-badge sbl-badge-neutral">Waiting for you</span>{% endif %}{% include "agent_desk/_stage.html" %}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      {% include "components/feedback/empty_state.html" with icon="bi-chat-dots" title="No open requests" %}
+    {% endif %}
+  </section>
+
+  <form method="post" class="sbl-card space-y-4 p-6">
+    {% csrf_token %}
+    {% include "agent_desk/_field.html" with field=form.is_away %}
+    {% include "agent_desk/_field.html" with field=form.back_on %}
+    <button type="submit" class="sbl-btn sbl-btn-outline">Save</button>
+  </form>
+
+  {% if closed_requests %}
+    <details class="sbl-card">
+      <summary class="flex min-h-11 cursor-pointer items-center px-4 font-medium text-warm-800">Closed ({{ closed_requests|length }})</summary>
+      <ul class="sbl-list">
+        {% for help_request in closed_requests %}
+          <li><a class="sbl-list-item sbl-list-action" href="{% url 'agent_desk:request' help_request.pk %}">#{{ help_request.pk }} {{ help_request.member.get_full_name|default:help_request.member.username }} · {{ help_request.get_close_reason_display }}</a></li>
+        {% endfor %}
+      </ul>
+    </details>
+  {% endif %}
+</div>
+{% endblock %}

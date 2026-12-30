@@ -3,7 +3,7 @@ summary: The staff dashboards, approving submissions, role requests, member acco
 audience: staff
 section: Staff
 order: 10
-updated: 2026-12-07
+updated: 2026-12-29
 
 # Running the site
 
@@ -105,7 +105,19 @@ The agent's page is at `/travel-agent/`. Set it up in Django admin (superusers):
 3. Under **Agent profiles**, add a profile for that vendor and account, with a photo, specialties, credentials, how they're paid and the **States served**. The page can't be switched on with no states, so tick only those they're cleared to sell to. **Monthly limit** starts at 20.
 4. Open `/travel-agent/` to preview it. Only staff can see it until you tick **Switched on**.
 
-Tick **Away** and set **Back on** when they're not taking requests. Untick **Switched on** to hide the page.
+Tick **Away** and set **Back on** when they're not taking requests. The agent can do this from their desk too.
+
+**Trying it with family first.** Leave **Switched on** unticked and add members to **Pilot members**. Only they, the agent and staff see the page, and only pilot members can send requests. Send them the address: there's no link to it until it's switched on. A pilot still counts as selling travel, so check their states first.
+
+**The agent leaving.** Untick **Switched on** and empty **Pilot members**. Every open request closes and those members are told; they keep their conversations. To pause for a while, use **Away** instead.
+
+### Watching requests
+
+**Travel agent** on the staff dashboard lists each request's stage and response times, without the messages. A request with no reply after 2 business days (Monday to Friday, US Eastern) appears under what needs attention, and staff are told once.
+
+Open a conversation only for a complaint or a support issue. You're asked why, and your name, the time and the reason are recorded.
+
+Closed requests are deleted 12 months after closing, or 12 months after the trip if something was booked, along with their messages and files. A booked request closes itself 14 days after the trip.
 
 ## Problems
 

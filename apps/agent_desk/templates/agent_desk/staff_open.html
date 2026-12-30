@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{# agent_desk/staff_open.html — staff say why before reading a conversation; the reason is kept. #}
+
+{% block title %}Request #{{ help_request.pk }} · {{ SITE_NAME }}{% endblock %}
+{% block breadcrumbs %}{% include "partials/_breadcrumbs.html" with breadcrumbs=breadcrumb_list %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-xl">
+  <form method="post" class="sbl-card space-y-4 p-6">
+    {% csrf_token %}
+    <h1 class="sbl-dialog-title">Open request #{{ help_request.pk }}? {% include "partials/_help_link.html" with slug="running-the-site" anchor="travel-agent" label="the travel agent" %}</h1>
+    <p class="text-warm-600">Your name, the time and your reason are recorded.</p>
+    {% include "agent_desk/_field.html" with field=form.reason %}
+    <button type="submit" class="sbl-btn sbl-btn-primary">Open the conversation</button>
+  </form>
+</div>
+{% endblock %}

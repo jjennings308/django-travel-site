@@ -28,6 +28,9 @@ KINDS = {
     "trip_rating": "Rate a finished trip",
     "badge_earned": "You earned a badge",
     "review_reported": "A review was reported",
+    "agent_request": "A travel agent request changed",
+    "agent_message": "A new travel agent message",
+    "agent_overdue": "A travel agent reply is overdue",
 }
 CATEGORY = "Activity on your account"
 

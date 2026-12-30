@@ -82,6 +82,7 @@ class StaffPageTests(TestCase):
         self.pages = {
             "pages:staff_dashboard": (reverse("pages:staff_dashboard"), "the-staff-dashboard"),
             "trips_staff:dashboard": (reverse("trips_staff:dashboard"), "trips-overview"),
+            "agent_desk:overview": (reverse("agent_desk:overview"), "travel-agent"),
             "staff:admin_account_list": (reverse("staff:admin_account_list"), "member-accounts"),
             "staff:admin_account_detail": (
                 reverse("staff:admin_account_detail", args=[self.member.pk]),

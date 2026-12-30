@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{# agent_desk/request.html — one request and its conversation. part is member, agent or staff (staff only read). #}
+
+{% block title %}Request #{{ help_request.pk }} · {{ SITE_NAME }}{% endblock %}
+{% block breadcrumbs %}{% include "partials/_breadcrumbs.html" with breadcrumbs=breadcrumb_list %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-6">
+  <header class="flex flex-wrap items-center gap-3">
+    <h1 class="sbl-page-title">Request #{{ help_request.pk }}</h1>
+    {% include "agent_desk/_stage.html" %}
+    {% if help_request.close_reason %}<span class="text-sm text-warm-600">{{ help_request.get_close_reason_display }}</span>{% endif %}
+    {% if help_request.booked_kind %}<span class="text-sm text-warm-600">{{ help_request.get_booked_kind_display }}</span>{% endif %}
+  </header>
+
+  {% if part == "member" and help_request.booked_at and help_request.close_reason != "finished" %}
+    <div class="sbl-alert sbl-alert-warning" data-emergency>
+      Messages aren't monitored around the clock. If something goes wrong while you're travelling, call the airline or hotel first{% if help_request.agent.emergency_phone %}, then {{ help_request.agent.vendor.name }} on <a class="sbl-link" href="tel:{{ help_request.agent.emergency_phone }}">{{ help_request.agent.emergency_phone }}</a>{% endif %}.
+    </div>
+  {% endif %}
+
+  <section class="sbl-card p-6 text-warm-700" data-details>
+    <h2 class="mb-3 text-xl font-semibold text-warm-900">The request</h2>
+    <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-[auto_1fr]">
+      <dt class="sbl-label">From</dt><dd>{{ help_request.member.get_full_name|default:help_request.member.username }}</dd>
+      {% if help_request.trip %}
+        <dt class="sbl-label">Trip</dt>
+        <dd>{% if part == "member" %}<a class="sbl-link" href="{% url 'trips:trip_detail' help_request.trip.pk %}">{{ help_request.trip.name }}</a>{% else %}{{ help_request.trip.name }}{% endif %}{% if help_request.trip.destination %}, {{ help_request.trip.destination }}{% endif %} ({{ help_request.trip.start_date|date:"M j, Y" }} to {{ help_request.trip.end_date|date:"M j, Y" }})</dd>
+      {% endif %}
+      {% if goals %}<dt class="sbl-label">Goals</dt><dd>{% for goal in goals %}{{ goal.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+      <dt class="sbl-label">Help wanted</dt><dd class="whitespace-pre-line">{{ help_request.what_help }}</dd>
+      <dt class="sbl-label">Reach them by</dt><dd>{{ help_request.contact }}</dd>
+      <dt class="sbl-label">Home state</dt><dd>{{ help_request.get_home_state_display }}</dd>
+      {% if help_request.date_from or help_request.date_to %}<dt class="sbl-label">Dates</dt><dd>{{ help_request.date_from|date:"M j, Y"|default:"Any" }} to {{ help_request.date_to|date:"M j, Y"|default:"any" }}</dd>{% endif %}
+      {% if help_request.flexibility %}<dt class="sbl-label">Flexibility</dt><dd>{{ help_request.flexibility }}</dd>{% endif %}
+      {% if help_request.adults is not None %}<dt class="sbl-label">Adults</dt><dd>{{ help_request.adults }}</dd>{% endif %}
+      {% if help_request.children is not None %}<dt class="sbl-label">Children</dt><dd>{{ help_request.children }}</dd>{% endif %}
+      {% if help_request.departure_city %}<dt class="sbl-label">Leaving from</dt><dd>{{ help_request.departure_city }}</dd>{% endif %}
+      {% if help_request.budget %}<dt class="sbl-label">Budget</dt><dd>{{ help_request.budget }}</dd>{% endif %}
+    </dl>
+  </section>
+
+  {% if link_trips %}
+    <form method="post" action="{% url 'agent_desk:link_trip' help_request.pk %}" class="sbl-card flex flex-wrap items-end gap-3 p-6">
+      {% csrf_token %}
+      <label class="min-w-0 flex-1"><span class="sbl-label">Link one of your trips</span>
+        <select name="trip" class="sbl-input">{% for trip in link_trips %}<option value="{{ trip.pk }}">{{ trip.name }}</option>{% endfor %}</select>
+      </label>
+      <button type="submit" class="sbl-btn sbl-btn-outline">Link trip</button>
+    </form>
+  {% endif %}
+
+  <section class="space-y-3" data-thread>
+    <h2 class="text-xl font-semibold text-warm-900">Conversation</h2>
+    {% for message in thread %}
+      <article class="sbl-card p-4 text-warm-700">
+        <p class="mb-1 text-xs text-warm-500">{% if message.author_id == help_request.member_id %}{{ help_request.member.get_full_name|default:help_request.member.username }}{% else %}{{ help_request.agent.vendor.name }}{% endif %} · {{ message.created_at|date:"M j, Y, g:i A" }}</p>
+        <p class="whitespace-pre-line">{{ message.body }}</p>
+        {% if message.is_quote %}
+          <div class="mt-3 flex flex-wrap items-center gap-3" data-quote>
+            <span class="sbl-badge sbl-badge-warning">Quote</span>
+            {% if message.price is not None %}<span class="font-semibold text-warm-900">US${{ message.price }}</span>{% endif %}
+            {% if message.expires_on %}<span class="text-sm">Expires {{ message.expires_on|date:"M j, Y" }}</span>{% endif %}
+            {% if message.attachment %}<a class="sbl-btn sbl-btn-outline" href="{% url 'agent_desk:attachment' help_request.pk message.pk %}">Open the PDF</a>{% endif %}
+          </div>
+        {% endif %}
+      </article>
+    {% empty %}
+      <p class="text-warm-600">No messages yet.</p>
+    {% endfor %}
+  </section>
+
+  {% if part == "staff" %}
+    <p class="text-sm text-warm-600">You're reading this as staff. Your visit and reason are recorded.</p>
+  {% elif help_request.stage == "closed" %}
+    <p class="text-warm-600" data-closed>This request is closed.</p>
+  {% else %}
+    <form method="post" enctype="multipart/form-data" class="sbl-card space-y-4 p-6" data-unsaved-warning data-reply>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<div class="sbl-alert sbl-alert-danger">{{ error }}</div>{% endfor %}
+      {% for field in form %}{% include "agent_desk/_field.html" %}{% endfor %}
+      {% if part == "agent" %}<p class="sbl-help">Adding a price, expiry date or PDF makes this a quote.</p>{% endif %}
+      <button type="submit" class="sbl-btn sbl-btn-primary">Send</button>
+    </form>
+
+    {% url 'agent_desk:stage' help_request.pk as stage_url %}
+    {% if part == "member" %}
+      <form method="post" action="{{ stage_url }}">
+        {% csrf_token %}<input type="hidden" name="action" value="withdraw">
+        {% include "partials/_confirm_button.html" with label="Withdraw request" question="Withdraw it? You can't reopen it." class="sbl-btn sbl-btn-outline" %}
+      </form>
+    {% else %}
+      <section class="sbl-card flex flex-wrap items-end gap-4 p-6" data-stages>
+        {% if help_request.stage == "new" or help_request.stage == "quoted" %}
+          <form method="post" action="{{ stage_url }}">{% csrf_token %}<button class="sbl-btn sbl-btn-outline" name="action" value="working">Mark as working</button></form>
+        {% endif %}
+        {% if help_request.stage != "booked" %}
+          <form method="post" action="{{ stage_url }}" class="flex flex-wrap items-end gap-2">
+            {% csrf_token %}<input type="hidden" name="action" value="booked">
+            <label><span class="sbl-label">What was booked</span><select name="kind" class="sbl-input"><option value="flights">Flights</option><option value="hotels">Hotels</option><option value="both">Flights and hotels</option></select></label>
+            <button type="submit" class="sbl-btn sbl-btn-secondary">Mark as booked</button>
+          </form>
+          <form method="post" action="{{ stage_url }}" class="flex flex-wrap items-end gap-2">
+            {% csrf_token %}<input type="hidden" name="action" value="close">
+            <label><span class="sbl-label">Why close it</span><select name="reason" class="sbl-input"><option value="declined">I'm declining</option><option value="no_reply">No reply from them</option></select></label>
+            {% include "partials/_confirm_button.html" with label="Close request" question="Close it? It can't be reopened." class="sbl-btn sbl-btn-danger" %}
+          </form>
+        {% else %}
+          <p class="text-sm text-warm-600">It closes itself 14 days after the trip.</p>
+        {% endif %}
+      </section>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

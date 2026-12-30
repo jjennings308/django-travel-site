@@ -1,0 +1,6 @@
+{# agent_desk/_notice.html — what a member accepts when asking. Bump services.NOTICE_VERSION when this changes. #}
+<div class="sbl-alert sbl-alert-info space-y-2" data-notice>
+  <p>{{ agent.vendor.name }} is independent and isn't part of {{ SITE_NAME }}. {% if agent.host_agency %}Your agreement and payment are with {{ agent.vendor.name }}, their host agency ({{ agent.host_agency }}) and the travel suppliers{% else %}Your agreement and payment are with {{ agent.vendor.name }} and the travel suppliers{% endif %}. {{ SITE_NAME }} never takes money or card details.</p>
+  {% if agent.how_paid %}<p>How they're paid: {{ agent.how_paid }}</p>{% endif %}
+  <p>Sending this shares your name, your answers on this form, and the trip's name, destination and dates or your chosen goals with {{ agent.vendor.name }}. Our staff see when it was sent and answered, and open the conversation only for a complaint or a support issue.</p>
+</div>

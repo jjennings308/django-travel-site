@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{# agent_desk/requests.html — a member's own requests. #}
+
+{% block title %}Your requests · {{ SITE_NAME }}{% endblock %}
+{% block breadcrumbs %}{% include "partials/_breadcrumbs.html" with breadcrumbs=breadcrumb_list %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  {% include "partials/_page_header.html" with title="Your requests" %}
+  {% if requests %}
+    <ul class="sbl-card sbl-list">
+      {% for help_request in requests %}
+        <li>
+          <a class="sbl-list-item sbl-list-action flex flex-wrap items-center justify-between gap-2" href="{% url 'agent_desk:request' help_request.pk %}">
+            <span class="min-w-0"><span class="font-medium text-warm-900">Request #{{ help_request.pk }}</span> <span class="text-warm-600">{% include "agent_desk/_about.html" %}</span></span>
+            {% include "agent_desk/_stage.html" %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {% include "components/feedback/empty_state.html" with icon="bi-chat-dots" title="No requests yet" %}
+  {% endif %}
+</div>
+{% endblock %}
