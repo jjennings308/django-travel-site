@@ -43,6 +43,7 @@ class AgentFixture(TestCase):
             host_agency="Host Co",
             how_paid="Paid by suppliers.",
             emergency_phone="+1 555 0199",
+            states_served=["PA", "OH"],
             is_active=True,
         )
         self.url = reverse("agent_desk:agent")
@@ -116,6 +117,40 @@ class AgentRuleTests(AgentFixture):
             self.profile.full_clean()
         self.assertIn("is_active", caught.exception.message_dict)
 
+    def test_it_cannot_be_switched_on_with_no_states(self):
+        self.profile.states_served = []
+        with self.assertRaises(ValidationError) as caught:
+            self.profile.full_clean()
+        self.assertIn("states", caught.exception.message_dict["is_active"][0])
+        self.profile.is_active = False
+        self.profile.full_clean()  # switched off, none is fine
+
+    def test_only_real_state_codes_are_accepted(self):
+        self.profile.states_served = ["ZZ"]
+        with self.assertRaises(ValidationError):
+            self.profile.full_clean()
+
+    def test_the_monthly_limit_starts_at_20(self):
+        self.assertEqual(self.profile.monthly_limit, 20)
+
+
+class StatesAndAgencyTests(AgentFixture):
+    def test_the_states_are_named_on_the_page(self):
+        self.assertContains(self.client.get(self.url), "Ohio, Pennsylvania")
+
+    def test_a_switched_on_page_with_no_states_stays_hidden(self):
+        self.change(states_served=[])
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_a_host_agency_is_mentioned_only_when_there_is_one(self):
+        page = self.client.get(self.url)
+        self.assertContains(page, "Host Co")
+        self.assertContains(page, "their host agency")
+        self.change(host_agency="")
+        page = self.client.get(self.url)
+        self.assertNotContains(page, "host agency")
+        self.assertContains(page, "with them and the travel suppliers")
+
 
 class AgentAdminTests(AgentFixture):
     def setUp(self):
@@ -136,10 +171,13 @@ class AgentAdminTests(AgentFixture):
                 "vendor": self.vendor.pk,
                 "user": self.agent_user.pk,
                 "is_active": "on",
+                "states_served": ["PA", "NY"],
+                "monthly_limit": "20",
                 "picture": SimpleUploadedFile("pat.jpg", data.getvalue(), "image/jpeg"),
             },
         )
         self.assertEqual(response.status_code, 302)
         self.profile.refresh_from_db()
         self.assertIsNotNone(self.profile.featured_media)
+        self.assertEqual(sorted(self.profile.states_served), ["NY", "PA"])
         self.assertContains(self.client.get(self.url), self.profile.featured_media.file.url)

@@ -44,10 +44,19 @@
     </section>
   {% endif %}
 
+  <section class="sbl-card p-6 text-warm-700" data-states>
+    <h2 class="mb-3 text-xl font-semibold text-warm-900">States served</h2>
+    {% if profile.states_served %}
+      <p>{{ profile.state_names|join:", " }}</p>
+    {% else %}
+      <p>None set yet. The page can't be switched on until there is at least one.</p>
+    {% endif %}
+  </section>
+
   <section class="sbl-card p-6 text-warm-700">
     <h2 class="mb-3 text-xl font-semibold text-warm-900">Paying</h2>
     {{ profile.how_paid|linebreaks }}
-    <p class="mt-2">{{ vendor.name }} is independent. You book and pay with them or their host agency; {{ SITE_NAME }} never takes money or card details.</p>
+    <p class="mt-2">{{ vendor.name }} is independent. {% if profile.host_agency %}You book and pay with them or their host agency{% else %}Your agreement and payment are with them and the travel suppliers{% endif %}; {{ SITE_NAME }} never takes money or card details.</p>
   </section>
 
   {% if not user.is_authenticated %}
