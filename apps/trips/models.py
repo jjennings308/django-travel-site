@@ -1158,6 +1158,11 @@ class Lodging(models.Model):
 
     # In an option of a "choose one" group (day-first plan P4): counts only once it's chosen.
     option = models.ForeignKey("Option", null=True, blank=True, on_delete=models.SET_NULL, related_name="stays")
+    # Who added it, so a travel agent can change only their own (travel-agent plan TA3). Blank on
+    # anything added before, or outside a request.
+    added_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, editable=False, related_name="+"
+    )
 
     class Meta:
         ordering = ["check_in"]
