@@ -202,3 +202,16 @@ class Message(TimeStampedModel):
     @property
     def is_quote(self):
         return bool(self.price is not None or self.expires_on or self.attachment)
+
+
+class ConversationView(models.Model):
+    """A member of staff opened a conversation: who, when and why (privacy page)."""
+
+    request = models.ForeignKey(HelpRequest, on_delete=models.CASCADE, related_name="staff_views")
+    staff = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    reason = models.CharField("Why are you opening it?", max_length=300)
+    viewed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "agent_staff_views"
+        ordering = ["-viewed_at"]
