@@ -2,6 +2,7 @@
 their bucket list; everything about the list itself is in ``shortlist``."""
 
 from django.contrib import messages
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -23,6 +24,11 @@ def _back(request):
     if url_has_allowed_host_and_scheme(target, {request.get_host()}, require_https=request.is_secure()):
         return redirect(target)
     return redirect("bucketlists:shortlist")
+
+
+def _wants_data(request):
+    """The home page ticks items with ``fetch()``: it takes the list back instead of a page and a message."""
+    return request.headers.get("X-Requested-With") == "fetch"
 
 
 def your_list(request):
@@ -62,8 +68,12 @@ def add(request, kind, pk):
     try:
         target, is_new = shortlist.add(request, kind, pk)
     except shortlist.ListFull:
+        if _wants_data(request):
+            return JsonResponse({"message": shortlist.FULL_MESSAGE}, status=409)
         messages.warning(request, shortlist.FULL_MESSAGE)
     else:
+        if _wants_data(request):
+            return JsonResponse(shortlist.summary(request))
         if is_new:
             messages.success(request, f"Added “{target.name}” to your list.")
         else:
@@ -77,4 +87,6 @@ def remove(request, kind, pk):
     if request.user.is_authenticated:
         return redirect("bucketlists:dashboard")
     shortlist.remove(request, kind, pk)
-    return redirect("bucketlists:shortlist")
+    if _wants_data(request):
+        return JsonResponse(shortlist.summary(request))
+    return _back(request)

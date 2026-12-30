@@ -75,7 +75,7 @@
           </a>
           {% if signup_open %}
           {# A phone has no room for this beside the logo and the list; the page's own buttons offer sign-up. #}
-          <a href="{% url 'register' %}" class="sbl-btn sbl-btn-primary min-h-11 whitespace-nowrap{% if your_list.count %} max-sm:hidden{% endif %}">Sign up</a>
+          <a href="{% url 'register' %}" class="sbl-btn sbl-btn-primary min-h-11 whitespace-nowrap{% if your_list.count %} max-sm:hidden{% endif %}" data-header-signup>Sign up</a>
           {% endif %}
         {% endif %}
       </div>

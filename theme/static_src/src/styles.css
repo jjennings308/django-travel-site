@@ -845,6 +845,16 @@
   .home-stop { @apply flex w-40 flex-col shrink-0 cursor-pointer snap-start rounded-lg bg-warm-100 px-3.5 py-2.5 text-left text-warm-900 hover:bg-warm-200 lg:w-auto; }
   .home-stop[aria-pressed="true"] { @apply bg-earth-clay text-white; }
 
+  /* The list: each row is a button that looks like a tick box and a line of text. */
+  .home-pick { @apply flex w-full cursor-pointer items-center gap-4 py-4 text-left; }
+  .home-pick:disabled { @apply cursor-progress; }
+  .home-tick { @apply flex size-8 shrink-0 items-center justify-center rounded-md border-2 border-warm-500 bg-white text-xl text-transparent; }
+  .home-pick[aria-pressed="true"] .home-tick { @apply border-earth-clay bg-earth-clay text-white; }
+  .home-pick-name { @apply block text-xl font-bold leading-tight tracking-tight text-warm-900 break-words md:text-2xl; }
+  .home-pick[aria-pressed="true"] .home-pick-name { @apply text-earth-clay; }
+  .home-list-box { @apply rounded-xl bg-earth-clay p-6 text-warm-50; }
+  .home-list-keep { @apply bg-warm-50 text-earth-clay-dark hover:bg-white; }
+
   @media (prefers-reduced-motion: reduce) {
     .home-sky, .scene-sun, .scene-land, .scene-train { transition: none; }
   }

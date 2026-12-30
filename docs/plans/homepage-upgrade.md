@@ -1,6 +1,6 @@
 # Plan: a new signed-out home page
 
-Status: in progress (phase H1)
+Status: in progress (phase H2)
 
 Mockups: `docs/mockups/homepage-options.html` (open in a browser; five boards). **A, "One day, morning to night", is the
 one to build**, with the changes below. B and C are not being built.
@@ -54,7 +54,7 @@ works, but "Create an account to keep it" is replaced by **Log in to keep it**.
 - Ticking posts to the existing `bucketlists:shortlist_add`; unticking to `shortlist_remove`. The rules stay in
   `bucketlists.shortlist` and nothing else touches the session key.
 - With JavaScript: `fetch()` with the CSRF token and `X-Requested-With: fetch`; the two views answer with the new count
-  and names. Without it: each row is a button that posts and returns to the list on the page.
+  and the newest six names. Without it: each row is a button that posts and returns to the list on the page.
 - States: empty ("Nothing ticked yet"), some, full (the existing 25 message), and the request failing or being
   rate-limited (the tick goes back and a line says so).
 - Wording: "You don't need an account to start. Your list is kept in this browser for 14 days."
@@ -111,7 +111,7 @@ allowed (the signed-out home page only).
 
 ## Next task
 
-H1, on branch `homepage-hero`.
+H2, on branch `homepage-list`. H1 shipped 2026-12-30.
 
 ## Design log
 
