@@ -932,6 +932,11 @@ class TransportLeg(models.Model):
 
     # In an option of a "choose one" group (day-first plan P4): counts only once it's chosen.
     option = models.ForeignKey("Option", null=True, blank=True, on_delete=models.SET_NULL, related_name="legs")
+    # Who added it, so a travel agent can change only their own (travel-agent plan TA3). Blank on
+    # anything added before, or outside a request.
+    added_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, editable=False, related_name="+"
+    )
 
     class Meta:
         ordering = ["trip", "date", models.F("departure_at").asc(nulls_last=True), "order", "id"]
