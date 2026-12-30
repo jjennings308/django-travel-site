@@ -772,7 +772,7 @@ class Trip(models.Model):
         if user is None or not user.is_authenticated or not user.is_active:
             return set()
         if user.is_staff or user.is_superuser:
-            return {"view", "comment", "edit", "invite", "delete", "restore", "manage"}  # no query
+            return {"view", "comment", "book", "edit", "invite", "delete", "restore", "manage"}  # no query
         return self.capabilities_and_grant(user)[0]
 
     def capabilities_and_grant(self, user):
@@ -782,7 +782,7 @@ class Trip(models.Model):
             return set(), None
         grant = self.grants.filter(user=user).values("role", "notify_changes").first()
         if user.is_staff or user.is_superuser:
-            return {"view", "comment", "edit", "invite", "delete", "restore", "manage"}, grant
+            return {"view", "comment", "book", "edit", "invite", "delete", "restore", "manage"}, grant
         role = grant["role"] if grant else None
         return role_capabilities(role, owns=self.created_by_id == user.pk), grant
 
@@ -2917,7 +2917,12 @@ class TripRole(models.TextChoices):
     VIEWER = "viewer", "Viewer"
     COMMENTOR = "commentor", "Commentor"
     EDITOR = "editor", "Editor"
+    # Not on the ladder: a travel agent let in to handle bookings (travel-agent plan TA3). It comes
+    # only from a request, so it's never offered on the People page or an invite.
+    AGENT = "agent", "Travel agent"
 
+
+INVITE_ROLE_CHOICES = [(role.value, role.label) for role in (TripRole.VIEWER, TripRole.COMMENTOR, TripRole.EDITOR)]
 
 TRIP_ROLE_RANK = {TripRole.VIEWER: 0, TripRole.COMMENTOR: 1, TripRole.EDITOR: 2}
 
@@ -2931,16 +2936,27 @@ def role_capabilities(role, owns=False):
     """
     if role is None:
         return set()
+    if role == TripRole.AGENT:
+        return {"view", "comment", "book"}
     rank = TRIP_ROLE_RANK[role]
     allowed = {"view"}
     if rank >= TRIP_ROLE_RANK[TripRole.COMMENTOR]:
         allowed.add("comment")
     if rank >= TRIP_ROLE_RANK[TripRole.EDITOR]:
         allowed.add("edit")
+        allowed.add("book")  # add journeys, stays and confirmations; editors can do all that too
         allowed.add("invite")  # the People page: invite, change roles, remove (site roadmap R1)
         if owns:
             allowed.add("delete")
     return allowed
+
+
+def can_change_item(capabilities, user, item):
+    """May ``user`` edit or delete this journey, stay or confirmation? Editors any; a holder of
+    "book" alone only what they added."""
+    if "edit" in capabilities:
+        return True
+    return "book" in capabilities and item.added_by_id is not None and item.added_by_id == user.pk
 
 
 class TripGrant(models.Model):
@@ -3018,7 +3034,7 @@ class TripInvite(models.Model):
 
     trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name="invites")
     email = models.EmailField()
-    role = models.CharField(max_length=16, choices=TripRole.choices, default=TripRole.VIEWER)
+    role = models.CharField(max_length=16, choices=INVITE_ROLE_CHOICES, default=TripRole.VIEWER)
     token = models.CharField(max_length=64, unique=True, default=new_invite_token, editable=False)
     invited_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
