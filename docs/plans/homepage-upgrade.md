@@ -1,6 +1,6 @@
 # Plan: a new signed-out home page
 
-Status: draft
+Status: approved
 
 Mockups: `docs/mockups/homepage-options.html` (open in a browser; five boards). **A, "One day, morning to night", is the
 one to build**, with the changes below. B and C are not being built.
@@ -110,7 +110,7 @@ allowed (the signed-out home page only).
 
 ## Next task
 
-H1, once James approves this plan.
+H1, on branch `homepage-hero`.
 
 ## Design log
 
@@ -118,6 +118,7 @@ Newest first.
 
 | Date | Decision | By | Status |
 |---|---|---|---|
+| 2026-12-30 | Plan approved | James | current |
 | 2026-12-30 | Keep the current palette and add five scene colours | James, on Claude's recommendation | current |
 | 2026-12-30 | ~~Scene in existing colours (ochre or sand sky)~~: ochre reads heavy, sand washes out the drawing | Claude | not chosen |
 | 2026-12-30 | ~~Full colour scheme change~~: only the drawing goes outside the palette | Claude | not chosen |
