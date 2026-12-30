@@ -1,6 +1,6 @@
 # Plan: help from a travel agent
 
-Status: in progress (phase TA1); "Needed from the agent" still open
+Status: in progress (TA1 built; next TA1b, then TA2). The agent stays switched off until "Before the agent goes live" is settled
 
 Read with `AGENTS.md`, `AGENTS.project.md` and `docs/architecture/README.md` → Trips. Needs `docs/plans/done/visitor-shortlist.md`
 VS1 and VS2 live first.
@@ -19,7 +19,8 @@ A referral link or an API isn't possible: the agent has no site or system to con
 
 1. One agent now. A second should be possible without rework, but there's no agent picker.
 2. The agent advises, quotes, and books flights and hotels. No packages, tours or cruise catalogue.
-3. The agent or their host agency sells the travel and takes payment. **The site never handles money or card details.**
+3. The agent works alone today, with no host agency, so the traveller's agreement is with the agent and the travel
+   suppliers. **The site never handles money or card details.**
 4. No fee to ShareBucketList in version 1. Record which requests get booked.
 5. The agent promises a reply within 2 business days.
 
@@ -83,6 +84,12 @@ A referral link or an API isn't possible: the agent has no site or system to con
 - **Business days are Monday to Friday, US Eastern.** Public holidays aren't counted.
 - **The agent doesn't get the daily change emails** for trips they're helping with.
 - **Trips aren't saved offline for the agent.** Otherwise a copy could stay on their device after access ends.
+- **Three things are required on the request form:** what help is wanted, how to reach the member, and their home state.
+  The first two are all the agent asked for. The rest of decision 8 stays on the form as optional.
+- **The home state decides whether the request can be sent.** The agent profile lists the states the agent may sell to. A
+  member elsewhere is told the agent can't help there, and no request is sent.
+- **New requests pause at 20 in any 30 days,** the agent's stated capacity. The page says when to try again. The number
+  is a setting on the agent profile.
 - **A booked request closes itself 14 days after the trip ends.** With no trip connected, it closes 14 days after the
   request's latest date, or 12 months after booking if it has none.
 
@@ -102,8 +109,9 @@ A referral link or an API isn't possible: the agent has no site or system to con
 
 ### The agent profile
 
-Linked one-to-one to the vendor and to the agent's login. Holds host agency, credentials, specialties, how they're
-paid, emergency number, away status and return date, and whether the agent is active.
+Linked one-to-one to the vendor and to the agent's login. Holds host agency (blank
+today), credentials, states served, specialties, how they're paid, monthly limit, emergency number, away status and
+return date, and whether the agent is active.
 
 **An active profile is the only thing that opens the desk.** The `Vendors` group doesn't: any business can apply for it.
 The agent must never be in the `Staff` group, because staff see every trip and every traveller's passport details.
@@ -144,8 +152,8 @@ Roles are a ladder today (viewer < commentor < editor), and several places compa
   the message, the quote or trip details.
 - Attachments are PDFs in `private_storage`, checked by `apps/core/uploads.py`, served only to the member, the agent and
   staff.
-- The request form carries a short notice: the agent is independent, the contract and payment are with them or their host
-  agency, and what is being shared. Record when it was accepted and which version.
+- The request form carries a short notice: the agent is independent, the agreement and payment are with the agent and
+  the travel suppliers (or a host agency, if they join one), how the agent is paid, and what is being shared. Record when it was accepted and which version.
 
 ### Private data elsewhere
 
@@ -163,6 +171,17 @@ One branch and PR per phase.
 Agent profile, vendor type, optional address, and one public page: photo, specialties, credentials, host agency, how
 they're paid, reply time and away notice. Visitors get "Create an account to ask for help". Hidden until James switches
 it on.
+
+### TA1b: changes from the agent's answers
+
+A small follow-up to TA1, before TA2:
+
+- add **states served** (US states, empty by default) and **monthly limit** (default 20) to the agent profile;
+- show the states served on the page. With none set, the agent can't be switched on;
+- mention a host agency only when one is filled in. The "Paying" section names "their host agency" for everyone today;
+- the page's sign-up button and "isn't open yet" line stay as they are until TA2.
+
+**Done when tests show:** switching on is refused with no states; the page names a host agency only when there is one.
 
 ### TA2: requests and messages
 
@@ -194,17 +213,38 @@ The role, the "book" capability, "added by", the grant screen, and ending access
 - what viewers, commentors, editors and creators can do hasn't changed;
 - the agent's page doesn't register the offline worker.
 
-## Needed from the agent before TA2 goes live
+## Before the agent goes live
 
-- Host agency, if any, and whose name goes on the contract
-- Credentials, and any state seller-of-travel registrations
-- How they're paid, and any fees they charge travellers
-- Emergency number, and who answers it
-- How they collect passport and card details securely
-- How many requests they can handle, and the hours they work
+### The agent's answers (2026-12-29)
 
-**James:** have a lawyer check the Terms, the notice on the request form, and whether passing on requests or later taking
-a referral fee needs any registration.
+| Question | Answer |
+|---|---|
+| Host agency | None |
+| Credentials or registrations | "Online system access" (not a registration; see below) |
+| Paid by | Hotels, airlines and other suppliers. Whether travellers are charged fees wasn't answered |
+| Kinds of travel | Any; nothing excluded |
+| Passport and card details | By personal phone call |
+| Capacity and reply time | 20 requests a month; 2 business days is realistic |
+| Trouble during a trip | The agent's own number, answered by the agent |
+| Wanted in a first request | General needs and contact information |
+
+### Blockers
+
+TA1b and TA2 can be built, but the agent stays switched off until these are settled. A family pilot of TA2 counts as
+selling travel too, so check the family's states first:
+
+1. **State registration.** Some states require sellers of travel to register, and the rules can apply to sellers located
+   elsewhere. With no host agency, the exemptions for hosted agents don't help. The agent confirms which registrations
+   they hold; a lawyer confirms which are needed. "States served" is filled in from that, and is empty until then.
+   Start with https://oag.ca.gov/travel/reg-faqs and https://hostagencyreviews.com/blog/do-you-need-a-travel-agent-license.
+2. **Accreditation.** Which system the agent has access to, in whose name, and under which number (ARC, IATA/IATAN, CLIA
+   or similar). It decides whether they can issue air tickets and be paid by suppliers.
+3. **Fees.** Whether travellers ever pay the agent directly.
+4. **Emergency cover.** Who answers when the agent is asleep, ill or away. Until there's a backup, the site doesn't promise
+   round-the-clock help and tells travellers to call the airline or hotel first.
+
+**James:** have the lawyer also check the Terms, the notice on the request form, and whether the site itself needs any
+registration, now or if it later takes a referral fee.
 
 ## How we'll know it worked
 
@@ -224,11 +264,17 @@ vendor pages.
 
 ## Next task
 
-TA1 is built on `ta1-agent-page` and waits for review. The page stays hidden until James switches it on. Then TA2;
-it doesn't go live before VS2 and the agent's answers above. James sends those questions to the agent.
+TA1b, on its own branch. Then TA2. Before either: if the agent joins a host agency, update decision 3 and the blockers
+first. James sends the agent the follow-up questions.
 
 ## Design log
 
+- 2026-12-29 (agent, through James): no host agency, 20 requests a month, details taken by phone.
+- 2026-12-29 (James): requests limited to the states the agent is cleared for; any editor can remove the agent; the agent
+  can attach confirmations to other people's items; no offline copies for the agent; a trip can be connected later.
+- 2026-12-29 (James): ask the agent to consider a host agency. If they join one, revisit decision 3, the agent profile, the
+  request notice and blockers 1, 2 and 4.
+- 2026-12-29 (Claude): monthly limit and a shorter required form, from the agent's answers.
 - 2026-12-29 (James): the agent is a vendor plus an agent profile; no general vendor features yet.
 - 2026-12-29 (James): the agent gets a role of their own for bookings only, rather than commentor or editor.
 - 2026-12-29 (Claude): requests live in a new app, not `vendors`, because `vendors` is below `trips` and can't import it.
