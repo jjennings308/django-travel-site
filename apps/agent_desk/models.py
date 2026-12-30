@@ -103,3 +103,80 @@ class AgentProfile(TimeStampedModel):
             errors["is_active"] = "Choose the states the agent may sell to before switching the page on."
         if errors:
             raise ValidationError(errors)
+
+
+class HelpRequest(TimeStampedModel):
+    """One request for help, from a trip or from bucket-list goals. Stage changes go through
+    ``services``; nothing else should set ``stage``."""
+
+    class Stage(models.TextChoices):
+        NEW = "new", "New"
+        WORKING = "working", "Working"
+        QUOTED = "quoted", "Quoted"
+        BOOKED = "booked", "Booked"
+        CLOSED = "closed", "Closed"
+
+    class CloseReason(models.TextChoices):
+        DECLINED = "declined", "The agent declined"
+        NO_REPLY = "no_reply", "No reply"
+        WITHDRAWN = "withdrawn", "Withdrawn by the member"
+        FINISHED = "finished", "Trip finished"
+        UNAVAILABLE = "unavailable", "The agent is no longer available"
+
+    class BookedKind(models.TextChoices):
+        FLIGHTS = "flights", "Flights"
+        HOTELS = "hotels", "Hotels"
+        BOTH = "both", "Flights and hotels"
+
+    agent = models.ForeignKey(AgentProfile, on_delete=models.PROTECT, related_name="requests")
+    member = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="help_requests")
+    trip = models.ForeignKey(
+        "trips.Trip", on_delete=models.SET_NULL, null=True, blank=True, related_name="help_requests"
+    )
+    goals = models.ManyToManyField("bucketlists.BucketListItem", blank=True, related_name="help_requests")
+    # Holds the member's one request without a trip. Cleared on linking a trip, so deleting that trip later is safe.
+    awaits_trip = models.BooleanField(default=False)
+
+    what_help = models.TextField("What would you like help with?", max_length=4000)
+    contact = models.CharField("How should the agent reach you?", max_length=200)
+    home_state = models.CharField("Your home state", max_length=2, choices=US_STATES)
+    date_from = models.DateField("Earliest date", null=True, blank=True)
+    date_to = models.DateField("Latest date", null=True, blank=True)
+    flexibility = models.CharField("How flexible are the dates?", max_length=200, blank=True)
+    adults = models.PositiveSmallIntegerField(null=True, blank=True)
+    children = models.PositiveSmallIntegerField(null=True, blank=True)
+    departure_city = models.CharField("Leaving from", max_length=100, blank=True)
+    budget = models.CharField("Budget range", max_length=100, blank=True)
+
+    stage = models.CharField(max_length=10, choices=Stage.choices, default=Stage.NEW)
+    close_reason = models.CharField(max_length=12, choices=CloseReason.choices, blank=True)
+    booked_kind = models.CharField(max_length=8, choices=BookedKind.choices, blank=True)
+    notice_version = models.CharField(max_length=20)
+    notice_accepted_at = models.DateTimeField()
+    # The reply clock: when the member's oldest unanswered words arrived, and whether staff were told.
+    waiting_since = models.DateTimeField(null=True, blank=True)
+    overdue_alerted_at = models.DateTimeField(null=True, blank=True)
+    first_reply_at = models.DateTimeField(null=True, blank=True)
+    booked_at = models.DateTimeField(null=True, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "agent_requests"
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["trip"], condition=~models.Q(stage="closed"), name="agent_one_open_request_per_trip"
+            ),
+            models.UniqueConstraint(
+                fields=["member"],
+                condition=~models.Q(stage="closed") & models.Q(awaits_trip=True, trip__isnull=True),
+                name="agent_one_open_request_without_trip",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Request {self.pk}"
+
+    @property
+    def is_open(self):
+        return self.stage != self.Stage.CLOSED
