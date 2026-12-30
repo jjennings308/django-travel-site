@@ -1709,6 +1709,11 @@ class Confirmation(models.Model):
         max_digits=10, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(Decimal("0"))]
     )
     currency = models.CharField(max_length=3, blank=True)
+    # Who added it, so a travel agent can change only their own (travel-agent plan TA3). Blank on
+    # anything added before, or outside a request.
+    added_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, editable=False, related_name="+"
+    )
 
     class Meta:
         ordering = ["label"]
