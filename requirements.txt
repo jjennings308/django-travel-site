@@ -1,19 +1,19 @@
-asgiref==3.13.0
+asgiref==3.14.0
 Django==6.1.4
 django-taggit==7.0.0
-django-widget-tweaks==1.6.0
+django-widget-tweaks==1.7.0
 dotenv==0.9.9
 pillow==13.0.0
 pillow-heif==1.9.0
-psycopg==3.3.9
-psycopg-binary==3.3.9
-python-dotenv==1.2.4
+psycopg==3.3.11
+psycopg-binary==3.3.11
+python-dotenv==1.2.5
 setuptools==84.2.1
 sqlparse==0.6.1
 wheel==0.48.0
 lxml==6.2.1
 # Help center guides (apps/pages/help/*.md, pages.helpdocs).
-Markdown==3.11.4
+Markdown==3.11.5
 gunicorn==27.0.1
 # Trip booklet PDF (trips:trip_pdf). Needs the Pango/HarfBuzz system libraries on the server:
 #   sudo apt install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core
@@ -30,7 +30,7 @@ weasyprint==70.0
 webencodings==0.6.1
 zopfli==0.4.3
 # Trip calendar feed (trips:trip_calendar_feed, apps/trips/calendar.py).
-icalendar==7.3.2
+icalendar==7.3.3
 python-dateutil==4.0.0
 six==1.17.0
 tzdata==2026.6
